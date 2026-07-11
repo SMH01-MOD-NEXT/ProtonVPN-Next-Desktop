@@ -13,7 +13,7 @@ This document provides technical context and strict operational rules for AI ass
 > The GUI communicates with the CLI exclusively via a local REST API (`pvpn-next api-server` on port 34115).
 >
 > **If you need to change VPN logic, authentication, server fetching, or anything non-UI:**
-> → Go to **`ProtonVPN-Next-CLI`** (sibling repo at `../ProtonVPN-Next-CLI`)
+> → Go to the **`ProtonVPN-Next-CLI`** submodule (at `./ProtonVPN-Next-CLI`)
 > → Make changes there and run `make build-linux-bin` or `make build-windows-docker`
 > → The GUI picks up the new binary automatically
 
@@ -44,7 +44,7 @@ make dev
 cd frontend && npm run build
 cd electron && npm start
 ```
-Electron will automatically find `../ProtonVPN-Next-CLI/pvpn-next` from the sibling repo.  
+Electron will automatically find `./ProtonVPN-Next-CLI/pvpn-next` from the submodule.  
 If it's not found, the app shows a dialog asking the user to locate the binary.
 
 ### Production build
@@ -61,7 +61,7 @@ This will:
 ## Guidelines for AI
 
 1. **UI changes only**: All changes in this repo must be frontend/UI changes only. No Python, no Go, no VPN logic.
-2. **To change CLI behavior**: Edit `../ProtonVPN-Next-CLI`, then rebuild and the GUI picks it up automatically.
+2. **To change CLI behavior**: Edit `./ProtonVPN-Next-CLI` (submodule), then rebuild and the GUI picks it up automatically.
 3. **Always build frontend after changes**: Run `npm run build` in `frontend/` after any React changes.
 4. **Commit after changes**: Commit with a descriptive message.
 5. **UI Aesthetics**: Match the Android Jetpack Compose Material 3 design system. Use the existing theme system (`themes.js` + `ThemeProvider`). Use micro-animations, glassmorphism, and clean modern design. Do not use generic colors.

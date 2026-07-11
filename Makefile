@@ -2,9 +2,9 @@
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Paths
-# CLI repo must live alongside this repo: ../ProtonVPN-Next-CLI
+# CLI repo is now a submodule in this directory: ./ProtonVPN-Next-CLI
 # ─────────────────────────────────────────────────────────────────────────────
-CLI_REPO   := ../ProtonVPN-Next-CLI
+CLI_REPO   := ./ProtonVPN-Next-CLI
 CLI_DIST   := $(CLI_REPO)/dist/pvpn-next
 CLI_DIST_W := $(CLI_REPO)/dist/pvpn-next.exe
 RESOURCES  := electron/resources

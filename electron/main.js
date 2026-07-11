@@ -38,7 +38,7 @@ function saveCLIPath(cliPath) {
  * Search order:
  *  1. Saved user preference (persisted from a previous prompt)
  *  2. Bundled binary in app resources (production build)
- *  3. Sibling repo ProtonVPN-Next-CLI/pvpn-next (dev, repos cloned side-by-side)
+ *  3. Submodule repo ProtonVPN-Next-CLI/pvpn-next (dev)
  *  4. System PATH
  *
  * Returns the resolved path string, or null if nothing found.
@@ -54,12 +54,12 @@ function autoResolveCLI() {
     if (fs.existsSync(bundled)) return bundled;
   }
 
-  // 3. Sibling repo (dev)
-  const siblingBin = path.join(__dirname, '..', '..', 'ProtonVPN-Next-CLI', CLI_NAME);
+  // 3. Submodule repo (dev)
+  const siblingBin = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', CLI_NAME);
   if (fs.existsSync(siblingBin)) return siblingBin;
 
   // Also check for the source script (Linux dev, no PyInstaller)
-  const siblingScript = path.join(__dirname, '..', '..', 'ProtonVPN-Next-CLI', 'pvpn-next');
+  const siblingScript = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', 'pvpn-next');
   if (!IS_WIN && fs.existsSync(siblingScript)) return siblingScript;
 
   // 4. System PATH

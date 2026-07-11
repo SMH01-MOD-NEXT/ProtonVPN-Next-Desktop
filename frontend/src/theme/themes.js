@@ -1,145 +1,145 @@
 export const themes = {
   Light: {
-    '--brand-color': '#6D4AFF',
-    '--bg-color': '#FFFFFF',
-    '--bg-surface': '#F0F0F0',
-    '--text-color': '#0C0C14',
-    '--text-weak': '#706D6B',
-    '--button-hover': '#5a3edb',
-    '--notification-error': '#CC2D4F',
-    '--notification-warning': '#E65200',
-    '--notification-success': '#007B58',
+    '--brand-color': '#6D4AFF',      // CornflowerBlue
+    '--bg-color': '#FFFFFF',         // White
+    '--bg-surface': 'rgba(234, 231, 228, 0.4)', // Ebb with transparency
+    '--text-color': '#1C1B24',       // BalticSea
+    '--text-weak': '#706D6B',        // DoveGray
+    '--button-hover': '#4D34B3',     // SanMarino
+    '--notification-error': '#CC2D4F', // Pomegranate
+    '--notification-warning': '#E65200', // Sunglow
+    '--notification-success': '#007B58', // Apple
   },
   Dark: {
-    '--brand-color': '#6D4AFF',
-    '--bg-color': '#0C0C14',
-    '--bg-surface': '#292733',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#A7A4B5',
-    '--button-hover': '#5a3edb',
-    '--notification-error': '#F08FA4',
-    '--notification-warning': '#FFB84D',
-    '--notification-success': '#4AB89A',
+    '--brand-color': '#6D4AFF',      // CornflowerBlue
+    '--bg-color': '#1C1B24',         // BalticSea
+    '--bg-surface': 'rgba(41, 39, 51, 0.4)', // Bastille with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#A7A4B5',        // CadetBlue
+    '--button-hover': '#4D34B3',     // SanMarino
+    '--notification-error': '#F08FA4', // Mauvelous
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   Amoled: {
-    '--brand-color': '#6D4AFF',
-    '--bg-color': '#000000',
-    '--bg-surface': 'rgba(28, 27, 36, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#A7A4B5',
-    '--button-hover': '#5a3edb',
-    '--notification-error': '#F08FA4',
-    '--notification-warning': '#FFB84D',
-    '--notification-success': '#4AB89A',
+    '--brand-color': '#6D4AFF',      // CornflowerBlue
+    '--bg-color': '#000000',         // Black
+    '--bg-surface': 'rgba(28, 27, 36, 0.4)', // BalticSea with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#A7A4B5',        // CadetBlue
+    '--button-hover': '#4D34B3',     // SanMarino
+    '--notification-error': '#F08FA4', // Mauvelous
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   GoldLight: {
-    '--brand-color': '#D4AF37',
-    '--bg-color': '#FFFFFF',
-    '--bg-surface': 'rgba(240, 240, 240, 0.4)',
-    '--text-color': '#0C0C14',
-    '--text-weak': '#706D6B',
-    '--button-hover': '#AA8C2C',
-    '--notification-error': '#CC2D4F',
-    '--notification-warning': '#E65200',
-    '--notification-success': '#007B58',
+    '--brand-color': '#D4AF37',      // Gold
+    '--bg-color': '#FFFFFF',         // White
+    '--bg-surface': 'rgba(241, 238, 235, 0.4)', // Pampas with transparency
+    '--text-color': '#1C1B24',       // BalticSea
+    '--text-weak': '#706D6B',        // DoveGray
+    '--button-hover': '#AA8C2C',     // GoldDarken20
+    '--notification-error': '#CC2D4F', // Pomegranate
+    '--notification-warning': '#E65200', // Sunglow
+    '--notification-success': '#007B58', // Apple
   },
   GoldDark: {
-    '--brand-color': '#D4AF37',
-    '--bg-color': '#0C0C14',
-    '--bg-surface': 'rgba(59, 55, 71, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#A7A4B5',
-    '--button-hover': '#AA8C2C',
-    '--notification-error': '#F08FA4',
-    '--notification-warning': '#FFB84D',
-    '--notification-success': '#4AB89A',
+    '--brand-color': '#D4AF37',      // Gold
+    '--bg-color': '#1C1B24',         // BalticSea
+    '--bg-surface': 'rgba(41, 39, 51, 0.4)', // Bastille with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#A7A4B5',        // CadetBlue
+    '--button-hover': '#AA8C2C',     // GoldDarken20
+    '--notification-error': '#F08FA4', // Mauvelous
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   GoldAmoled: {
-    '--brand-color': '#D4AF37',
-    '--bg-color': '#000000',
-    '--bg-surface': 'rgba(28, 27, 36, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#A7A4B5',
-    '--button-hover': '#AA8C2C',
-    '--notification-error': '#F08FA4',
-    '--notification-warning': '#FFB84D',
-    '--notification-success': '#4AB89A',
+    '--brand-color': '#D4AF37',      // Gold
+    '--bg-color': '#000000',         // Black
+    '--bg-surface': 'rgba(28, 27, 36, 0.4)', // BalticSea with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#A7A4B5',        // CadetBlue
+    '--button-hover': '#AA8C2C',     // GoldDarken20
+    '--notification-error': '#F08FA4', // Mauvelous
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   Surfshark: {
-    '--brand-color': '#00D1FF',
-    '--bg-color': '#001F2D',
-    '--bg-surface': 'rgba(240, 248, 255, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#A7A4B5',
-    '--button-hover': '#00A3CC',
-    '--notification-error': '#CC2D4F',
-    '--notification-warning': '#E65200',
-    '--notification-success': '#007B58',
+    '--brand-color': '#00D1FF',      // SurfsharkBlue
+    '--bg-color': '#001F2D',         // SurfsharkDeep
+    '--bg-surface': 'rgba(240, 248, 255, 0.15)', // AliceBlue with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#A7A4B5',        // CadetBlue
+    '--button-hover': '#00A3CC',     // SurfsharkBlueDarken20
+    '--notification-error': '#CC2D4F', // Pomegranate
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   Nord: {
-    '--brand-color': '#4687FF',
-    '--bg-color': '#0B122B',
-    '--bg-surface': 'rgba(229, 233, 240, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#A7A4B5',
-    '--button-hover': '#0055D4',
-    '--notification-error': '#CC2D4F',
-    '--notification-warning': '#E65200',
-    '--notification-success': '#007B58',
+    '--brand-color': '#4687FF',      // NordBlue
+    '--bg-color': '#0B122B',         // NordDeep
+    '--bg-surface': 'rgba(229, 233, 240, 0.15)', // Snowstorm with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#A7A4B5',        // CadetBlue
+    '--button-hover': '#0055D4',     // NordBlueDarken20
+    '--notification-error': '#F08FA4', // Mauvelous
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   IPVanish: {
-    '--brand-color': '#8CC63F',
-    '--bg-color': '#121212',
-    '--bg-surface': 'rgba(34, 34, 34, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#A7A4B5',
-    '--button-hover': '#6DA32D',
-    '--notification-error': '#F08FA4',
-    '--notification-warning': '#FFB84D',
-    '--notification-success': '#4AB89A',
+    '--brand-color': '#8CC63F',      // IPVanishGreen
+    '--bg-color': '#121212',         // IPVanishDeep
+    '--bg-surface': 'rgba(34, 34, 34, 0.4)', // Dark gray with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#A7A4B5',        // CadetBlue
+    '--button-hover': '#6DA32D',     // IPVanishGreenDarken
+    '--notification-error': '#F08FA4', // Mauvelous
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   PureVPN: {
-    '--brand-color': '#00EBC7',
-    '--bg-color': '#1A0033',
-    '--bg-surface': 'rgba(42, 0, 67, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#A7A4B5',
-    '--button-hover': '#00B39E',
-    '--notification-error': '#F08FA4',
-    '--notification-warning': '#FFB84D',
-    '--notification-success': '#4AB89A',
+    '--brand-color': '#00EBC7',      // PureVPNCyan
+    '--bg-color': '#1A0033',         // PureVPNDeep
+    '--bg-surface': 'rgba(42, 0, 67, 0.4)', // Purple tint with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#A7A4B5',        // CadetBlue
+    '--button-hover': '#00B39E',     // PureVPNCyanDarken
+    '--notification-error': '#F08FA4', // Mauvelous
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   Mullvad: {
-    '--brand-color': '#FFBD44',
-    '--bg-color': '#222222',
-    '--bg-surface': 'rgba(51, 51, 51, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#A7A4B5',
-    '--button-hover': '#CC9736',
-    '--notification-error': '#F08FA4',
-    '--notification-warning': '#FFB84D',
-    '--notification-success': '#4AB89A',
+    '--brand-color': '#FFBD44',      // MullvadOrange
+    '--bg-color': '#222222',         // MullvadDeep
+    '--bg-surface': 'rgba(51, 51, 51, 0.4)', // Gray with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#A7A4B5',        // CadetBlue
+    '--button-hover': '#CC9736',     // MullvadOrangeDarken
+    '--notification-error': '#F08FA4', // Mauvelous
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   Windscribe: {
-    '--brand-color': '#A7A4B5',
-    '--bg-color': '#001A33',
-    '--bg-surface': 'rgba(26, 26, 26, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#808080',
-    '--button-hover': '#8A8894',
-    '--notification-error': '#F08FA4',
-    '--notification-warning': '#FFB84D',
-    '--notification-success': '#4AB89A',
+    '--brand-color': '#A7A4B5',      // CadetBlue
+    '--bg-color': '#000000',         // Black
+    '--bg-surface': 'rgba(26, 26, 26, 0.4)', // Gray with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#808080',        // Gray
+    '--button-hover': '#8A8894',     // CadetBlueDarken
+    '--notification-error': '#F08FA4', // Mauvelous
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   },
   Nothing: {
-    '--brand-color': '#FFFFFF',
-    '--bg-color': '#000000',
-    '--bg-surface': 'rgba(26, 26, 26, 0.4)',
-    '--text-color': '#FFFFFF',
-    '--text-weak': '#FFFFFF',
-    '--button-hover': '#CCCCCC',
-    '--notification-error': '#FF5252',
-    '--notification-warning': '#FFB84D',
-    '--notification-success': '#4AB89A',
+    '--brand-color': '#FFFFFF',      // White
+    '--bg-color': '#000000',         // Black
+    '--bg-surface': 'rgba(26, 26, 26, 0.4)', // Gray with transparency
+    '--text-color': '#FFFFFF',       // White
+    '--text-weak': '#E0E0E0',        // Light Gray
+    '--button-hover': '#CCCCCC',     // Gray
+    '--notification-error': '#FF5252', // NothingRed
+    '--notification-warning': '#FFB84D', // TexasRose
+    '--notification-success': '#4AB89A', // PuertoRico
   }
 };
