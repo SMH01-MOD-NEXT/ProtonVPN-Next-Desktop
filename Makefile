@@ -1,11 +1,16 @@
 .PHONY: build-linux-bin build-windows-docker clean
 
-build-linux-bin:
+backend/venv:
+	@echo "Creating Python virtual environment and installing dependencies..."
+	cd backend && python3 -m venv venv
+	cd backend && ./venv/bin/pip install -r requirements.txt pyinstaller
+
+build-linux-bin: backend/venv
 	@echo "Building Go Engine for Linux..."
 	cd backend/engine && go build -ldflags="-s -w" -trimpath -o pvpn-engine .
 	
 	@echo "Building Python CLI for Linux..."
-	cd backend && pyinstaller --noconfirm --onefile --console --name pvpn-next --add-data "engine/pvpn-engine:engine" pvpn-next
+	cd backend && ./venv/bin/pyinstaller --noconfirm --onefile --console --name pvpn-next --add-data "engine/pvpn-engine:engine" pvpn-next
 	
 	@echo "Building Vite Frontend..."
 	cd frontend && npm install && npm run build
