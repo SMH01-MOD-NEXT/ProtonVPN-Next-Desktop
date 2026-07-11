@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export default function BottomSheet({ isOpen, onClose, title, children }) {
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div style={{
       position: 'fixed',
       top: 0,
@@ -12,7 +12,7 @@ export default function BottomSheet({ isOpen, onClose, title, children }) {
       width: '100vw',
       height: '100vh',
       backgroundColor: 'rgba(0,0,0,0.6)',
-      zIndex: 200,
+      zIndex: 9999, // Ensure it's above everything including NavigationBar
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'flex-end',
@@ -41,9 +41,16 @@ export default function BottomSheet({ isOpen, onClose, title, children }) {
           marginBottom: '20px'
         }}>
           <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold' }}>{title}</h2>
-          <div onClick={onClose} style={{ cursor: 'pointer', padding: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '50%' }}>
+          <button
+            onClick={onClose}
+            style={{
+              cursor: 'pointer', padding: '8px',
+              background: 'rgba(255,255,255,0.05)', borderRadius: '50%',
+              border: 'none', display: 'flex', alignItems: 'center'
+            }}
+          >
             <X size={24} color="var(--text-weak)" />
-          </div>
+          </button>
         </div>
         <div style={{ overflowY: 'auto', flex: 1, paddingRight: '4px' }}>
           {children}
@@ -59,6 +66,7 @@ export default function BottomSheet({ isOpen, onClose, title, children }) {
           to { opacity: 1; }
         }
       `}</style>
-    </div>
+    </div>,
+    document.body
   );
 }

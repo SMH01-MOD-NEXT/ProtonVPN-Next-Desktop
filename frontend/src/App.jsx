@@ -8,6 +8,9 @@ import NavigationBar from './components/NavigationBar';
 import { ThemeProvider } from './components/ThemeProvider';
 import SettingsScreen from './screens/SettingsScreen';
 import DnsSettingsScreen from './screens/DnsSettingsScreen';
+import ProtocolScreen from './screens/ProtocolScreen';
+import ObfuscationScreen from './screens/ObfuscationScreen';
+import StatusScreen from './screens/StatusScreen';
 
 function App() {
   const [status, setStatus] = useState(null);
@@ -29,8 +32,9 @@ function App() {
 
   return (
     <ThemeProvider>
+      <div className="background-glow" />
       <Router>
-        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
           <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
             <Routes>
               <Route path="/" element={status.logged_in ? <Navigate to="/dashboard" /> : <WelcomeScreen onLoginSuccess={() => setStatus({ ...status, logged_in: true })} />} />
@@ -39,6 +43,9 @@ function App() {
               <Route path="/countries" element={status.logged_in ? <CountriesScreen /> : <Navigate to="/" />} />
               <Route path="/settings" element={status.logged_in ? <SettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/dns" element={status.logged_in ? <DnsSettingsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/protocol" element={status.logged_in ? <ProtocolScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/obfuscation" element={status.logged_in ? <ObfuscationScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/status" element={status.logged_in ? <StatusScreen /> : <Navigate to="/" />} />
             </Routes>
           </div>
           {status.logged_in && <NavigationBar />}

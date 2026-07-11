@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Shield, ChevronRight, Zap } from 'lucide-react';
+import { t } from '../i18n.js';
 
 export default function DashboardScreen() {
   const [status, setStatus] = useState(null);
@@ -95,7 +96,7 @@ export default function DashboardScreen() {
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                {isConnected ? 'Connected' : 'Not Connected'}
+                {isConnected ? t('status_connected') : t('status_not_connected')}
               </span>
               <div style={{ width: '12px' }} />
               <div style={{
@@ -106,7 +107,7 @@ export default function DashboardScreen() {
                 fontSize: '12px',
                 color: 'var(--text-weak)'
               }}>
-                {status && status.real_ip ? `IP: ${status.real_ip}` : 'Unknown Location'}
+                {status && status.real_ip ? `IP: ${status.real_ip}` : t('unknown_location')}
               </div>
             </div>
 
@@ -133,10 +134,10 @@ export default function DashboardScreen() {
               
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: '18px', fontWeight: 'bold', color: 'var(--text-color)' }}>
-                  Fastest server
+                  {t('label_fastest_server')}
                 </span>
                 <span style={{ fontSize: '14px', color: 'var(--text-weak)' }}>
-                  Select location
+                  {t('label_select_location')}
                 </span>
               </div>
               
@@ -163,7 +164,7 @@ export default function DashboardScreen() {
                   boxShadow: '0 4px 12px rgba(109, 74, 255, 0.3)'
                 }}
               >
-                {isConnecting ? <span className="loader" style={{ width: '24px', height: '24px' }}></span> : 'Quick Connect'}
+                {isConnecting ? <span className="loader" style={{ width: '24px', height: '24px' }}></span> : t('btn_quick_connect')}
               </button>
             </div>
             
@@ -179,7 +180,7 @@ export default function DashboardScreen() {
           justifyContent: 'center'
         }}>
           <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--text-color)', marginBottom: '16px' }}>
-            Recent Connections
+            {t('title_recent_connections')}
           </h3>
           <div style={{
             width: '100%',

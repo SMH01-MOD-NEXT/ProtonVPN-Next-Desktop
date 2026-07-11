@@ -51,6 +51,13 @@ export default function WelcomeScreen({ onLoginSuccess }) {
           </button>
       </div>
 
+      <div style={{ marginTop: '24px', fontSize: '12px', color: 'var(--text-weak)', textAlign: 'center', maxWidth: '300px' }}>
+          {t('welcome_agreement_text',
+            <a href="#" style={{ color: 'var(--brand-color)' }}>{t('settings_privacy_policy')}</a>,
+            <a href="#" style={{ color: 'var(--brand-color)' }}>{t('settings_disclaimer')}</a>
+          )}
+      </div>
+
       {error && <div className="status-message status-error" style={{ marginTop: '16px' }}>{error}</div>}
     </div>
   );

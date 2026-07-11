@@ -103,8 +103,8 @@ export default function LoginScreen({ onLoginSuccess }) {
         </div>
         
         <Shield size={64} color="var(--brand-color)" style={{ marginTop: '48px', marginBottom: '24px' }} />
-        <h2>2FA Required</h2>
-        <p className="subtitle">Enter the 6-digit code from your authenticator app</p>
+        <h2>{t('login_2fa_title')}</h2>
+        <p className="subtitle">{t('login_2fa_subtitle')}</p>
         
         <form onSubmit={handle2FASubmit} style={{ width: '100%', padding: '0 24px' }}>
           <div className="input-group" style={{ marginBottom: '24px', width: '100%' }}>
@@ -121,7 +121,7 @@ export default function LoginScreen({ onLoginSuccess }) {
           </div>
           
           <button type="submit" className="btn btn-primary" disabled={status === 'running' || !totpCode}>
-            {status === 'running' ? <span className="loader"></span> : 'Verify'}
+            {status === 'running' ? <span className="loader"></span> : t('btn_verify')}
           </button>
         </form>
 
@@ -139,14 +139,14 @@ export default function LoginScreen({ onLoginSuccess }) {
       </div>
 
       <Shield size={64} color="var(--brand-color)" style={{ marginTop: '48px', marginBottom: '24px' }} />
-      <h2>Login</h2>
-      <p className="subtitle">Sign in with your Proton account</p>
+      <h2>{t('login_title')}</h2>
+      <p className="subtitle">{t('login_subtitle')}</p>
 
       <form onSubmit={handleLogin} style={{ width: '100%', padding: '0 24px' }}>
         <div className="input-group" style={{ marginBottom: '16px', width: '100%' }}>
           <input 
             type="text" 
-            placeholder="Username" 
+            placeholder={t('hint_username')}
             value={username} 
             onChange={e => setUsername(e.target.value)} 
             className="text-input" 
@@ -158,7 +158,7 @@ export default function LoginScreen({ onLoginSuccess }) {
         <div className="input-group" style={{ marginBottom: '24px', width: '100%', position: 'relative' }}>
           <input 
             type={showPassword ? "text" : "password"} 
-            placeholder="Password" 
+            placeholder={t('hint_password')}
             value={password} 
             onChange={e => setPassword(e.target.value)} 
             className="text-input" 
@@ -175,8 +175,8 @@ export default function LoginScreen({ onLoginSuccess }) {
 
         <button type="submit" className="btn btn-primary" disabled={status === 'running' || status === 'fetching_servers' || status === 'generating_cert' || !username || !password}>
           {status === 'running' ? <span className="loader"></span> : 
-           status === 'fetching_servers' ? 'Fetching Servers...' :
-           status === 'generating_cert' ? 'Generating Keys...' : 'Login'}
+           status === 'fetching_servers' ? t('status_fetching_servers') :
+           status === 'generating_cert' ? t('status_generating_keys') : t('btn_login')}
         </button>
       </form>
 

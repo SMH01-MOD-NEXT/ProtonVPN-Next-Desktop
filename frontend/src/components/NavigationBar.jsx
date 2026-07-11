@@ -21,6 +21,7 @@ export default function NavigationBar() {
       display: 'flex',
       justifyContent: 'center',
       zIndex: 100,
+      pointerEvents: 'none', // Allow clicks to pass through the container
     }}>
       <div style={{
         display: 'flex',
@@ -33,7 +34,8 @@ export default function NavigationBar() {
         borderRadius: '32px',
         border: '1px solid rgba(255, 255, 255, 0.05)',
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-        gap: '16px'
+        gap: '16px',
+        pointerEvents: 'auto', // Re-enable clicks for the actual bar
       }}>
         {navItems.map(item => {
           const isActive = location.pathname === item.path;
