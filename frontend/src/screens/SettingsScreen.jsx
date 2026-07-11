@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../components/ThemeProvider';
-import { 
+import { useNavigate } from 'react-router-dom';
+import {
   Shield, Settings, Server, Paintbrush, ChevronRight, Check, Globe, 
   AlertTriangle, Split, RefreshCw, CloudSync, Hash, ShieldCheck,
   BarChart, Database, ShieldAlert, Bug, Bell, Network,
@@ -16,15 +17,8 @@ const BYPASS_STRATEGIES = [
   { id: '3', title: t('api_bypass_strategy_deno', 'Deno Proxy'), desc: 'Deno Dev domain' },
 ];
 
-const DNS_PROVIDERS = [
-  { id: '', title: 'Default (Proton)', desc: 'Use Proton VPN DNS servers' },
-  { id: '1.1.1.1, 1.0.0.1', title: 'Cloudflare', desc: '1.1.1.1, 1.0.0.1' },
-  { id: '8.8.8.8, 8.8.4.4', title: 'Google', desc: '8.8.8.8, 8.8.4.4' },
-  { id: '9.9.9.9, 149.112.112.112', title: 'Quad9', desc: '9.9.9.9, 149.112.112.112' },
-  { id: 'custom', title: 'Custom', desc: 'Enter manual DNS addresses' },
-];
-
 export default function SettingsScreen() {
+  const navigate = useNavigate();
   const { currentTheme, setTheme, availableThemes } = useTheme();
 
   const [settings, setSettings] = useState({
@@ -50,11 +44,9 @@ export default function SettingsScreen() {
   const [showAwgSheet, setShowAwgSheet] = useState(false);
   const [showBypassSheet, setShowBypassSheet] = useState(false);
   const [showLoadDisplaySheet, setShowLoadDisplaySheet] = useState(false);
-  const [showDnsSheet, setShowDnsSheet] = useState(false);
   const [showSplitOverlay, setShowSplitOverlay] = useState(false);
 
   const [loadDisplayMode, setLoadDisplayMode] = useState('percent');
-  const [customDnsInput, setCustomDnsInput] = useState('');
 
   useEffect(() => {
     fetch('http://localhost:34115/api/settings')
@@ -106,8 +98,6 @@ export default function SettingsScreen() {
   };
 
   const currentBypassName = BYPASS_STRATEGIES.find(s => s.id === bypassStrategy)?.title || 'Direct Connection';
-  const currentDnsProvider = DNS_PROVIDERS.find(p => p.id === settings.custom_dns) ||
-                            (settings.custom_dns ? DNS_PROVIDERS[4] : DNS_PROVIDERS[0]);
 
   const FeatureTile = ({ title, subtitle, icon: Icon, isActive, onClick }) => (
     <div onClick={onClick} className="liquid-glass" style={{
@@ -141,9 +131,9 @@ export default function SettingsScreen() {
             <div style={{ display: 'flex', gap: '16px' }}>
               <FeatureTile 
                 title="Split Tunneling" 
-                subtitle={settings.split_tunnel_enabled === 'true' ? 'On' : 'Off'}
+                subtitle={settings.split_tunneling === 'true' ? 'On' : 'Off'}
                 icon={Split} 
-                isActive={settings.split_tunnel_enabled === 'true'}
+                isActive={settings.split_tunneling === 'true'}
                 onClick={() => setShowSplitOverlay(true)}
               />
               <FeatureTile 
@@ -195,11 +185,11 @@ export default function SettingsScreen() {
             <div>
               <h3 className="section-label">Privacy</h3>
               <div className="liquid-glass">
-                <div className="setting-row" onClick={() => setShowDnsSheet(true)}>
+                <div className="setting-row" onClick={() => navigate('/settings/dns')}>
                   <div className={`setting-icon${settings.custom_dns ? ' selected' : ''}`}><Database /></div>
                   <div className="setting-text">
                     <span className="setting-title">Custom DNS</span>
-                    <span className="setting-desc">{currentDnsProvider.title}</span>
+                    <span className="setting-desc">{settings.custom_dns || 'Default (Proton)'}</span>
                   </div>
                   <ChevronRight size={20} color="var(--text-weak)" />
                 </div>
@@ -260,27 +250,6 @@ export default function SettingsScreen() {
             <div className="radio-label"><span className="radio-title">Stealth (AmneziaWG)</span><span className="radio-desc">Bypass firewalls</span></div>
           </label>
         </div>
-      </BottomSheet>
-
-      {/* DNS Sheet */}
-      <BottomSheet isOpen={showDnsSheet} onClose={() => setShowDnsSheet(false)} title="Custom DNS">
-        <div className="radio-group">
-          {DNS_PROVIDERS.map(p => (
-            <label key={p.id} className="radio-item">
-              <input type="radio" checked={settings.custom_dns === p.id || (p.id === 'custom' && !DNS_PROVIDERS.some(x => x.id === settings.custom_dns && x.id !== ''))}
-                     onChange={() => { if (p.id !== 'custom') { updateSetting('custom_dns', p.id); setShowDnsSheet(false); } }} />
-              <div className="radio-label"><span className="radio-title">{p.title}</span><span className="radio-desc">{p.desc}</span></div>
-            </label>
-          ))}
-        </div>
-        {(!DNS_PROVIDERS.some(x => x.id === settings.custom_dns) || settings.custom_dns === 'custom') && (
-            <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>
-                <input className="liquid-glass" style={{ flex: 1, padding: '12px 16px', border: 'none', color: 'white' }}
-                       placeholder="e.g. 1.1.1.1" value={customDnsInput} onChange={e => setCustomDnsInput(e.target.value)} />
-                <button className="btn btn-primary" style={{ width: 'auto', padding: '0 24px' }}
-                        onClick={() => { updateSetting('custom_dns', customDnsInput); setShowDnsSheet(false); }}>Save</button>
-            </div>
-        )}
       </BottomSheet>
 
       {/* Split Tunneling Overlay */}

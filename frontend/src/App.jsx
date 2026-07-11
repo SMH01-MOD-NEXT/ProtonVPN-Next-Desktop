@@ -7,6 +7,7 @@ import CountriesScreen from './screens/CountriesScreen';
 import NavigationBar from './components/NavigationBar';
 import { ThemeProvider } from './components/ThemeProvider';
 import SettingsScreen from './screens/SettingsScreen';
+import DnsSettingsScreen from './screens/DnsSettingsScreen';
 
 function App() {
   const [status, setStatus] = useState(null);
@@ -37,6 +38,7 @@ function App() {
               <Route path="/dashboard" element={status.logged_in ? <DashboardScreen /> : <Navigate to="/" />} />
               <Route path="/countries" element={status.logged_in ? <CountriesScreen /> : <Navigate to="/" />} />
               <Route path="/settings" element={status.logged_in ? <SettingsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/dns" element={status.logged_in ? <DnsSettingsScreen /> : <Navigate to="/" />} />
             </Routes>
           </div>
           {status.logged_in && <NavigationBar />}
