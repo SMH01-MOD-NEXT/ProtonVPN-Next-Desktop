@@ -128,21 +128,37 @@ function buildSpawnArgs(cliPath) {
 
 function startBackend(cliPath) {
   const { bin, args } = buildSpawnArgs(cliPath);
+  const apiArgs = [...args, 'api-server'];
 
-  console.log(`[INFO] Starting CLI: ${bin} ${[...args, 'api-server'].join(' ')}`);
+  // Enable debug logging in dev mode
+  if (!app.isPackaged) {
+    apiArgs.push('--debug');
+  }
 
-  backendProcess = spawn(bin, [...args, 'api-server'], {
+  console.log(`[INFO] Starting CLI: ${bin} ${apiArgs.join(' ')}`);
+
+  backendProcess = spawn(bin, apiArgs, {
     stdio: 'inherit',
-    env: { ...process.env }
+    env: { ...process.env, PYTHONUNBUFFERED: '1' }
   });
 
   backendProcess.on('error', (err) => {
     console.error('[ERROR] Failed to start pvpn-next api-server:', err);
+    dialog.showErrorBox(
+      'Backend Failure',
+      `Failed to start the VPN backend process:\n${err.message}\n\nPath: ${bin}`
+    );
   });
 
-  backendProcess.on('exit', (code) => {
+  backendProcess.on('exit', (code, signal) => {
     if (code !== 0 && code !== null) {
-      console.warn(`[WARN] pvpn-next api-server exited with code ${code}`);
+      console.warn(`[WARN] pvpn-next api-server exited with code ${code} (Signal: ${signal})`);
+      if (!app.isQuitting) {
+        dialog.showErrorBox(
+          'Backend Crashed',
+          `The VPN backend process exited unexpectedly with code ${code}.\n\nIf this persists, please check your Python installation and dependencies.`
+        );
+      }
     }
   });
 }
@@ -200,6 +216,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+  app.isQuitting = true;
   if (backendProcess) {
     backendProcess.kill();
   }
