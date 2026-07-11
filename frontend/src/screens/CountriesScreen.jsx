@@ -124,11 +124,45 @@ export default function CountriesScreen() {
   }, [filteredServers, appLocale]);
 
   const countriesList = useMemo(() => {
-    return Object.keys(grouped)
-      .filter(name => name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                     grouped[name].code.toLowerCase().includes(searchQuery.toLowerCase()))
-      .sort();
+    const query = searchQuery.toLowerCase().trim();
+    if (!query) return Object.keys(grouped).sort();
+
+    return Object.keys(grouped).filter(name => {
+      const country = grouped[name];
+      const matchesCountry = name.toLowerCase().includes(query) || country.code.toLowerCase().includes(query);
+
+      // Check if any city matches
+      const matchesCity = Object.keys(country.cities).some(cityName =>
+        cityName.toLowerCase().includes(query)
+      );
+
+      // Check if any server matches
+      const matchesServer = Object.values(country.cities).some(city =>
+        city.servers.some(s => s.name.toLowerCase().includes(query))
+      );
+
+      return matchesCountry || matchesCity || matchesServer;
+    }).sort();
   }, [grouped, searchQuery]);
+
+  const getMatchHint = (countryName) => {
+    const query = searchQuery.toLowerCase().trim();
+    if (!query) return null;
+
+    const country = grouped[countryName];
+    if (countryName.toLowerCase().includes(query)) return null; // Already matched by country name
+
+    // Find first matching city
+    const matchingCity = Object.keys(country.cities).find(c => c.toLowerCase().includes(query));
+    if (matchingCity) return `Matches: ${matchingCity}`;
+
+    // Find first matching server
+    for (const city of Object.values(country.cities)) {
+        const srv = city.servers.find(s => s.name.toLowerCase().includes(query));
+        if (srv) return `Matches server: ${srv.name}`;
+    }
+    return null;
+  };
 
   const connectToFastest = (serverList) => {
     if (!serverList || serverList.length === 0) return;
@@ -229,7 +263,14 @@ export default function CountriesScreen() {
                     onClick={() => connectToFastest(allServers)}
                   >
                     <span style={{ fontSize: '28px', marginRight: '16px' }}>{CountryUtils.getEmojiFlag(data.code)}</span>
-                    <span style={{ flex: 1, fontSize: '17px', fontWeight: '700' }}>{name}</span>
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontSize: '17px', fontWeight: '700' }}>{name}</span>
+                        {getMatchHint(name) && (
+                            <span style={{ fontSize: '12px', color: 'var(--brand-color)', fontWeight: '600', marginTop: '2px' }}>
+                                {getMatchHint(name)}
+                            </span>
+                        )}
+                    </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginRight: '16px' }}>
                         <LoadBar load={data.avgLoad} />
                     </div>
@@ -251,7 +292,15 @@ export default function CountriesScreen() {
       >
         <div style={{ padding: '0 8px' }}>
             {sheetView === 'cities' && selectedCountry && (
-                Object.values(grouped[selectedCountry].cities).sort((a,b) => a.name.localeCompare(b.name)).map(city => (
+                Object.values(grouped[selectedCountry].cities)
+                  .filter(city => {
+                    const query = searchQuery.toLowerCase().trim();
+                    if (!query) return true;
+                    // Keep city if it matches OR if any of its servers match
+                    return city.name.toLowerCase().includes(query) ||
+                           city.servers.some(s => s.name.toLowerCase().includes(query));
+                  })
+                  .sort((a,b) => a.name.localeCompare(b.name)).map(city => (
                     <div key={city.name} className="liquid-glass" style={{
                         flexDirection: 'row', alignItems: 'center', padding: '4px',
                         marginBottom: '12px', cursor: 'pointer', position: 'relative'
@@ -281,7 +330,12 @@ export default function CountriesScreen() {
                     }}>
                         <ChevronLeft size={20} /> {t('back_to_cities')}
                     </button>
-                    {grouped[selectedCountry].cities[selectedCity].servers.sort((a,b) => a.name.localeCompare(b.name)).map(server => (
+                    {grouped[selectedCountry].cities[selectedCity].servers
+                      .filter(server => {
+                        const query = searchQuery.toLowerCase().trim();
+                        return !query || server.name.toLowerCase().includes(query);
+                      })
+                      .sort((a,b) => a.name.localeCompare(b.name)).map(server => (
                         <div key={server.id} className="liquid-glass" style={{
                             flexDirection: 'row', alignItems: 'center', padding: '12px 16px',
                             marginBottom: '12px', cursor: 'pointer'
