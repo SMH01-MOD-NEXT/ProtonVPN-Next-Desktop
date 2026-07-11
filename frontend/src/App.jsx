@@ -1,0 +1,49 @@
+import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import WelcomeScreen from './screens/WelcomeScreen';
+import LoginScreen from './screens/LoginScreen';
+import DashboardScreen from './screens/DashboardScreen';
+import CountriesScreen from './screens/CountriesScreen';
+import NavigationBar from './components/NavigationBar';
+import { ThemeProvider } from './components/ThemeProvider';
+import SettingsScreen from './screens/SettingsScreen';
+
+function App() {
+  const [status, setStatus] = useState(null);
+
+  useEffect(() => {
+    // Check initial status
+    fetch('http://localhost:34115/api/status')
+      .then(res => res.json())
+      .then(data => setStatus(data))
+      .catch(err => {
+        console.error("Failed to connect to backend", err);
+        setStatus({ error: true });
+      });
+  }, []);
+
+  if (!status) {
+    return <div className="background-glow" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}><div className="loader"></div></div>;
+  }
+
+  return (
+    <ThemeProvider>
+      <Router>
+        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
+            <Routes>
+              <Route path="/" element={status.logged_in ? <Navigate to="/dashboard" /> : <WelcomeScreen onLoginSuccess={() => setStatus({ ...status, logged_in: true })} />} />
+              <Route path="/login" element={<LoginScreen onLoginSuccess={() => setStatus({ ...status, logged_in: true })} />} />
+              <Route path="/dashboard" element={status.logged_in ? <DashboardScreen /> : <Navigate to="/" />} />
+              <Route path="/countries" element={status.logged_in ? <CountriesScreen /> : <Navigate to="/" />} />
+              <Route path="/settings" element={status.logged_in ? <SettingsScreen /> : <Navigate to="/" />} />
+            </Routes>
+          </div>
+          {status.logged_in && <NavigationBar />}
+        </div>
+      </Router>
+    </ThemeProvider>
+  );
+}
+
+export default App;

@@ -1,0 +1,224 @@
+import sqlite3
+import os
+import json
+import platform
+from typing import Dict, Any, List, Optional
+
+class Database:
+    def __init__(self):
+        from pvpn_cli.routing import get_config_dir
+        config_dir = get_config_dir()
+        if "PVPN_DATABASE_PATH" in os.environ:
+            self.db_path = os.environ["PVPN_DATABASE_PATH"]
+        else:
+            self.db_path = os.path.join(config_dir, "protonvpn.db")
+        self._init_db()
+
+    def _init_db(self):
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            # Sessions table: we only store the active session
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS sessions (
+                    id INTEGER PRIMARY KEY DEFAULT 1,
+                    access_token TEXT,
+                    refresh_token TEXT,
+                    uid TEXT,
+                    user_id TEXT,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            
+            # Add certificate columns if they don't exist
+            columns_to_add = [
+                "wg_private_key TEXT",
+                "wg_certificate TEXT",
+                "cert_expires_at INTEGER",
+                "cert_refresh_at INTEGER"
+            ]
+            for col in columns_to_add:
+                try:
+                    cursor.execute(f"ALTER TABLE sessions ADD COLUMN {col}")
+                except sqlite3.OperationalError:
+                    pass
+            
+            # Servers table
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS servers (
+                    id TEXT PRIMARY KEY,
+                    name TEXT,
+                    country TEXT,
+                    city TEXT,
+                    tier INTEGER,
+                    raw_json TEXT
+                )
+            """)
+            
+            # Settings table
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT
+                )
+            """)
+            
+            # AWG Configs table
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS awg_configs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT UNIQUE,
+                    params TEXT
+                )
+            """)
+            # Insert default undeletable AWG config
+            cursor.execute("""
+                INSERT OR IGNORE INTO awg_configs (name, params)
+                VALUES ('vpn-next-default', 'vpn-next-default')
+            """)
+            
+            conn.commit()
+
+    def set_setting(self, key: str, value: str):
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT OR REPLACE INTO settings (key, value)
+                VALUES (?, ?)
+            """, (key, value))
+            conn.commit()
+
+    def get_setting(self, key: str, default: str = None) -> str:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT value FROM settings WHERE key = ?", (key,))
+            row = cursor.fetchone()
+            if row:
+                return row[0]
+            return default
+
+    def add_awg_config(self, name: str, params: str):
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO awg_configs (name, params)
+                VALUES (?, ?)
+                ON CONFLICT(name) DO UPDATE SET params = excluded.params
+            """, (name, params))
+            conn.commit()
+
+    def delete_awg_config(self, identifier: str) -> bool:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            if identifier.isdigit():
+                cursor.execute("DELETE FROM awg_configs WHERE id = ?", (int(identifier),))
+            else:
+                cursor.execute("DELETE FROM awg_configs WHERE name = ?", (identifier,))
+            conn.commit()
+            return cursor.rowcount > 0
+
+    def get_awg_configs(self) -> List[Dict[str, Any]]:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM awg_configs ORDER BY id ASC")
+            return [dict(row) for row in cursor.fetchall()]
+
+    def get_awg_config(self, identifier: str) -> Optional[Dict[str, Any]]:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            if identifier.isdigit():
+                cursor.execute("SELECT * FROM awg_configs WHERE id = ?", (int(identifier),))
+            else:
+                cursor.execute("SELECT * FROM awg_configs WHERE name = ?", (identifier,))
+            row = cursor.fetchone()
+            return dict(row) if row else None
+
+    def save_session(self, access_token: str, refresh_token: str, uid: str, user_id: str):
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO sessions (id, access_token, refresh_token, uid, user_id, updated_at)
+                VALUES (1, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(id) DO UPDATE SET
+                    access_token=excluded.access_token,
+                    refresh_token=excluded.refresh_token,
+                    uid=excluded.uid,
+                    user_id=excluded.user_id,
+                    updated_at=CURRENT_TIMESTAMP
+            """, (access_token, refresh_token, uid, user_id))
+            conn.commit()
+
+    def get_session(self) -> Optional[Dict[str, str]]:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM sessions WHERE id = 1")
+            row = cursor.fetchone()
+            if row:
+                return dict(row)
+            return None
+
+    def update_certificate(self, wg_private_key: str, wg_certificate: str, expires_at: int, refresh_at: int = 0):
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO sessions (id, wg_private_key, wg_certificate, cert_expires_at, cert_refresh_at, updated_at)
+                VALUES (1, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(id) DO UPDATE SET
+                    wg_private_key=excluded.wg_private_key,
+                    wg_certificate=excluded.wg_certificate,
+                    cert_expires_at=excluded.cert_expires_at,
+                    cert_refresh_at=excluded.cert_refresh_at,
+                    updated_at=CURRENT_TIMESTAMP
+            """, (wg_private_key, wg_certificate, expires_at, refresh_at))
+            conn.commit()
+
+    def save_servers(self, servers_list: List[Dict[str, Any]]):
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            for srv in servers_list:
+                cursor.execute("""
+                    INSERT INTO servers (id, name, country, city, tier, raw_json)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id) DO UPDATE SET
+                        name=excluded.name,
+                        tier=excluded.tier,
+                        raw_json=excluded.raw_json
+                """, (
+                    str(srv.get("ID", srv.get("Name", "unknown"))),
+                    srv.get("Name"),
+                    srv.get("EntryCountry"),
+                    srv.get("City"),
+                    srv.get("Tier", 0),
+                    json.dumps(srv)
+                ))
+            # Delete stale servers
+            existing_ids = [str(s.get("ID", s.get("Name", "unknown"))) for s in servers_list]
+            if existing_ids:
+                placeholders = ','.join('?' * len(existing_ids))
+                cursor.execute(f"DELETE FROM servers WHERE id NOT IN ({placeholders})", existing_ids)
+            conn.commit()
+
+    def update_localized_cities(self, cities_map: Dict[str, Dict[str, str]]):
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            for country, city_dict in cities_map.items():
+                for eng_city, loc_city in city_dict.items():
+                    if loc_city:
+                        cursor.execute("UPDATE servers SET city = ? WHERE country = ? AND city = ?", 
+                                       (loc_city, country, eng_city))
+            conn.commit()
+
+    def get_server_count(self) -> int:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT COUNT(*) FROM servers")
+            return cursor.fetchone()[0]
+
+    def get_all_servers(self) -> List[Dict[str, Any]]:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM servers ORDER BY country, city, name")
+            return [dict(row) for row in cursor.fetchall()]

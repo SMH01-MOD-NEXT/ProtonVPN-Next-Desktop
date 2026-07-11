@@ -1,0 +1,39 @@
+{
+  "name": "electron",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux AppImage",
+    "dist-windows": "electron-builder --win"
+  },
+  "build": {
+    "appId": "ru.protonmod.next.desktop",
+    "productName": "ProtonVPN-Next",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "../frontend/dist/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/pvpn-next",
+        "to": "pvpn-next",
+        "filter": ["**/*"]
+      }
+    ],
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^43.1.0",
+    "electron-builder": "^25.1.8"
+  }
+}

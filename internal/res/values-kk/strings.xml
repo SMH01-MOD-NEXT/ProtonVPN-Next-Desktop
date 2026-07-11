@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Proton VPN-Next-ке қош келдіңіз</string>
+    <string name="welcome_subtitle">Қауіпсіз, жеке және жылдам VPN арқылы цифрлық өміріңізді бақылауға алыңыз. Логтарсыз, бақылаусыз.</string>
+    <string name="btn_login">Кіру</string>
+    <string name="btn_continue_guest">Қонақ ретінде жалғастыру</string>
+    <string name="settings_privacy_policy">Құпиялылық саясатымен</string>
+    <string name="settings_disclaimer">Жауапкершіліктен бас тартумен</string>
+    <string name="welcome_agreement_text">Жалғастыра отырып, сіз біздің %1$s және %2$s келісесіз.</string>
+    <string name="loading">Күте тұрыңыз...</string>
+    <string name="success">Сәтті</string>
+    <string name="error">Қате</string>
+    <string name="captcha_title">Қауіпсіздікті тексеру</string>
+    <string name="captcha_message">Тіркелгіңізді қауіпсіз сақтау үшін төмендегі тексеруден өтіңіз.</string>
+    <string name="login_success_guest">Сәтті: Қонақ ретінде жүйеге кірдіңіз (UserID: %1$s)</string>
+</resources>

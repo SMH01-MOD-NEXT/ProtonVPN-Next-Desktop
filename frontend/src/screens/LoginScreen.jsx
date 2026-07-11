@@ -1,0 +1,186 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { t } from '../i18n.js';
+import { Shield, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+
+export default function LoginScreen({ onLoginSuccess }) {
+  const navigate = useNavigate();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [status, setStatus] = useState('idle'); // idle, running, 2fa_required, error
+  const [error, setError] = useState(null);
+  const [totpCode, setTotpCode] = useState('');
+
+  const pollStatus = async () => {
+    try {
+      const res = await fetch('http://localhost:34115/api/login/status');
+      const data = await res.json();
+      
+      if (data.status === 'error') {
+        setStatus('error');
+        setError(data.error);
+      } else if (data.status === 'success') {
+        setStatus('fetching_servers');
+        try {
+          await fetch('http://localhost:34115/api/servers/fetch', { method: 'POST' });
+          setStatus('generating_cert');
+          await fetch('http://localhost:34115/api/cert/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+          // Fetch locale as well just to prime it
+          await fetch('http://localhost:34115/api/locale');
+          await new Promise(r => setTimeout(r, 500));
+          onLoginSuccess();
+        } catch (e) {
+          console.error("Post-login automation failed", e);
+          onLoginSuccess(); // Proceed anyway
+        }
+      } else if (data.status === 'running') {
+        setStatus(data.status);
+        setTimeout(pollStatus, 500);
+      } else {
+        setStatus(data.status);
+      }
+    } catch (e) {
+      setError("Failed to check login status");
+      setStatus('error');
+    }
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setStatus('running');
+    setError(null);
+    try {
+      const res = await fetch('http://localhost:34115/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        setError(data.error);
+        setStatus('error');
+      } else {
+        // Start polling
+        setTimeout(pollStatus, 500);
+      }
+    } catch (err) {
+      setError(err.toString());
+      setStatus('error');
+    }
+  };
+
+  const handle2FASubmit = async (e) => {
+    e.preventDefault();
+    setStatus('running');
+    setError(null);
+    try {
+      const res = await fetch('http://localhost:34115/api/login/2fa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: totpCode })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        setError(data.error);
+        setStatus('error');
+      } else {
+        setTimeout(pollStatus, 500);
+      }
+    } catch (err) {
+      setError(err.toString());
+      setStatus('error');
+    }
+  };
+
+  if (status === '2fa_required') {
+    return (
+      <div className="welcome-container" style={{ height: '100vh', margin: '0 auto', paddingTop: '24px' }}>
+        <div className="nav-header" style={{ background: 'transparent', position: 'absolute', top: 0, left: 0, width: '100%' }}>
+          <button className="nav-back-btn" onClick={() => navigate('/')}>
+            <ArrowLeft />
+          </button>
+        </div>
+        
+        <Shield size={64} color="var(--brand-color)" style={{ marginTop: '48px', marginBottom: '24px' }} />
+        <h2>2FA Required</h2>
+        <p className="subtitle">Enter the 6-digit code from your authenticator app</p>
+        
+        <form onSubmit={handle2FASubmit} style={{ width: '100%', padding: '0 24px' }}>
+          <div className="input-group" style={{ marginBottom: '24px', width: '100%' }}>
+            <input 
+              type="text" 
+              placeholder="000000" 
+              value={totpCode} 
+              onChange={e => setTotpCode(e.target.value)} 
+              className="text-input" 
+              style={{ width: '100%', padding: '16px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontSize: '16px' }}
+              required 
+              maxLength={6}
+            />
+          </div>
+          
+          <button type="submit" className="btn btn-primary" disabled={status === 'running' || !totpCode}>
+            {status === 'running' ? <span className="loader"></span> : 'Verify'}
+          </button>
+        </form>
+
+        {error && <div className="status-message status-error" style={{ marginTop: '16px' }}>{error}</div>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="welcome-container" style={{ height: '100vh', margin: '0 auto', paddingTop: '24px' }}>
+      <div className="nav-header" style={{ background: 'transparent', position: 'absolute', top: 0, left: 0, width: '100%' }}>
+        <button className="nav-back-btn" onClick={() => navigate('/')}>
+          <ArrowLeft />
+        </button>
+      </div>
+
+      <Shield size={64} color="var(--brand-color)" style={{ marginTop: '48px', marginBottom: '24px' }} />
+      <h2>Login</h2>
+      <p className="subtitle">Sign in with your Proton account</p>
+
+      <form onSubmit={handleLogin} style={{ width: '100%', padding: '0 24px' }}>
+        <div className="input-group" style={{ marginBottom: '16px', width: '100%' }}>
+          <input 
+            type="text" 
+            placeholder="Username" 
+            value={username} 
+            onChange={e => setUsername(e.target.value)} 
+            className="text-input" 
+            style={{ width: '100%', padding: '16px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontSize: '16px' }}
+            required 
+          />
+        </div>
+        
+        <div className="input-group" style={{ marginBottom: '24px', width: '100%', position: 'relative' }}>
+          <input 
+            type={showPassword ? "text" : "password"} 
+            placeholder="Password" 
+            value={password} 
+            onChange={e => setPassword(e.target.value)} 
+            className="text-input" 
+            style={{ width: '100%', padding: '16px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontSize: '16px', paddingRight: '48px' }}
+            required 
+          />
+          <div 
+            onClick={() => setShowPassword(!showPassword)} 
+            style={{ position: 'absolute', right: '16px', top: '16px', cursor: 'pointer', color: 'var(--text-weak)' }}
+          >
+            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+          </div>
+        </div>
+
+        <button type="submit" className="btn btn-primary" disabled={status === 'running' || status === 'fetching_servers' || status === 'generating_cert' || !username || !password}>
+          {status === 'running' ? <span className="loader"></span> : 
+           status === 'fetching_servers' ? 'Fetching Servers...' :
+           status === 'generating_cert' ? 'Generating Keys...' : 'Login'}
+        </button>
+      </form>
+
+      {error && <div className="status-message status-error" style={{ marginTop: '16px', textAlign: 'center', padding: '0 24px' }}>{error}</div>}
+    </div>
+  );
+}

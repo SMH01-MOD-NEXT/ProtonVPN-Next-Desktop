@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+*.pyc
+__pycache__/
+.venv/
+.env
+*.db
+backend/build/
+backend/dist/
+backend/*.spec
+*.AppImage
+*.exe
+.idea/
+.vscode/

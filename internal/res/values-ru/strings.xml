@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Добро пожаловать в Proton VPN-Next</string>
+    <string name="welcome_subtitle">Возьмите под контроль свою цифровую жизнь с помощью безопасного, приватного и быстрого VPN. Без логов и слежки.</string>
+    <string name="btn_login">Войти</string>
+    <string name="btn_continue_guest">Войти как гость</string>
+    <string name="settings_privacy_policy">Политикой конфиденциальности</string>
+    <string name="settings_disclaimer">Отказом от ответственности</string>
+    <string name="welcome_agreement_text">Продолжая, вы соглашаетесь с нашей %1$s и %2$s.</string>
+    <string name="loading">Пожалуйста, подождите...</string>
+    <string name="success">Успех</string>
+    <string name="error">Ошибка</string>
+    <string name="captcha_title">Проверка безопасности</string>
+    <string name="captcha_message">Для обеспечения безопасности аккаунта, пожалуйста, пройдите проверку ниже.</string>
+    <string name="login_success_guest">Успех: Вы вошли как гость (UserID: %1$s)</string>
+</resources>
