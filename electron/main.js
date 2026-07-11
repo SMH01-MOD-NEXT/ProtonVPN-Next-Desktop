@@ -1,70 +1,137 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, dialog } = require('electron');
 const { spawn, execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
-// Suppress Chromium network/socket warnings (like the IPv6 posix socket errors on NixOS)
+// Suppress Chromium network/socket warnings
 app.commandLine.appendSwitch('log-level', '3');
 process.env['ELECTRON_DISABLE_SECURITY_WARNINGS'] = 'true';
 
 let backendProcess = null;
 let mainWindow = null;
 
-/**
- * Resolve the path to the pvpn-next CLI binary.
- *
- * Priority:
- *  1. Bundled binary inside the Electron resources (production build)
- *  2. Sibling repo ProtonVPN-Next-CLI/pvpn-next (dev, both repos cloned side-by-side)
- *  3. Local backend/pvpn-next (legacy fallback)
- *  4. `pvpn-next` found on system PATH
- *
- * The GUI NEVER ships its own copy of the Python logic.
- * It delegates entirely to the CLI binary via `pvpn-next api-server`.
- */
-function resolveCLIPath() {
-  if (app.isPackaged) {
-    // Production: bundled binary placed in app resources
-    const bundled = path.join(process.resourcesPath, 'pvpn-next');
-    if (fs.existsSync(bundled)) return { bin: bundled, args: [] };
-    const bundledExe = path.join(process.resourcesPath, 'pvpn-next.exe');
-    if (fs.existsSync(bundledExe)) return { bin: bundledExe, args: [] };
-  }
+const CLI_PATH_STORE = path.join(app.getPath('userData'), 'cli_path.json');
+const IS_WIN = process.platform === 'win32';
+const CLI_NAME = IS_WIN ? 'pvpn-next.exe' : 'pvpn-next';
 
-  // Dev: sibling repo (ProtonVPN-Next-CLI lives next to ProtonVPN-Next-Wails)
-  const siblingScript = path.join(__dirname, '..', '..', 'ProtonVPN-Next-CLI', 'pvpn-next');
-  if (fs.existsSync(siblingScript)) {
-    return { bin: 'python3', args: [siblingScript] };
-  }
-
-  // Dev: local backend copy (legacy fallback)
-  const localScript = path.join(__dirname, '..', 'backend', 'pvpn-next');
-  if (fs.existsSync(localScript)) {
-    console.warn('[WARN] Using local backend copy. Prefer using the ProtonVPN-Next-CLI sibling repo.');
-    return { bin: 'python3', args: [localScript] };
-  }
-
-  // System PATH
+/** Load a previously saved CLI path from userData */
+function loadSavedCLIPath() {
   try {
-    execSync('pvpn-next --version', { stdio: 'ignore' });
-    return { bin: 'pvpn-next', args: [] };
+    if (fs.existsSync(CLI_PATH_STORE)) {
+      const data = JSON.parse(fs.readFileSync(CLI_PATH_STORE, 'utf8'));
+      if (data.path && fs.existsSync(data.path)) return data.path;
+    }
   } catch (_) {}
-
-  console.error('[ERROR] pvpn-next CLI not found. Install it or build the project.');
   return null;
 }
 
-function startBackend() {
-  const cli = resolveCLIPath();
-  if (!cli) {
-    console.error('[FATAL] Cannot start API server – pvpn-next binary not found.');
-    return;
+/** Persist a user-chosen CLI path */
+function saveCLIPath(cliPath) {
+  try {
+    fs.writeFileSync(CLI_PATH_STORE, JSON.stringify({ path: cliPath }), 'utf8');
+  } catch (_) {}
+}
+
+/**
+ * Resolve the pvpn-next CLI binary path.
+ *
+ * Search order:
+ *  1. Saved user preference (persisted from a previous prompt)
+ *  2. Bundled binary in app resources (production build)
+ *  3. Sibling repo ProtonVPN-Next-CLI/pvpn-next (dev, repos cloned side-by-side)
+ *  4. System PATH
+ *
+ * Returns the resolved path string, or null if nothing found.
+ */
+function autoResolveCLI() {
+  // 1. User-saved path
+  const saved = loadSavedCLIPath();
+  if (saved) return saved;
+
+  // 2. Bundled binary (production)
+  if (app.isPackaged) {
+    const bundled = path.join(process.resourcesPath, CLI_NAME);
+    if (fs.existsSync(bundled)) return bundled;
   }
 
-  const fullCmd = `${cli.bin} ${[...cli.args, 'api-server'].join(' ')}`;
-  console.log(`[INFO] Starting CLI API server: ${fullCmd}`);
+  // 3. Sibling repo (dev)
+  const siblingBin = path.join(__dirname, '..', '..', 'ProtonVPN-Next-CLI', CLI_NAME);
+  if (fs.existsSync(siblingBin)) return siblingBin;
 
-  backendProcess = spawn(cli.bin, [...cli.args, 'api-server'], {
+  // Also check for the source script (Linux dev, no PyInstaller)
+  const siblingScript = path.join(__dirname, '..', '..', 'ProtonVPN-Next-CLI', 'pvpn-next');
+  if (!IS_WIN && fs.existsSync(siblingScript)) return siblingScript;
+
+  // 4. System PATH
+  try {
+    const found = execSync(IS_WIN ? 'where pvpn-next' : 'which pvpn-next', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString().trim().split('\n')[0].trim();
+    if (found && fs.existsSync(found)) return found;
+  } catch (_) {}
+
+  return null;
+}
+
+/**
+ * Show a dialog asking the user to locate the pvpn-next binary.
+ * Saves the result and returns the chosen path, or null if cancelled.
+ */
+async function promptForCLIPath() {
+  const result = await dialog.showMessageBox({
+    type: 'warning',
+    title: 'ProtonVPN-Next CLI Not Found',
+    message: 'Could not locate the pvpn-next CLI binary.',
+    detail: `The GUI requires the ProtonVPN-Next CLI to function.\n\nPlease locate the binary (${CLI_NAME}) manually, or install it on your system PATH.`,
+    buttons: ['Browse...', 'Quit'],
+    defaultId: 0,
+    cancelId: 1
+  });
+
+  if (result.response === 1) {
+    app.quit();
+    return null;
+  }
+
+  const chosen = await dialog.showOpenDialog({
+    title: `Select ${CLI_NAME}`,
+    filters: IS_WIN ? [{ name: 'Executables', extensions: ['exe'] }] : [],
+    properties: ['openFile']
+  });
+
+  if (chosen.canceled || !chosen.filePaths.length) {
+    app.quit();
+    return null;
+  }
+
+  const cliPath = chosen.filePaths[0];
+  saveCLIPath(cliPath);
+  return cliPath;
+}
+
+/**
+ * Determine how to spawn the CLI.
+ * If it's a Python script (no .exe, not isPackaged), wrap with python3.
+ * Otherwise run directly.
+ */
+function buildSpawnArgs(cliPath) {
+  // If the file doesn't have an extension and is not marked executable
+  // (i.e. it's a raw Python script in dev mode), use python3 to run it
+  if (!IS_WIN && !cliPath.endsWith('.exe') && !app.isPackaged) {
+    const stat = fs.statSync(cliPath);
+    const isExecutable = !!(stat.mode & 0o111);
+    if (!isExecutable) {
+      return { bin: 'python3', args: [cliPath] };
+    }
+  }
+  return { bin: cliPath, args: [] };
+}
+
+function startBackend(cliPath) {
+  const { bin, args } = buildSpawnArgs(cliPath);
+
+  console.log(`[INFO] Starting CLI: ${bin} ${[...args, 'api-server'].join(' ')}`);
+
+  backendProcess = spawn(bin, [...args, 'api-server'], {
     stdio: 'inherit',
     env: { ...process.env }
   });
@@ -107,8 +174,16 @@ function createWindow() {
   });
 }
 
-app.whenReady().then(() => {
-  startBackend();
+app.whenReady().then(async () => {
+  let cliPath = autoResolveCLI();
+
+  if (!cliPath) {
+    // Auto-search failed — ask the user to point us to the binary
+    cliPath = await promptForCLIPath();
+    if (!cliPath) return; // User cancelled → app will quit
+  }
+
+  startBackend(cliPath);
   createWindow();
 
   app.on('activate', () => {

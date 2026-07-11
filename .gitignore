@@ -4,12 +4,16 @@ build/
 *.pyc
 __pycache__/
 .venv/
+venv/
 .env
 *.db
-backend/build/
-backend/dist/
-backend/*.spec
 *.AppImage
 *.exe
 .idea/
 .vscode/
+
+# CLI binaries copied from ProtonVPN-Next-CLI repo during build
+electron/resources/
+
+# Backend dir is intentionally empty (CLI logic lives in ProtonVPN-Next-CLI)
+backend/

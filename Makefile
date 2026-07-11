@@ -1,38 +1,76 @@
-.PHONY: build-linux-bin build-windows-docker clean
+.PHONY: build-linux build-windows clean dev
 
-backend/venv:
-	@echo "Creating Python virtual environment and installing dependencies..."
-	cd backend && python3 -m venv venv
-	cd backend && ./venv/bin/pip install -r requirements.txt pyinstaller
+# ─────────────────────────────────────────────────────────────────────────────
+# Paths
+# CLI repo must live alongside this repo: ../ProtonVPN-Next-CLI
+# ─────────────────────────────────────────────────────────────────────────────
+CLI_REPO   := ../ProtonVPN-Next-CLI
+CLI_DIST   := $(CLI_REPO)/dist/pvpn-next
+CLI_DIST_W := $(CLI_REPO)/dist/pvpn-next.exe
+RESOURCES  := electron/resources
 
-build-linux-bin: backend/venv
-	@echo "Building Go Engine for Linux..."
-	cd backend/engine && go build -ldflags="-s -w" -trimpath -o pvpn-engine .
-	
-	@echo "Building Python CLI for Linux..."
-	cd backend && ./venv/bin/pyinstaller --noconfirm --onefile --console --name pvpn-next --add-data "engine/pvpn-engine:engine" pvpn-next
-	
-	@echo "Building Vite Frontend..."
+# ─────────────────────────────────────────────────────────────────────────────
+# dev  — run in development mode (no build needed)
+#        Electron will auto-locate the CLI from the sibling repo.
+#        Just make sure npm run build has been done in frontend/ first.
+# ─────────────────────────────────────────────────────────────────────────────
+dev:
+	@echo "Building Vite frontend..."
 	cd frontend && npm install && npm run build
-	
-	@echo "Building Electron App..."
+	@echo "Starting Electron in dev mode..."
+	cd electron && npm install && npm start
+
+# ─────────────────────────────────────────────────────────────────────────────
+# build-linux — full production AppImage
+#   1. Build the CLI binary in the sibling ProtonVPN-Next-CLI repo
+#   2. Copy the binary into electron/resources/
+#   3. Build the Vite frontend
+#   4. Package with electron-builder
+# ─────────────────────────────────────────────────────────────────────────────
+build-linux:
+	@echo "=== Step 1: Building CLI binary from ProtonVPN-Next-CLI ==="
+	$(MAKE) -C $(CLI_REPO) build-linux-bin
+
+	@echo "=== Step 2: Copying CLI binary into Electron resources ==="
+	mkdir -p $(RESOURCES)
+	cp $(CLI_DIST) $(RESOURCES)/pvpn-next
+	chmod +x $(RESOURCES)/pvpn-next
+
+	@echo "=== Step 3: Building Vite frontend ==="
+	cd frontend && npm install && npm run build
+
+	@echo "=== Step 4: Packaging Electron AppImage ==="
 	cd electron && npm install && npm run dist
 
-build-windows-docker:
-	@echo "Building Go Engine for Windows..."
-	cd backend/engine && GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -trimpath -o pvpn-engine.exe .
-	
-	@echo "Building Python CLI for Windows..."
-	cd backend && docker run --rm -v $$(pwd):/src cdrx/pyinstaller-windows "pyinstaller --noconfirm --onefile --console --name pvpn-next.exe --add-data 'engine/pvpn-engine.exe;engine' pvpn-next"
-	
-	@echo "Building Vite Frontend..."
+	@echo "=== Done! AppImage is in electron/dist/ ==="
+
+# ─────────────────────────────────────────────────────────────────────────────
+# build-windows — full production Windows .exe
+#   1. Build CLI for Windows from the sibling repo (via Docker)
+#   2. Copy pvpn-next.exe into electron/resources/
+#   3. Build Vite frontend
+#   4. Package with electron-builder
+# ─────────────────────────────────────────────────────────────────────────────
+build-windows:
+	@echo "=== Step 1: Building CLI binary for Windows (via Docker) ==="
+	$(MAKE) -C $(CLI_REPO) build-windows-docker
+
+	@echo "=== Step 2: Copying CLI binary into Electron resources ==="
+	mkdir -p $(RESOURCES)
+	cp $(CLI_DIST_W) $(RESOURCES)/pvpn-next.exe
+
+	@echo "=== Step 3: Building Vite frontend ==="
 	cd frontend && npm install && npm run build
-	
-	@echo "Building Electron App for Windows..."
+
+	@echo "=== Step 4: Packaging Electron for Windows ==="
 	cd electron && npm install && npm run dist-windows
 
+	@echo "=== Done! Windows installer is in electron/dist/ ==="
+
+# ─────────────────────────────────────────────────────────────────────────────
+# clean
+# ─────────────────────────────────────────────────────────────────────────────
 clean:
-	rm -rf backend/build backend/dist backend/pvpn-next.spec
-	rm -rf backend/engine/pvpn-engine backend/engine/pvpn-engine.exe
+	rm -rf $(RESOURCES)
 	rm -rf frontend/dist
 	rm -rf electron/dist
