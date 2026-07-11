@@ -138,12 +138,15 @@ h1 {
 }
 
 .btn-primary {
-  background-color: var(--brand-color);
+  background: var(--brand-gradient);
   color: white;
+  border: none;
+  box-shadow: 0 4px 15px rgba(109, 74, 255, 0.3);
 }
 
 .btn-primary:hover {
-  background-color: var(--button-hover);
+  filter: brightness(1.1);
+  box-shadow: 0 6px 20px rgba(109, 74, 255, 0.4);
 }
 
 .btn-outline {
@@ -462,13 +465,26 @@ h1 {
 
 .liquid-glass {
   width: 100%;
-  background: rgba(26, 26, 26, 0.4);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-radius: 16px;
+  background-color: var(--bg-surface);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 24px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  border: 0.8px solid rgba(255, 255, 255, var(--border-alpha, 0.1));
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+}
+
+.brand-gradient {
+  background: var(--brand-gradient);
+}
+
+.brand-text {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .setting-row {

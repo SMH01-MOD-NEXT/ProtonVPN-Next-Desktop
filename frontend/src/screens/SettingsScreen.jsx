@@ -4,32 +4,24 @@ import {
   Shield, Settings, Server, Paintbrush, ChevronRight, Check, Globe, 
   AlertTriangle, Split, RefreshCw, CloudSync, Hash, ShieldCheck,
   BarChart, Database, ShieldAlert, Bug, Bell, Network,
-  Info, Download, LogOut
+  Info, Download, LogOut, Plus, Trash2, X
 } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import { t } from '../i18n.js';
 
 const BYPASS_STRATEGIES = [
-  {
-    id: '0',
-    title: t('api_bypass_strategy_direct', 'Direct Connection'),
-    desc: t('api_bypass_strategy_direct_desc', 'No Proxy (vpn-api.proton.me)'),
-  },
-  {
-    id: '1',
-    title: t('api_bypass_strategy_cloudflare', 'Cloudflare Proxy'),
-    desc: t('api_bypass_strategy_cloudflare_desc', 'api.protonnext.qzz.io'),
-  },
-  {
-    id: '2',
-    title: t('api_bypass_strategy_netlify', 'Netlify Proxy'),
-    desc: t('api_bypass_strategy_netlify_desc', 'Random Netlify App domain'),
-  },
-  {
-    id: '3',
-    title: t('api_bypass_strategy_deno', 'Deno Proxy'),
-    desc: t('api_bypass_strategy_deno_desc', 'Random Deno Dev domain'),
-  },
+  { id: '0', title: t('api_bypass_strategy_direct', 'Direct Connection'), desc: 'No Proxy' },
+  { id: '1', title: t('api_bypass_strategy_cloudflare', 'Cloudflare Proxy'), desc: 'api.protonnext.qzz.io' },
+  { id: '2', title: t('api_bypass_strategy_netlify', 'Netlify Proxy'), desc: 'Netlify App domain' },
+  { id: '3', title: t('api_bypass_strategy_deno', 'Deno Proxy'), desc: 'Deno Dev domain' },
+];
+
+const DNS_PROVIDERS = [
+  { id: '', title: 'Default (Proton)', desc: 'Use Proton VPN DNS servers' },
+  { id: '1.1.1.1, 1.0.0.1', title: 'Cloudflare', desc: '1.1.1.1, 1.0.0.1' },
+  { id: '8.8.8.8, 8.8.4.4', title: 'Google', desc: '8.8.8.8, 8.8.4.4' },
+  { id: '9.9.9.9, 149.112.112.112', title: 'Quad9', desc: '9.9.9.9, 149.112.112.112' },
+  { id: 'custom', title: 'Custom', desc: 'Enter manual DNS addresses' },
 ];
 
 export default function SettingsScreen() {
@@ -48,6 +40,7 @@ export default function SettingsScreen() {
     vpn_port: '0'
   });
   
+  const [splitConfig, setSplitConfig] = useState({ exclude_lan: false, split_items: [] });
   const [bypassStrategy, setBypassStrategy] = useState('0');
   const [awgConfigs, setAwgConfigs] = useState([]);
   const [vpnActive, setVpnActive] = useState(false);
@@ -57,13 +50,20 @@ export default function SettingsScreen() {
   const [showAwgSheet, setShowAwgSheet] = useState(false);
   const [showBypassSheet, setShowBypassSheet] = useState(false);
   const [showLoadDisplaySheet, setShowLoadDisplaySheet] = useState(false);
-  
-  const [loadDisplayMode, setLoadDisplayMode] = useState('percent'); // 'all', 'line', 'percent', 'hidden'
+  const [showDnsSheet, setShowDnsSheet] = useState(false);
+  const [showSplitOverlay, setShowSplitOverlay] = useState(false);
+
+  const [loadDisplayMode, setLoadDisplayMode] = useState('percent');
+  const [customDnsInput, setCustomDnsInput] = useState('');
 
   useEffect(() => {
     fetch('http://localhost:34115/api/settings')
       .then(res => res.json())
       .then(data => { if (data.success) setSettings(data.settings); });
+
+    fetch('http://localhost:34115/api/settings/split')
+      .then(res => res.json())
+      .then(data => { if (data) setSplitConfig(data); });
 
     fetch('http://localhost:34115/api/awg')
       .then(res => res.json())
@@ -86,6 +86,15 @@ export default function SettingsScreen() {
     });
   };
 
+  const saveSplitConfig = (newConfig) => {
+    setSplitConfig(newConfig);
+    fetch('http://localhost:34115/api/settings/split', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newConfig),
+    });
+  };
+
   const updateBypass = (strategy) => {
     setBypassStrategy(strategy);
     fetch('http://localhost:34115/api/settings/bypass', {
@@ -97,32 +106,20 @@ export default function SettingsScreen() {
   };
 
   const currentBypassName = BYPASS_STRATEGIES.find(s => s.id === bypassStrategy)?.title || 'Direct Connection';
+  const currentDnsProvider = DNS_PROVIDERS.find(p => p.id === settings.custom_dns) ||
+                            (settings.custom_dns ? DNS_PROVIDERS[4] : DNS_PROVIDERS[0]);
 
-  // Helper component for Feature Tile
   const FeatureTile = ({ title, subtitle, icon: Icon, isActive, onClick }) => (
-    <div 
-      onClick={onClick}
-      style={{
-        flex: 1,
-        aspectRatio: '1',
+    <div onClick={onClick} className="liquid-glass" style={{
+        flex: 1, aspectRatio: '1', cursor: 'pointer', padding: '16px',
+        alignItems: 'center', justifyContent: 'center',
         background: isActive ? 'var(--bg-surface)' : 'rgba(255, 255, 255, 0.03)',
-        borderRadius: '16px',
-        padding: '16px',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        cursor: 'pointer',
-        border: isActive ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid transparent',
-        transition: 'all 0.2s ease',
-        boxShadow: isActive ? '0 4px 24px rgba(0,0,0,0.1)' : 'none'
-      }}
-    >
+        border: isActive ? '1px solid rgba(109, 74, 255, 0.3)' : undefined,
+    }}>
       <div style={{
         width: '48px', height: '48px', borderRadius: '50%',
         background: isActive ? 'rgba(109, 74, 255, 0.15)' : 'rgba(255,255,255,0.05)',
-        display: 'flex', justifyContent: 'center', alignItems: 'center',
-        marginBottom: '12px'
+        display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '12px'
       }}>
         <Icon color={isActive ? 'var(--brand-color)' : 'var(--text-weak)'} size={24} />
       </div>
@@ -133,34 +130,21 @@ export default function SettingsScreen() {
 
   return (
     <div style={{ height: '100%', width: '100%', display: 'flex', flexDirection: 'column' }}>
-      {/* Header */}
-      <div style={{
-        padding: '24px 24px 16px',
-        background: 'rgba(13, 13, 13, 0.8)',
-        backdropFilter: 'blur(12px)',
-        position: 'sticky',
-        top: 0,
-        zIndex: 10,
-      }}>
+      <div style={{ padding: '24px 24px 16px', background: 'rgba(13, 13, 13, 0.8)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 10 }}>
         <h2 style={{ margin: '0', fontSize: '24px' }}>Settings</h2>
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px 24px 140px' }}>
-        
-        {/* PC / Tablet Two-Column Layout */}
         <div style={{ display: 'flex', gap: '32px', maxWidth: '1000px', margin: '0 auto', flexDirection: window.innerWidth > 800 ? 'row' : 'column' }}>
           
-          {/* LEFT COLUMN */}
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '32px' }}>
-            
-            {/* Feature Category */}
             <div style={{ display: 'flex', gap: '16px' }}>
               <FeatureTile 
                 title="Split Tunneling" 
-                subtitle={settings.split_tunneling === 'true' ? 'On' : 'Off'} 
+                subtitle={settings.split_tunnel_enabled === 'true' ? 'On' : 'Off'}
                 icon={Split} 
-                isActive={settings.split_tunneling === 'true'} 
-                onClick={() => updateSetting('split_tunneling', settings.split_tunneling === 'true' ? 'false' : 'true')}
+                isActive={settings.split_tunnel_enabled === 'true'}
+                onClick={() => setShowSplitOverlay(true)}
               />
               <FeatureTile 
                 title="Protocol" 
@@ -171,11 +155,8 @@ export default function SettingsScreen() {
               />
             </div>
 
-            {/* Connection Settings */}
             <div>
-              <h3 style={{ fontSize: '14px', color: 'var(--text-weak)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px' }}>
-                Connection
-              </h3>
+              <h3 className="section-label">Connection</h3>
               <div className="liquid-glass">
                 <div className="setting-row" onClick={() => updateSetting('auto_connect', settings.auto_connect === 'true' ? 'false' : 'true')}>
                   <div className="setting-icon"><RefreshCw /></div>
@@ -189,38 +170,14 @@ export default function SettingsScreen() {
                   </div>
                 </div>
                 <div className="divider"></div>
-                
-                {/* API Bypass */}
-                {vpnActive && (
-                  <div style={{ padding: '0 16px' }}>
-                    <div style={{
-                      display: 'flex', alignItems: 'center', gap: '12px',
-                      background: 'rgba(244, 67, 54, 0.12)', borderRadius: '12px',
-                      padding: '12px', marginBottom: '12px',
-                      border: '1px solid rgba(244, 67, 54, 0.3)',
-                    }}>
-                      <AlertTriangle size={16} color="#f44336" style={{ flexShrink: 0 }} />
-                      <span style={{ fontSize: '13px', color: '#f44336', fontWeight: '500' }}>
-                        {t('api_bypass_vpn_detected', 'API Bypass is disabled because a VPN is already active.')}
-                      </span>
-                    </div>
-                  </div>
-                )}
-                <div 
-                  className="setting-row" 
-                  style={{ opacity: vpnActive ? 0.5 : 1, cursor: vpnActive ? 'not-allowed' : 'pointer' }}
-                  onClick={() => !vpnActive && setShowBypassSheet(true)}
-                >
+                <div className="setting-row" style={{ opacity: vpnActive ? 0.5 : 1 }} onClick={() => !vpnActive && setShowBypassSheet(true)}>
                   <div className={`setting-icon${bypassStrategy !== '0' ? ' selected' : ''}`}><CloudSync /></div>
                   <div className="setting-text">
-                    <span className="setting-title">{t('settings_api_bypass', 'API Block Bypass')}</span>
-                    <span className="setting-desc" style={{ color: bypassStrategy !== '0' ? 'var(--brand-color)' : 'var(--text-weak)' }}>
-                      {currentBypassName}
-                    </span>
+                    <span className="setting-title">API Block Bypass</span>
+                    <span className="setting-desc" style={{ color: bypassStrategy !== '0' ? 'var(--brand-color)' : 'var(--text-weak)' }}>{currentBypassName}</span>
                   </div>
                   {!vpnActive && <ChevronRight size={20} color="var(--text-weak)" />}
                 </div>
-
                 <div className="divider"></div>
                 <div className="setting-row">
                   <div className="setting-icon"><Hash /></div>
@@ -230,75 +187,21 @@ export default function SettingsScreen() {
                   </div>
                   <ChevronRight size={20} color="var(--text-weak)" />
                 </div>
-                
-                <div className="divider"></div>
-                <div className="setting-row">
-                  <div className="setting-icon"><ShieldCheck /></div>
-                  <div className="setting-text">
-                    <span className="setting-title">Certificate Management</span>
-                    <span className="setting-desc">View and regenerate keys</span>
-                  </div>
-                  <ChevronRight size={20} color="var(--text-weak)" />
-                </div>
               </div>
             </div>
-
-            {/* Customization Settings */}
-            <div>
-              <h3 style={{ fontSize: '14px', color: 'var(--text-weak)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px' }}>
-                Customization
-              </h3>
-              <div className="liquid-glass">
-                <div className="setting-row" onClick={() => setShowThemeSheet(true)}>
-                  <div className="setting-icon"><Paintbrush /></div>
-                  <div className="setting-text">
-                    <span className="setting-title">App Theme</span>
-                    <span className="setting-desc">{currentTheme}</span>
-                  </div>
-                  <ChevronRight size={20} color="var(--text-weak)" />
-                </div>
-                <div className="divider"></div>
-                <div className="setting-row" onClick={() => setShowLoadDisplaySheet(true)}>
-                  <div className="setting-icon"><BarChart /></div>
-                  <div className="setting-text">
-                    <span className="setting-title">Server Load Display</span>
-                    <span className="setting-desc">{loadDisplayMode === 'percent' ? 'Percent' : loadDisplayMode}</span>
-                  </div>
-                  <ChevronRight size={20} color="var(--text-weak)" />
-                </div>
-              </div>
-            </div>
-
           </div>
 
-          {/* RIGHT COLUMN */}
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '32px' }}>
-            
-            {/* Privacy Settings */}
             <div>
-              <h3 style={{ fontSize: '14px', color: 'var(--text-weak)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px' }}>
-                Privacy
-              </h3>
+              <h3 className="section-label">Privacy</h3>
               <div className="liquid-glass">
-                <div className="setting-row">
-                  <div className="setting-icon"><Database /></div>
+                <div className="setting-row" onClick={() => setShowDnsSheet(true)}>
+                  <div className={`setting-icon${settings.custom_dns ? ' selected' : ''}`}><Database /></div>
                   <div className="setting-text">
                     <span className="setting-title">Custom DNS</span>
-                    <span className="setting-desc">{settings.custom_dns || 'Default (Proton)'}</span>
+                    <span className="setting-desc">{currentDnsProvider.title}</span>
                   </div>
                   <ChevronRight size={20} color="var(--text-weak)" />
-                </div>
-                <div className="divider"></div>
-                <div className="setting-row" onClick={() => updateSetting('spoof_country', settings.spoof_country === 'true' ? 'false' : 'true')}>
-                  <div className="setting-icon"><Globe /></div>
-                  <div className="setting-text">
-                    <span className="setting-title">Country Spoofing</span>
-                    <span className="setting-desc">{settings.spoof_country === 'true' ? 'On' : 'Off'}</span>
-                  </div>
-                  <div className="toggle-switch">
-                    <input type="checkbox" checked={settings.spoof_country === 'true'} readOnly />
-                    <span className="toggle-slider"></span>
-                  </div>
                 </div>
                 <div className="divider"></div>
                 <div className="setting-row" onClick={() => updateSetting('kill_switch', settings.kill_switch === 'true' ? 'false' : 'true')}>
@@ -327,168 +230,123 @@ export default function SettingsScreen() {
               </div>
             </div>
 
-            {/* About Settings */}
             <div>
-              <h3 style={{ fontSize: '14px', color: 'var(--text-weak)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px' }}>
-                About
-              </h3>
+              <h3 className="section-label">Customization</h3>
               <div className="liquid-glass">
-                <div className="setting-row">
-                  <div className="setting-icon"><Info /></div>
+                <div className="setting-row" onClick={() => setShowThemeSheet(true)}>
+                  <div className="setting-icon"><Paintbrush /></div>
                   <div className="setting-text">
-                    <span className="setting-title">About</span>
-                    <span className="setting-desc">Version 1.0.0</span>
+                    <span className="setting-title">App Theme</span>
+                    <span className="setting-desc">{currentTheme}</span>
                   </div>
                   <ChevronRight size={20} color="var(--text-weak)" />
-                </div>
-                <div className="divider"></div>
-                <div className="setting-row">
-                  <div className="setting-icon"><Download /></div>
-                  <div className="setting-text">
-                    <span className="setting-title">Backup Configurations</span>
-                    <span className="setting-desc">Export app data</span>
-                  </div>
-                  <ChevronRight size={20} color="var(--text-weak)" />
-                </div>
-                <div className="divider"></div>
-                <div className="setting-row">
-                  <div className="setting-icon"><LogOut color="#CC2D4F" /></div>
-                  <div className="setting-text">
-                    <span className="setting-title" style={{ color: '#CC2D4F' }}>Logout</span>
-                    <span className="setting-desc">Sign out of Proton Account</span>
-                  </div>
                 </div>
               </div>
             </div>
-
           </div>
+
         </div>
       </div>
 
       {/* Protocol Sheet */}
       <BottomSheet isOpen={showProtocolSheet} onClose={() => setShowProtocolSheet(false)} title="Select Protocol">
-        <div className="radio-group" style={{ marginBottom: '16px' }}>
+        <div className="radio-group">
           <label className="radio-item">
             <input type="radio" checked={settings.protocol === 'wireguard'} onChange={() => { updateSetting('protocol', 'wireguard'); setShowProtocolSheet(false); }} />
-            <div className="radio-label">
-              <span className="radio-title">WireGuard</span>
-              <span className="radio-desc">Fast, modern, and secure standard</span>
-            </div>
+            <div className="radio-label"><span className="radio-title">WireGuard</span><span className="radio-desc">Fast and modern</span></div>
           </label>
           <label className="radio-item">
             <input type="radio" checked={settings.protocol === 'stealth'} onChange={() => { updateSetting('protocol', 'stealth'); setShowProtocolSheet(false); }} />
-            <div className="radio-label">
-              <span className="radio-title">Stealth (AmneziaWG)</span>
-              <span className="radio-desc">Helps bypass strong firewalls</span>
-            </div>
+            <div className="radio-label"><span className="radio-title">Stealth (AmneziaWG)</span><span className="radio-desc">Bypass firewalls</span></div>
           </label>
         </div>
-        
-        {settings.protocol === 'stealth' && (
-          <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-            <h4 style={{ margin: '0 0 12px', fontSize: '14px', color: 'var(--text-color)' }}>Obfuscation Config</h4>
-            <div className="liquid-glass" style={{ padding: '0' }}>
-              <div className="setting-row" onClick={() => updateSetting('obfuscation_enabled', settings.obfuscation_enabled === 'true' ? 'false' : 'true')} style={{ background: 'transparent' }}>
-                <div className="setting-icon"><Server /></div>
-                <div className="setting-text">
-                  <span className="setting-title">Enable Obfuscation</span>
-                </div>
-                <div className="toggle-switch">
-                  <input type="checkbox" checked={settings.obfuscation_enabled === 'true'} readOnly />
-                  <span className="toggle-slider"></span>
-                </div>
-              </div>
-              {settings.obfuscation_enabled === 'true' && (
-                <>
-                  <div className="divider"></div>
-                  <div className="setting-row" onClick={() => setShowAwgSheet(true)} style={{ background: 'transparent' }}>
-                    <div className="setting-icon"><Settings /></div>
-                    <div className="setting-text">
-                      <span className="setting-title">Profile</span>
-                      <span className="setting-desc">{settings.obfuscation_config}</span>
-                    </div>
-                    <ChevronRight size={20} color="var(--text-weak)" />
-                  </div>
-                </>
-              )}
+      </BottomSheet>
+
+      {/* DNS Sheet */}
+      <BottomSheet isOpen={showDnsSheet} onClose={() => setShowDnsSheet(false)} title="Custom DNS">
+        <div className="radio-group">
+          {DNS_PROVIDERS.map(p => (
+            <label key={p.id} className="radio-item">
+              <input type="radio" checked={settings.custom_dns === p.id || (p.id === 'custom' && !DNS_PROVIDERS.some(x => x.id === settings.custom_dns && x.id !== ''))}
+                     onChange={() => { if (p.id !== 'custom') { updateSetting('custom_dns', p.id); setShowDnsSheet(false); } }} />
+              <div className="radio-label"><span className="radio-title">{p.title}</span><span className="radio-desc">{p.desc}</span></div>
+            </label>
+          ))}
+        </div>
+        {(!DNS_PROVIDERS.some(x => x.id === settings.custom_dns) || settings.custom_dns === 'custom') && (
+            <div style={{ marginTop: '16px', display: 'flex', gap: '8px' }}>
+                <input className="liquid-glass" style={{ flex: 1, padding: '12px 16px', border: 'none', color: 'white' }}
+                       placeholder="e.g. 1.1.1.1" value={customDnsInput} onChange={e => setCustomDnsInput(e.target.value)} />
+                <button className="btn btn-primary" style={{ width: 'auto', padding: '0 24px' }}
+                        onClick={() => { updateSetting('custom_dns', customDnsInput); setShowDnsSheet(false); }}>Save</button>
             </div>
-          </div>
         )}
       </BottomSheet>
 
-      {/* AWG Config Sheet */}
-      <BottomSheet isOpen={showAwgSheet} onClose={() => setShowAwgSheet(false)} title="Obfuscation Profiles">
-        {awgConfigs.map(c => (
-          <div
-            key={c.id}
-            onClick={() => { updateSetting('obfuscation_config', c.name); setShowAwgSheet(false); }}
-            style={{
-              padding: '16px', background: 'rgba(255,255,255,0.05)', borderRadius: '16px', marginBottom: '12px',
-              display: 'flex', alignItems: 'center', cursor: 'pointer',
-            }}
-          >
-            <span style={{ flex: 1, fontSize: '16px', fontWeight: 'bold' }}>{c.name}</span>
-            {settings.obfuscation_config === c.name && <Check color="var(--brand-color)" />}
-          </div>
-        ))}
-      </BottomSheet>
-
-      {/* API Bypass Sheet */}
-      <BottomSheet isOpen={showBypassSheet} onClose={() => setShowBypassSheet(false)} title={t('api_bypass_strategy_title', 'Bypass Strategy')}>
-        <p style={{ color: 'var(--text-weak)', fontSize: '14px', marginBottom: '20px', lineHeight: 1.5 }}>
-          {t('settings_api_bypass_desc', 'If the Proton API is blocked on your network, you can use an alternative proxy to connect.')}
-        </p>
-        <div className="radio-group">
-          {BYPASS_STRATEGIES.map(s => (
-            <label key={s.id} className="radio-item">
-              <input
-                type="radio"
-                name="bypass"
-                checked={bypassStrategy === s.id}
-                onChange={() => updateBypass(s.id)}
-              />
-              <div className="radio-label">
-                <span className="radio-title">{s.title}</span>
-                <span className="radio-desc">{s.desc}</span>
-              </div>
-            </label>
-          ))}
+      {/* Split Tunneling Overlay */}
+      <div className={`full-screen-overlay ${showSplitOverlay ? 'active' : ''}`}>
+        <div className="nav-header">
+          <button className="nav-back-btn" onClick={() => setShowSplitOverlay(false)}><X /></button>
+          <span className="nav-title">Split Tunneling</span>
         </div>
-      </BottomSheet>
+        <div className="bypass-content">
+          <div className="liquid-glass" style={{ marginTop: '24px' }}>
+            <div className="setting-row" onClick={() => updateSetting('split_tunnel_enabled', settings.split_tunnel_enabled === 'true' ? 'false' : 'true')}>
+                <div className="setting-icon"><Split /></div>
+                <div className="setting-text"><span className="setting-title">Enable Split Tunneling</span><span className="setting-desc">Route specific apps or IPs outside VPN</span></div>
+                <div className="toggle-switch"><input type="checkbox" checked={settings.split_tunnel_enabled === 'true'} readOnly /><span className="toggle-slider"></span></div>
+            </div>
+          </div>
+
+          {settings.split_tunnel_enabled === 'true' && (
+            <>
+                <h3 className="section-label">Excluded Items</h3>
+                <div className="liquid-glass">
+                    {splitConfig.split_items.map((item, idx) => (
+                        <div key={idx} style={{ display: 'flex', alignItems: 'center', padding: '16px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div className="setting-icon" style={{ width: '32px', height: '32px' }}>
+                                {item.type === 'app' ? <Settings size={16}/> : <Globe size={16}/>}
+                            </div>
+                            <div className="setting-text">
+                                <span className="setting-title" style={{ fontSize: '14px' }}>{item.value}</span>
+                                <span className="setting-desc" style={{ fontSize: '12px' }}>{item.type.toUpperCase()}</span>
+                            </div>
+                            <button style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer' }}
+                                    onClick={() => {
+                                        const newItems = splitConfig.split_items.filter((_, i) => i !== idx);
+                                        saveSplitConfig({ ...splitConfig, split_items: newItems });
+                                    }}><Trash2 size={18}/></button>
+                        </div>
+                    ))}
+                    <div style={{ padding: '16px', display: 'flex', gap: '8px' }}>
+                        <button className="btn btn-outline" style={{ fontSize: '14px', height: '40px' }}
+                                onClick={() => {
+                                    const val = prompt("Enter App Name or Path:");
+                                    if (val) saveSplitConfig({ ...splitConfig, split_items: [...splitConfig.split_items, { type: 'app', value: val }] });
+                                }}><Plus size={16} style={{marginRight: '8px'}}/> Add App</button>
+                        <button className="btn btn-outline" style={{ fontSize: '14px', height: '40px' }}
+                                onClick={() => {
+                                    const val = prompt("Enter IP or Domain:");
+                                    if (val) saveSplitConfig({ ...splitConfig, split_items: [...splitConfig.split_items, { type: 'ip', value: val }] });
+                                }}><Plus size={16} style={{marginRight: '8px'}}/> Add IP/Host</button>
+                    </div>
+                </div>
+            </>
+          )}
+        </div>
+      </div>
 
       {/* Theme Sheet */}
       <BottomSheet isOpen={showThemeSheet} onClose={() => setShowThemeSheet(false)} title="Select Theme">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {availableThemes.map(theme => (
-            <div
-              key={theme}
-              onClick={() => { setTheme(theme); setShowThemeSheet(false); }}
-              style={{
-                padding: '16px', background: 'rgba(255,255,255,0.05)', borderRadius: '16px',
-                display: 'flex', alignItems: 'center', cursor: 'pointer',
-              }}
-            >
-              <span style={{ flex: 1, fontSize: '16px', fontWeight: 'bold' }}>{theme}</span>
-              {currentTheme === theme && <Check color="var(--brand-color)" />}
-            </div>
-          ))}
-        </div>
-      </BottomSheet>
-      
-      {/* Load Display Sheet */}
-      <BottomSheet isOpen={showLoadDisplaySheet} onClose={() => setShowLoadDisplaySheet(false)} title="Server Load Display">
         <div className="radio-group">
-          {['all', 'line', 'percent', 'hidden'].map(mode => (
-            <label key={mode} className="radio-item">
-              <input type="radio" checked={loadDisplayMode === mode} onChange={() => { setLoadDisplayMode(mode); setShowLoadDisplaySheet(false); }} />
-              <div className="radio-label">
-                <span className="radio-title" style={{ textTransform: 'capitalize' }}>{mode}</span>
-              </div>
+          {availableThemes.map(theme => (
+            <label key={theme} className="radio-item">
+                <input type="radio" checked={currentTheme === theme} onChange={() => { setTheme(theme); setShowThemeSheet(false); }} />
+                <div className="radio-label"><span className="radio-title">{theme}</span></div>
             </label>
           ))}
         </div>
       </BottomSheet>
-
     </div>
   );
 }

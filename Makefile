@@ -5,8 +5,8 @@
 # CLI repo is now a submodule in this directory: ./ProtonVPN-Next-CLI
 # ─────────────────────────────────────────────────────────────────────────────
 CLI_REPO   := ./ProtonVPN-Next-CLI
-CLI_DIST   := $(CLI_REPO)/dist/pvpn-next
-CLI_DIST_W := $(CLI_REPO)/dist/pvpn-next.exe
+CLI_DIST   := $(CLI_REPO)/dist/pvpn-next-linux
+CLI_DIST_W := $(CLI_REPO)/dist/pvpn-next-windows.exe
 RESOURCES  := electron/resources
 
 # ─────────────────────────────────────────────────────────────────────────────
