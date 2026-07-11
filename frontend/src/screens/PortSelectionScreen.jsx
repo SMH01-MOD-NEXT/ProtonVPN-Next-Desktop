@@ -1,0 +1,92 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Hash, ChevronLeft, Save, RefreshCcw } from 'lucide-react';
+import { t } from '../i18n.js';
+import { Api } from '../utils/Api';
+
+const PORT_OPTIONS = [
+  { id: '0', title: 'Auto', desc: 'Let system decide (Recommended)' },
+  { id: '443', title: '443', desc: 'HTTPS traffic emulation' },
+  { id: '123', title: '123', desc: 'NTP traffic emulation' },
+  { id: '1194', title: '1194', desc: 'Common OpenVPN port' },
+  { id: '51820', title: '51820', desc: 'Standard WireGuard port' },
+];
+
+export default function PortSelectionScreen() {
+  const navigate = useNavigate();
+  const [initialPort, setInitialDns] = useState('0');
+  const [currentPort, setCurrentPort] = useState('0');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Api.get('/api/settings').then(data => {
+        if (data.success) {
+          const port = data.settings.vpn_port || '0';
+          setInitialDns(port);
+          setCurrentPort(port);
+        }
+        setLoading(false);
+    }).catch(() => setLoading(false));
+  }, []);
+
+  const handleSave = () => {
+    Api.post('/api/settings', { vpn_port: currentPort }).then(res => {
+        if (res.success) navigate('/settings');
+    });
+  };
+
+  const isChanged = currentPort !== initialPort;
+
+  if (loading) {
+    return <div className="loader-container"><div className="loader"></div></div>;
+  }
+
+  return (
+    <div className="screen-container">
+      <div className="screen-content">
+        <div className="content-inner">
+          <div className="nav-header" style={{ padding: '0', marginBottom: '24px' }}>
+            <button className="nav-back-btn" onClick={() => navigate('/settings')}>
+              <ChevronLeft size={24} />
+            </button>
+            <span className="nav-title">{t('settings_port')}</span>
+          </div>
+
+          <div className="hero-icon-container">
+            <Hash size={64} color="var(--brand-color)" />
+          </div>
+
+          <h1 className="screen-title">{t('settings_port')}</h1>
+          <p className="screen-subtitle">{t('settings_port_desc')}</p>
+
+          <div className="liquid-glass" style={{ width: '100%', marginBottom: '24px' }}>
+            {PORT_OPTIONS.map(p => (
+              <div key={p.id} className="setting-row" onClick={() => setCurrentPort(p.id)}>
+                <div className="setting-text">
+                  <span className="setting-title">{p.id === '0' ? t('settings_port_auto') : p.title}</span>
+                  <span className="setting-desc">{p.desc}</span>
+                </div>
+                <div className="strategy-radio-container">
+                   <input type="radio" className="strategy-radio" checked={currentPort === p.id} readOnly />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <button className="btn btn-primary" onClick={handleSave} disabled={!isChanged}>
+              <Save size={20} style={{ marginRight: '8px' }} />
+              {t('btn_save')}
+            </button>
+            {initialPort !== '0' && (
+              <button className="btn btn-outline" onClick={() => setCurrentPort('0')} style={{ color: 'var(--brand-color)', borderColor: 'rgba(109, 74, 255, 0.3)' }}>
+                <RefreshCcw size={18} style={{ marginRight: '8px' }} />
+                {t('settings_custom_dns_reset')} (Auto)
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

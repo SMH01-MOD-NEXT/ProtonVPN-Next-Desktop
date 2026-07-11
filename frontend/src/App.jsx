@@ -11,6 +11,7 @@ import DnsSettingsScreen from './screens/DnsSettingsScreen';
 import ProtocolScreen from './screens/ProtocolScreen';
 import ObfuscationScreen from './screens/ObfuscationScreen';
 import StatusScreen from './screens/StatusScreen';
+import PortSelectionScreen from './screens/PortSelectionScreen';
 
 function App() {
   const [status, setStatus] = useState(null);
@@ -46,6 +47,7 @@ function App() {
               <Route path="/settings/protocol" element={status.logged_in ? <ProtocolScreen /> : <Navigate to="/" />} />
               <Route path="/settings/obfuscation" element={status.logged_in ? <ObfuscationScreen /> : <Navigate to="/" />} />
               <Route path="/settings/status" element={status.logged_in ? <StatusScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/port" element={status.logged_in ? <PortSelectionScreen /> : <Navigate to="/" />} />
             </Routes>
           </div>
           {status.logged_in && <NavigationBar />}

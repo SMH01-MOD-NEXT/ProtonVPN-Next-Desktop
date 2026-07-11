@@ -11,12 +11,12 @@ export function ThemeProvider({ children }) {
   const [currentTheme, setCurrentTheme] = useState('Dark');
 
   useEffect(() => {
-    // Attempt to load from API or localStorage
+    // Attempt to load from API
     fetch('http://localhost:34115/api/settings')
       .then(res => res.json())
       .then(data => {
-        if (data.success && data.settings.theme) {
-          setCurrentTheme(data.settings.theme);
+        if (data.success && data.settings.gui_theme) {
+          setCurrentTheme(data.settings.gui_theme);
         }
       })
       .catch(() => {
@@ -34,7 +34,7 @@ export function ThemeProvider({ children }) {
       fetch('http://localhost:34115/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ theme: themeName })
+        body: JSON.stringify({ gui_theme: themeName })
       }).catch(console.error);
     }
   };

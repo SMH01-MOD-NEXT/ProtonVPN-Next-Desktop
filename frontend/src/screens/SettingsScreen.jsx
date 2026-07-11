@@ -142,7 +142,7 @@ export default function SettingsScreen() {
                     {!vpnActive && <ChevronRight size={20} color="var(--text-weak)" />}
                     </div>
                     <div className="divider"></div>
-                    <div className="setting-row">
+                    <div className="setting-row" onClick={() => navigate('/settings/port')}>
                     <div className="setting-icon"><Hash /></div>
                     <div className="setting-text">
                         <span className="setting-title">{t('settings_port')}</span>
