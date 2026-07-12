@@ -58,6 +58,11 @@ function autoResolveCLI() {
   const siblingBin = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', CLI_NAME);
   if (fs.existsSync(siblingBin)) return siblingBin;
 
+  // Also check the dist/ folder in the submodule (where PyInstaller builds it)
+  const distBinName = IS_WIN ? 'pvpn-next-windows.exe' : 'pvpn-next-linux';
+  const distBin = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', 'dist', distBinName);
+  if (fs.existsSync(distBin)) return distBin;
+
   // Also check for the source script (Linux dev, no PyInstaller)
   const siblingScript = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', 'pvpn-next');
   if (!IS_WIN && fs.existsSync(siblingScript)) return siblingScript;

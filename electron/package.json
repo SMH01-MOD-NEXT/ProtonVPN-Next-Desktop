@@ -19,13 +19,21 @@
       "../frontend/dist/**/*"
     ],
     "extraResources": [
-      "resources/pvpn-next",
-      "resources/pvpn-next.exe"
+      {
+        "from": "resources/pvpn-next",
+        "to": "pvpn-next"
+      },
+      {
+        "from": "resources/pvpn-next.exe",
+        "to": "pvpn-next.exe"
+      }
     ],
     "linux": {
-      "target": "AppImage"
+      "target": "AppImage",
+      "icon": "icon.png"
     },
     "win": {
+      "icon": "icon.ico",
       "target": [
         "nsis",
         "portable"
@@ -36,7 +44,10 @@
       "oneClick": true,
       "perMachine": true,
       "allowToChangeInstallationDirectory": false,
-      "deleteAppDataOnUninstall": true
+      "deleteAppDataOnUninstall": true,
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "runAfterFinish": true
     }
   },
   "keywords": [],

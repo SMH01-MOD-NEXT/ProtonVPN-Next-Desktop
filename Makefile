@@ -31,10 +31,11 @@ build-linux:
 	@echo "=== Step 1: Building CLI binary from ProtonVPN-Next-CLI ==="
 	$(MAKE) -C $(CLI_REPO) build-linux-bin
 
-	@echo "=== Step 2: Copying CLI binary into Electron resources ==="
+	@echo "=== Step 2: Preparing Electron resources ==="
 	mkdir -p $(RESOURCES)
 	cp $(CLI_DIST) $(RESOURCES)/pvpn-next
 	chmod +x $(RESOURCES)/pvpn-next
+	cp $(CLI_REPO)/icon.png electron/icon.png
 
 	@echo "=== Step 3: Building Vite frontend ==="
 	cd frontend && npm install && npm run build
@@ -55,9 +56,10 @@ build-windows:
 	@echo "=== Step 1: Building CLI binary for Windows (via Docker) ==="
 	$(MAKE) -C $(CLI_REPO) build-windows-docker
 
-	@echo "=== Step 2: Copying CLI binary into Electron resources ==="
+	@echo "=== Step 2: Preparing Electron resources ==="
 	mkdir -p $(RESOURCES)
 	cp $(CLI_DIST_W) $(RESOURCES)/pvpn-next.exe
+	cp $(CLI_REPO)/icon.ico electron/icon.ico
 
 	@echo "=== Step 3: Building Vite frontend ==="
 	cd frontend && npm install && npm run build
