@@ -19,14 +19,24 @@
       "../frontend/dist/**/*"
     ],
     "extraResources": [
-      {
-        "from": "../backend/dist/pvpn-next",
-        "to": "pvpn-next",
-        "filter": ["**/*"]
-      }
+      "resources/pvpn-next",
+      "resources/pvpn-next.exe"
     ],
     "linux": {
       "target": "AppImage"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "requestedExecutionLevel": "requireAdministrator"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": false,
+      "deleteAppDataOnUninstall": true
     }
   },
   "keywords": [],

@@ -5,7 +5,7 @@ import {
   Shield, Settings, Server, Paintbrush, ChevronRight, Check, Globe, 
   AlertTriangle, Split, RefreshCw, CloudSync, Hash, ShieldCheck,
   BarChart, Database, ShieldAlert, Bug, Bell, Network,
-  Info, Download, LogOut, Plus, Trash2, X
+  Info, Download, LogOut, Plus, Trash2, X, BarChart3
 } from 'lucide-react';
 import BottomSheet from '../components/BottomSheet';
 import { t } from '../i18n.js';
@@ -34,7 +34,8 @@ export default function SettingsScreen() {
     auto_connect: 'false',
     spoof_country: 'false',
     allow_lan: 'false',
-    vpn_port: '0'
+    vpn_port: '0',
+    traffic_stats_enabled: 'true'
   });
   
   const [splitConfig, setSplitConfig] = useState({ exclude_lan: false, split_items: [] });
@@ -155,6 +156,18 @@ export default function SettingsScreen() {
                         <span className="setting-desc">{settings.vpn_port === '0' ? t('settings_port_auto') : settings.vpn_port}</span>
                     </div>
                     <ChevronRight size={20} color="var(--text-weak)" />
+                    </div>
+                    <div className="divider"></div>
+                    <div className="setting-row" onClick={() => updateSetting('traffic_stats_enabled', vpnStatus.traffic_stats_enabled !== false ? 'false' : 'true')}>
+                    <div className="setting-icon"><BarChart3 /></div>
+                    <div className="setting-text">
+                        <span className="setting-title">{t('label_traffic')}</span>
+                        <span className="setting-desc">{t('label_traffic_stats_enable')}</span>
+                    </div>
+                    <div className="toggle-switch">
+                        <input type="checkbox" checked={vpnStatus.traffic_stats_enabled !== false} readOnly />
+                        <span className="toggle-slider"></span>
+                    </div>
                     </div>
                 </div>
                 </div>

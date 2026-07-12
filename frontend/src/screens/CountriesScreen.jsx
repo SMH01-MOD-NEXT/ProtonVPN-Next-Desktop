@@ -258,13 +258,14 @@ export default function CountriesScreen() {
                             whileTap={{ scale: 0.99 }}
                             className="liquid-glass"
                             style={{
-                                padding: '4px', flexDirection: 'row', alignItems: 'center',
+                                padding: '0px', flexDirection: 'column',
                                 cursor: 'pointer', position: 'relative',
+                                overflow: 'hidden',
                                 border: isConnected ? '1px solid rgba(0, 200, 83, 0.3)' : '1px solid rgba(255,255,255,0.05)'
                             }}
                         >
                         <div
-                            style={{ display: 'flex', flex: 1, alignItems: 'center', padding: '12px' }}
+                            style={{ display: 'flex', alignItems: 'center', padding: '16px' }}
                             onClick={() => connectToFastest(allServers)}
                         >
                             <div style={{ position: 'relative', marginRight: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -306,18 +307,43 @@ export default function CountriesScreen() {
                                     </span>
                                 )}
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginRight: '16px' }}>
-                                <LoadBar load={data.avgLoad} />
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginRight: '12px' }}>
+                                <Globe size={14} color={data.avgLoad >= 70 ? 'var(--notification-error)' : data.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'} style={{ opacity: 0.9 }} />
+                                <span style={{
+                                    fontSize: '13px',
+                                    fontWeight: 'bold',
+                                    color: data.avgLoad >= 70 ? 'var(--notification-error)' : data.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                    minWidth: '35px',
+                                    textAlign: 'right'
+                                }}>
+                                    {data.avgLoad}%
+                                </span>
                             </div>
+                            <motion.button
+                                whileHover={{ scale: 1.1, color: 'white' }}
+                                className="more-btn"
+                                style={{ background: 'none', border: 'none', color: 'var(--text-weak)', cursor: 'pointer' }}
+                                onClick={(e) => handleCountryMore(name, e)}
+                            >
+                                <MoreVertical size={20} />
+                            </motion.button>
                         </div>
-                        <motion.button
-                            whileHover={{ scale: 1.1, color: 'white' }}
-                            className="more-btn"
-                            style={{ marginRight: '8px' }}
-                            onClick={(e) => handleCountryMore(name, e)}
-                        >
-                            <MoreVertical size={20} />
-                        </motion.button>
+
+                        {/* Android-style bottom progress bar */}
+                        <div style={{ width: '100%', height: '3px', background: 'rgba(255,255,255,0.05)', position: 'absolute', bottom: 0, left: 0 }}>
+                            <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${data.avgLoad}%` }}
+                                transition={{ duration: 1, ease: "easeOut" }}
+                                style={{
+                                    height: '100%',
+                                    background: data.avgLoad >= 70 ? 'var(--notification-error)' :
+                                                data.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                    boxShadow: data.avgLoad >= 70 ? '0 0 10px var(--notification-error)' :
+                                               data.avgLoad >= 50 ? '0 0 8px var(--notification-warning)' : 'none'
+                                }}
+                            />
+                        </div>
                         </motion.div>
                     );
                     })}
@@ -416,17 +442,35 @@ export default function CountriesScreen() {
                             >
                                 <div style={{ flex: 1 }}>
                                     <span style={{ fontSize: '16px', fontWeight: '700', color: isServerConnected ? 'var(--notification-success)' : 'white' }}>{server.name}</span>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                                        <LoadBar load={server.load || 0} />
-                                        <span style={{ fontSize: '12px', color: 'var(--text-weak)' }}>{server.load || 0}%</span>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
+                                        <Globe size={12} color={server.load >= 70 ? 'var(--notification-error)' : server.load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'} style={{ opacity: 0.9 }} />
+                                        <span style={{
+                                            fontSize: '12px',
+                                            color: server.load >= 70 ? 'var(--notification-error)' : server.load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                            fontWeight: 'bold'
+                                        }}>{server.load || 0}%</span>
                                     </div>
                                 </div>
                                 <div style={{
                                     width: '40px', height: '40px', borderRadius: '50%',
                                     background: isServerConnected ? 'rgba(0, 200, 83, 0.1)' : 'rgba(109, 74, 255, 0.1)', display: 'flex',
-                                    justifyContent: 'center', alignItems: 'center'
+                                    justifyContent: 'center', alignItems: 'center',
+                                    marginRight: '12px'
                                 }}>
                                     <Zap size={20} color={isServerConnected ? 'var(--notification-success)' : 'var(--brand-color)'} />
+                                </div>
+
+                                {/* Android-style bottom progress bar for servers */}
+                                <div style={{ width: '100%', height: '2px', background: 'rgba(255,255,255,0.03)', position: 'absolute', bottom: 0, left: 0 }}>
+                                    <motion.div
+                                        initial={{ width: 0 }}
+                                        animate={{ width: `${server.load || 0}%` }}
+                                        style={{
+                                            height: '100%',
+                                            background: (server.load || 0) >= 70 ? 'var(--notification-error)' :
+                                                        (server.load || 0) >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'
+                                        }}
+                                    />
                                 </div>
                             </motion.div>
                         );

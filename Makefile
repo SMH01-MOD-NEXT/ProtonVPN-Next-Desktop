@@ -62,10 +62,10 @@ build-windows:
 	@echo "=== Step 3: Building Vite frontend ==="
 	cd frontend && npm install && npm run build
 
-	@echo "=== Step 4: Packaging Electron for Windows ==="
+	@echo "=== Step 4: Packaging Electron for Windows (NSIS + Portable) ==="
 	cd electron && npm install && npm run dist-windows
 
-	@echo "=== Done! Windows installer is in electron/dist/ ==="
+	@echo "=== Done! Windows binaries are in electron/dist/ ==="
 
 # ─────────────────────────────────────────────────────────────────────────────
 # clean
