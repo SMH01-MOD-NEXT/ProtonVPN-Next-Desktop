@@ -8,7 +8,7 @@ import { t } from '../i18n.js';
 import { useData } from '../context/DataContext';
 
 export default function CountriesScreen() {
-  const { servers, status, isServersLoading, refreshServers } = useData();
+  const { servers, vpnStatus, status, isServersLoading, refreshServers } = useData();
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -19,6 +19,15 @@ export default function CountriesScreen() {
 
   const appLocale = status?.locale?.replace('_', '-') || 'en-US';
   const userTier = status?.max_tier || 0;
+  const isVpnConnected = vpnStatus?.vpn_state === 'CONNECTED';
+
+  // Determine which country/server is connected
+  const connectedServerId = vpnStatus?.active_server;
+  const connectedCountryCode = useMemo(() => {
+    if (!isVpnConnected || !connectedServerId) return null;
+    const srv = servers.find(s => s.id === connectedServerId || s.name === connectedServerId);
+    return srv?.country;
+  }, [isVpnConnected, connectedServerId, servers]);
 
   useEffect(() => {
     if (servers.length === 0) {
@@ -236,6 +245,7 @@ export default function CountriesScreen() {
                     {countriesList.map((name, index) => {
                     const data = grouped[name];
                     const allServers = Object.values(data.cities).flatMap(c => c.servers);
+                    const isConnected = data.code === connectedCountryCode;
 
                     return (
                         <motion.div
@@ -249,16 +259,47 @@ export default function CountriesScreen() {
                             className="liquid-glass"
                             style={{
                                 padding: '4px', flexDirection: 'row', alignItems: 'center',
-                                cursor: 'pointer', position: 'relative'
+                                cursor: 'pointer', position: 'relative',
+                                border: isConnected ? '1px solid rgba(0, 200, 83, 0.3)' : '1px solid rgba(255,255,255,0.05)'
                             }}
                         >
                         <div
                             style={{ display: 'flex', flex: 1, alignItems: 'center', padding: '12px' }}
                             onClick={() => connectToFastest(allServers)}
                         >
-                            <span style={{ fontSize: '28px', marginRight: '16px' }}>{CountryUtils.getEmojiFlag(data.code)}</span>
+                            <div style={{ position: 'relative', marginRight: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <img
+                                    src={CountryUtils.getFlagUrl(data.code)}
+                                    alt={data.code}
+                                    style={{ width: '32px', height: '22px', borderRadius: '4px', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.1)' }}
+                                    onError={(e) => {
+                                        e.target.style.display = 'none';
+                                        const span = document.createElement('span');
+                                        span.style.fontSize = '24px';
+                                        span.innerText = CountryUtils.getEmojiFlag(data.code);
+                                        e.target.parentNode.insertBefore(span, e.target);
+                                    }}
+                                />
+                                {isConnected && (
+                                    <motion.div
+                                        initial={{ scale: 0 }}
+                                        animate={{ scale: 1 }}
+                                        style={{
+                                            position: 'absolute',
+                                            bottom: '-6px',
+                                            right: '-6px',
+                                            width: '14px',
+                                            height: '14px',
+                                            background: 'var(--notification-success)',
+                                            borderRadius: '50%',
+                                            border: '2px solid #1a1a1c',
+                                            boxShadow: '0 0 8px var(--notification-success)'
+                                        }}
+                                    />
+                                )}
+                            </div>
                             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                                <span style={{ fontSize: '17px', fontWeight: '700' }}>{name}</span>
+                                <span style={{ fontSize: '17px', fontWeight: '700', color: isConnected ? 'var(--notification-success)' : 'white' }}>{name}</span>
                                 {getMatchHint(name) && (
                                     <span style={{ fontSize: '12px', color: 'var(--brand-color)', fontWeight: '600', marginTop: '2px' }}>
                                         {getMatchHint(name)}
@@ -304,33 +345,37 @@ export default function CountriesScreen() {
                     return city.name.toLowerCase().includes(query) ||
                            city.servers.some(s => s.name.toLowerCase().includes(query));
                   })
-                  .sort((a,b) => a.name.localeCompare(b.name)).map((city, index) => (
-                    <motion.div
-                        key={city.name}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.05 }}
-                        whileTap={{ scale: 0.99 }}
-                        className="liquid-glass"
-                        style={{
-                            flexDirection: 'row', alignItems: 'center', padding: '4px',
-                            marginBottom: '12px', cursor: 'pointer', position: 'relative'
-                        }}
-                    >
-                        <div
-                            style={{ display: 'flex', flex: 1, alignItems: 'center', padding: '12px' }}
-                            onClick={() => connectToFastest(city.servers)}
+                  .sort((a,b) => a.name.localeCompare(b.name)).map((city, index) => {
+                    const isCityConnected = city.servers.some(s => s.id === connectedServerId || s.name === connectedServerId);
+                    return (
+                        <motion.div
+                            key={city.name}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.05 }}
+                            whileTap={{ scale: 0.99 }}
+                            className="liquid-glass"
+                            style={{
+                                flexDirection: 'row', alignItems: 'center', padding: '4px',
+                                marginBottom: '12px', cursor: 'pointer', position: 'relative',
+                                border: isCityConnected ? '1px solid rgba(0, 200, 83, 0.3)' : '1px solid rgba(255,255,255,0.05)'
+                            }}
                         >
-                            <div className="setting-icon" style={{ background: 'rgba(255,255,255,0.05)', marginRight: '16px' }}>
-                                <Globe size={20} />
+                            <div
+                                style={{ display: 'flex', flex: 1, alignItems: 'center', padding: '12px' }}
+                                onClick={() => connectToFastest(city.servers)}
+                            >
+                                <div className="setting-icon" style={{ background: isCityConnected ? 'rgba(0, 200, 83, 0.1)' : 'rgba(255,255,255,0.05)', marginRight: '16px' }}>
+                                    <Globe size={20} color={isCityConnected ? 'var(--notification-success)' : 'white'} />
+                                </div>
+                                <span style={{ flex: 1, fontSize: '16px', fontWeight: '600', color: isCityConnected ? 'var(--notification-success)' : 'white' }}>{city.name}</span>
                             </div>
-                            <span style={{ flex: 1, fontSize: '16px', fontWeight: '600' }}>{city.name}</span>
-                        </div>
-                        <button className="more-btn" style={{ marginRight: '8px' }} onClick={(e) => handleCityMore(city.name, e)}>
-                            <MoreVertical size={20} />
-                        </button>
-                    </motion.div>
-                ))
+                            <button className="more-btn" style={{ marginRight: '8px' }} onClick={(e) => handleCityMore(city.name, e)}>
+                                <MoreVertical size={20} />
+                            </button>
+                        </motion.div>
+                    );
+                  })
             )}
 
             {sheetView === 'servers' && selectedCountry && selectedCity && (
@@ -352,36 +397,40 @@ export default function CountriesScreen() {
                         const query = searchQuery.toLowerCase().trim();
                         return !query || server.name.toLowerCase().includes(query);
                       })
-                      .sort((a,b) => a.name.localeCompare(b.name)).map((server, index) => (
-                        <motion.div
-                            key={server.id}
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.05 }}
-                            whileTap={{ scale: 0.99 }}
-                            className="liquid-glass"
-                            style={{
-                                flexDirection: 'row', alignItems: 'center', padding: '12px 16px',
-                                marginBottom: '12px', cursor: 'pointer'
-                            }}
-                            onClick={() => connectToFastest([server])}
-                        >
-                            <div style={{ flex: 1 }}>
-                                <span style={{ fontSize: '16px', fontWeight: '700' }}>{server.name}</span>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                                    <LoadBar load={server.load || 0} />
-                                    <span style={{ fontSize: '12px', color: 'var(--text-weak)' }}>{server.load || 0}%</span>
+                      .sort((a,b) => a.name.localeCompare(b.name)).map((server, index) => {
+                        const isServerConnected = server.id === connectedServerId || server.name === connectedServerId;
+                        return (
+                            <motion.div
+                                key={server.id}
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: index * 0.05 }}
+                                whileTap={{ scale: 0.99 }}
+                                className="liquid-glass"
+                                style={{
+                                    flexDirection: 'row', alignItems: 'center', padding: '12px 16px',
+                                    marginBottom: '12px', cursor: 'pointer',
+                                    border: isServerConnected ? '1px solid rgba(0, 200, 83, 0.3)' : '1px solid rgba(255,255,255,0.05)'
+                                }}
+                                onClick={() => connectToFastest([server])}
+                            >
+                                <div style={{ flex: 1 }}>
+                                    <span style={{ fontSize: '16px', fontWeight: '700', color: isServerConnected ? 'var(--notification-success)' : 'white' }}>{server.name}</span>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                                        <LoadBar load={server.load || 0} />
+                                        <span style={{ fontSize: '12px', color: 'var(--text-weak)' }}>{server.load || 0}%</span>
+                                    </div>
                                 </div>
-                            </div>
-                            <div style={{
-                                width: '40px', height: '40px', borderRadius: '50%',
-                                background: 'rgba(109, 74, 255, 0.1)', display: 'flex',
-                                justifyContent: 'center', alignItems: 'center'
-                            }}>
-                                <Zap size={20} color="var(--brand-color)" />
-                            </div>
-                        </motion.div>
-                    ))}
+                                <div style={{
+                                    width: '40px', height: '40px', borderRadius: '50%',
+                                    background: isServerConnected ? 'rgba(0, 200, 83, 0.1)' : 'rgba(109, 74, 255, 0.1)', display: 'flex',
+                                    justifyContent: 'center', alignItems: 'center'
+                                }}>
+                                    <Zap size={20} color={isServerConnected ? 'var(--notification-success)' : 'var(--brand-color)'} />
+                                </div>
+                            </motion.div>
+                        );
+                      })}
                 </>
             )}
         </motion.div>
@@ -389,3 +438,4 @@ export default function CountriesScreen() {
     </div>
   );
 }
+

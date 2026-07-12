@@ -43,8 +43,7 @@ export const CountryUtils = {
   getFlagUrl: (countryCode) => {
     if (!countryCode) return null;
     const baseCode = countryCode.split('-')[0].toLowerCase();
-    // Path relative to the public directory if used in <img>,
-    // or we might import them. For now assume they are in public/flags/
-    return `/flags/${baseCode}.svg`;
+    // Use relative path for maximum compatibility in Electron
+    return `flags/${baseCode}.svg`;
   }
 };

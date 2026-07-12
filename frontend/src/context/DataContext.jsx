@@ -24,6 +24,9 @@ export const DataProvider = ({ children }) => {
         try {
             const data = await Api.get('/api/status');
             setStatus(data);
+            if (data && data.vpn_state) {
+                setVpnStatus(prev => ({ ...prev, ...data }));
+            }
             return data;
         } catch (err) {
             console.error("Failed to fetch status:", err);
