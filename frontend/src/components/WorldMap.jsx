@@ -66,7 +66,7 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
 
             let rect = MapCoordinates.relativePadding(bounds, 0.1);
             let region = MapCoordinates.translateMapCoordinatesToRegion(rect);
-            region = MapCoordinates.expandToAspectRatio(region, aspectRatio, 0.4);
+            region = MapCoordinates.expandToAspectRatio(region, aspectRatio, 0.35);
             region = MapCoordinates.withPadding(region, 0.015);
 
             const left = region.x * MapCoordinates.WIDTH;
@@ -98,8 +98,6 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
         return MapCoordinates.codeToMapCountryName[targetCode.toUpperCase()];
     }, [targetCode]);
 
-    const highlightColor = isConnected ? '#00C853' : (isConnecting ? '#6D4AFF' : '#6D4AFF');
-
     return (
         <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden', background: '#0a0a0c' }}>
             <motion.svg
@@ -120,10 +118,9 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
                    }
                    ${highlightedCountryId ? `
                    #${highlightedCountryId} path {
-                       fill: ${highlightColor} !important;
-                       fill-opacity: 0.4;
-                       stroke: ${highlightColor} !important;
-                       stroke-width: 1.5;
+                       fill: #4A4658 !important;
+                       stroke: #5A5670 !important;
+                       stroke-width: 0.8;
                    }
                    ` : ''}
                 `}</style>
