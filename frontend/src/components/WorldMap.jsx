@@ -119,7 +119,6 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
                    ${highlightedCountryId ? `
                    #${highlightedCountryId} path {
                        fill: rgba(255,255,255,0.18) !important;
-                       stroke: none !important;
                    }
                    ` : ''}
                 `}</style>
