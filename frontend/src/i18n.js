@@ -136,7 +136,14 @@ const translations = {
         "hint_username": "Username",
         "hint_password": "Password",
         "status_fetching_servers": "Fetching Servers...",
-        "status_generating_keys": "Generating Keys..."
+        "status_generating_keys": "Generating Keys...",
+        "label_download": "Download",
+        "label_upload": "Upload",
+        "label_speed": "Current Speed",
+        "label_traffic": "Traffic Statistics",
+        "label_usage_today": "Usage Today",
+        "label_usage_month": "Usage This Month",
+        "label_usage_year": "Usage This Year"
     },
     "ru": {
         "welcome_title": "Добро пожаловать в Proton VPN-Next",
@@ -275,7 +282,14 @@ const translations = {
         "hint_username": "Имя пользователя",
         "hint_password": "Пароль",
         "status_fetching_servers": "Загрузка серверов...",
-        "status_generating_keys": "Генерация ключей..."
+        "status_generating_keys": "Генерация ключей...",
+        "label_download": "Загрузка",
+        "label_upload": "Отдача",
+        "label_speed": "Скорость",
+        "label_traffic": "Статистика трафика",
+        "label_usage_today": "Расход сегодня",
+        "label_usage_month": "Расход в этом месяце",
+        "label_usage_year": "Расход в этом году"
     },
     "be": {
         "welcome_title": "Вітаем у Proton VPN-Next",

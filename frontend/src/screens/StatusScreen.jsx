@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { Info, ChevronLeft, RefreshCw, Cpu, Activity, ShieldCheck, Database, Key } from 'lucide-react';
+import { Info, ChevronLeft, RefreshCw, Cpu, Activity, ShieldCheck, Database, Key, ArrowDown, ArrowUp, BarChart3 } from 'lucide-react';
 import { t } from '../i18n.js';
 import { useData } from '../context/DataContext';
+import { FormatUtils } from '../utils/FormatUtils';
 
 export default function StatusScreen() {
   const navigate = useNavigate();
@@ -57,6 +58,31 @@ export default function StatusScreen() {
             <div className="divider"></div>
             <StatusRow icon={Info} label={t('status_real_ip')} value={displayStatus?.real_ip || t('status_not_connected_desc')} />
           </div>
+
+          {displayStatus?.stats && (
+            <>
+              <h2 className="section-label" style={{ paddingLeft: '8px' }}>{t('label_traffic')}</h2>
+              <div className="liquid-glass" style={{ width: '100%', marginBottom: '24px' }}>
+                <StatusRow
+                  icon={BarChart3}
+                  label={t('label_usage_today')}
+                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.today.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.today.tx)}`}
+                />
+                <div className="divider"></div>
+                <StatusRow
+                  icon={BarChart3}
+                  label={t('label_usage_month')}
+                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.month.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.month.tx)}`}
+                />
+                <div className="divider"></div>
+                <StatusRow
+                  icon={BarChart3}
+                  label={t('label_usage_year')}
+                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.year.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.year.tx)}`}
+                />
+              </div>
+            </>
+          )}
 
           <div className="liquid-glass" style={{ width: '100%', padding: '16px', background: 'rgba(255,255,255,0.02)' }}>
              <p style={{ fontSize: '12px', color: 'var(--text-weak)', margin: 0, textAlign: 'center' }}>

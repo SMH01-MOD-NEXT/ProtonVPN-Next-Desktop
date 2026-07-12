@@ -1,12 +1,13 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, ChevronRight, Zap, Globe, MapPin } from 'lucide-react';
+import { Shield, ChevronRight, Zap, Globe, MapPin, ArrowDown, ArrowUp, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 import { useData } from '../context/DataContext';
 import WorldMap from '../components/WorldMap';
 import { CountryUtils } from '../utils/CountryUtils';
+import { FormatUtils } from '../utils/FormatUtils';
 
 export default function DashboardScreen() {
   const navigate = useNavigate();
@@ -232,6 +233,47 @@ export default function DashboardScreen() {
                 )}
               </div>
             </div>
+
+            {/* Traffic Statistics */}
+            {vpnActive && vpnStatus.traffic && (
+              <motion.div variants={itemVariants} className="liquid-glass" style={{ padding: '20px' }}>
+                <h3 className="section-label" style={{ marginBottom: '16px', fontSize: '12px', opacity: 0.6 }}>
+                  {t('label_traffic')}
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div style={{ background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div style={{ color: 'var(--brand-color)', background: 'rgba(109, 74, 255, 0.1)', padding: '8px', borderRadius: '10px' }}>
+                      <ArrowDown size={18} />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: 'var(--text-weak)', textTransform: 'uppercase' }}>{t('label_download')}</span>
+                      <span style={{ fontSize: '14px', fontWeight: 'bold' }}>{FormatUtils.formatBytes(vpnStatus.traffic.session_rx || 0)}</span>
+                    </div>
+                  </div>
+                  <div style={{ background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div style={{ color: 'var(--notification-success)', background: 'rgba(0, 200, 83, 0.1)', padding: '8px', borderRadius: '10px' }}>
+                      <ArrowUp size={18} />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '11px', color: 'var(--text-weak)', textTransform: 'uppercase' }}>{t('label_upload')}</span>
+                      <span style={{ fontSize: '14px', fontWeight: 'bold' }}>{FormatUtils.formatBytes(vpnStatus.traffic.session_tx || 0)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div style={{ marginTop: '12px', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                   <div style={{ color: 'var(--brand-color)', background: 'rgba(109, 74, 255, 0.1)', padding: '8px', borderRadius: '10px' }}>
+                      <Activity size={18} />
+                   </div>
+                   <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+                      <span style={{ fontSize: '11px', color: 'var(--text-weak)', textTransform: 'uppercase' }}>{t('label_speed')}</span>
+                      <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                        <span style={{ fontSize: '14px', fontWeight: 'bold' }}>↓ {FormatUtils.formatBytes(vpnStatus.traffic.speed_rx || 0)}/s</span>
+                        <span style={{ fontSize: '14px', fontWeight: 'bold' }}>↑ {FormatUtils.formatBytes(vpnStatus.traffic.speed_tx || 0)}/s</span>
+                      </div>
+                   </div>
+                </div>
+              </motion.div>
+            )}
           </motion.div>
 
           {/* RIGHT COLUMN: Map */}
