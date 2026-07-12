@@ -9,6 +9,8 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
     const containerRef = useRef(null);
     const [svgContent, setSvgContent] = useState('');
     const [aspectRatio, setAspectRatio] = useState(1);
+    const [containerWidth, setContainerWidth] = useState(600);
+    const [viewBoxWidth, setViewBoxWidth] = useState(MapCoordinates.WIDTH);
 
     // Track container size for aspect ratio
     useEffect(() => {
@@ -16,7 +18,10 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
         const observer = new ResizeObserver(entries => {
             for (let entry of entries) {
                 const { width, height } = entry.contentRect;
-                if (width > 0) setAspectRatio(height / width);
+                if (width > 0) {
+                    setAspectRatio(height / width);
+                    setContainerWidth(width);
+                }
             }
         });
         observer.observe(containerRef.current);
@@ -47,14 +52,14 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
     }, [connectedServer, isConnected, isConnecting, userCountryCode]);
 
     useEffect(() => {
-        if (!targetCode || !aspectRatio) return;
+        if (!targetCode || !aspectRatio || !isFinite(aspectRatio)) return;
 
         const countryName = MapCoordinates.codeToMapCountryName[targetCode.toUpperCase()];
         const bounds = MapCoordinates.tvMapNameToBounds[countryName];
 
         if (bounds) {
-            // Android focusRegionInCenter logic:
-            // 1. Apply relative padding (0.1f)
+            // Android focusRegionInCenter logic refined:
+            // 1. Apply relative padding (0.1f as in original Android implementation)
             // 2. Translate to 0..1 region
             // 3. Expand to aspect ratio with bias (0.4f)
             // 4. Add additional small padding (0.015f)
@@ -65,21 +70,24 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
             region = MapCoordinates.withPadding(region, 0.015);
 
             const left = region.x * MapCoordinates.WIDTH;
-            const top = region.y * MapCoordinates.WIDTH; // Note: Android uses width for both scaling if fixed width is 1
+            const top = region.y * MapCoordinates.WIDTH;
             const width = region.w * MapCoordinates.WIDTH;
             const height = region.h * MapCoordinates.WIDTH;
+            setViewBoxWidth(width);
 
             controls.start({
-                attrViewBox: `${left} ${top} ${width} ${height}`,
+                viewBox: `${left} ${top} ${width} ${height}`,
                 transition: { duration: 1.8, ease: [0.4, 0, 0.2, 1] }
             });
-        } else {
+        }
+ else {
             // Default region matching Android's FULL_REGION (0, 0, 1, NORMAL_H)
             const normalH = MapCoordinates.HEIGHT / MapCoordinates.WIDTH;
             const region = MapCoordinates.expandToAspectRatio({ x: 0, y: 0, w: 1, h: normalH }, aspectRatio, 0.5);
+            setViewBoxWidth(region.w * MapCoordinates.WIDTH);
 
             controls.start({
-                attrViewBox: `${region.x * MapCoordinates.WIDTH} ${region.y * MapCoordinates.WIDTH} ${region.w * MapCoordinates.WIDTH} ${region.h * MapCoordinates.WIDTH}`,
+                viewBox: `${region.x * MapCoordinates.WIDTH} ${region.y * MapCoordinates.WIDTH} ${region.w * MapCoordinates.WIDTH} ${region.h * MapCoordinates.WIDTH}`,
                 transition: { duration: 1.5, ease: [0.4, 0, 0.2, 1] }
             });
         }
@@ -98,8 +106,7 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
                 width="100%"
                 height="100%"
                 animate={controls}
-                initial={{ attrViewBox: `0 0 ${MapCoordinates.WIDTH} ${MapCoordinates.HEIGHT}` }}
-                viewBox={`0 0 ${MapCoordinates.WIDTH} ${MapCoordinates.HEIGHT}`}
+                initial={{ viewBox: `0 0 ${MapCoordinates.WIDTH} ${MapCoordinates.HEIGHT}` }}
                 preserveAspectRatio="xMidYMid slice"
                 style={{ display: 'block' }}
             >
@@ -130,6 +137,14 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
                     const newPos = MapCoordinates.translateOldToNew(oldPos.x, oldPos.y);
                     const pinType = isConnected ? 'protected' : 'disconnected';
 
+                    // Scale pin to fixed screen size regardless of zoom level (like Android)
+                    const svgPerPx = viewBoxWidth / containerWidth;
+                    const pinSvg = 40 * svgPerPx;
+                    const halfPin = pinSvg / 2;
+                    const dotR = 4 * svgPerPx;
+                    const pulseR = 7 * svgPerPx;
+                    const strokeW = Math.max(0.5, 1 * svgPerPx);
+
                     return (
                         <motion.g
                             initial={{ scale: 0, opacity: 0 }}
@@ -139,19 +154,19 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
                         >
                             <image
                                 href={pinType === 'protected' ? pinProtected : pinDisconnected}
-                                x={newPos.x - 24}
-                                y={newPos.y - 24}
-                                width="48"
-                                height="48"
+                                x={newPos.x - halfPin}
+                                y={newPos.y - halfPin}
+                                width={pinSvg}
+                                height={pinSvg}
                             />
-                            <circle cx={newPos.x} cy={newPos.y} r="5" fill="white" />
+                            <circle cx={newPos.x} cy={newPos.y} r={dotR} fill="white" />
                             <motion.circle
                                 cx={newPos.x}
                                 cy={newPos.y}
-                                r="10"
+                                r={pulseR}
                                 fill="none"
                                 stroke="white"
-                                strokeWidth="1.5"
+                                strokeWidth={strokeW}
                                 animate={{ scale: [1, 2], opacity: [0.6, 0] }}
                                 transition={{ duration: 2.5, repeat: Infinity, ease: "easeOut" }}
                             />
@@ -162,8 +177,8 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
 
             <div style={{
                 position: 'absolute',
-                bottom: '24px',
-                left: '24px',
+                bottom: '16px',
+                left: '16px',
                 pointerEvents: 'none',
                 display: 'flex',
                 flexDirection: 'column',

@@ -60,20 +60,20 @@ export default function DashboardScreen() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        style={{ padding: '24px' }}
+        style={{ padding: '12px' }}
       >
         <div style={{
           width: '100%',
           display: 'grid',
-          gridTemplateColumns: window.innerWidth > 1100 ? '400px 1fr' : '1fr',
-          gap: '24px',
+          gridTemplateColumns: window.innerWidth > 1100 ? '340px 1fr' : '1fr',
+          gap: '12px',
           alignItems: 'start'
         }}>
 
           {/* LEFT COLUMN: Connection Status */}
-          <motion.div variants={itemVariants} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <div className="liquid-glass" style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '32px', position: 'relative' }}>
+          <motion.div variants={itemVariants} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div className="liquid-glass" style={{ padding: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px', position: 'relative' }}>
                   <motion.div
                     animate={isConnecting ? {
                       scale: [1, 1.2, 1],
@@ -91,7 +91,7 @@ export default function DashboardScreen() {
                   <Shield size={64} color={vpnActive ? "var(--notification-success)" : (isConnecting ? "var(--brand-color)" : "var(--text-weak)")} />
               </div>
 
-              <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+              <div style={{ textAlign: 'center', marginBottom: '16px' }}>
                 <motion.h2
                   key={vpnStatus.vpn_state}
                   initial={{ opacity: 0, y: 10 }}
@@ -120,8 +120,8 @@ export default function DashboardScreen() {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  padding: '20px',
-                  marginBottom: '24px',
+                  padding: '14px',
+                  marginBottom: '12px',
                   cursor: 'pointer',
                   background: 'rgba(255, 255, 255, 0.03)',
                   borderRadius: '20px',
@@ -175,7 +175,7 @@ export default function DashboardScreen() {
                 className="btn"
                 style={{
                   width: '100%',
-                  height: '64px',
+                  height: '52px',
                   background: vpnActive ? 'rgba(255,255,255,0.05)' : 'var(--brand-gradient)',
                   color: vpnActive ? 'var(--notification-error)' : 'white',
                   border: vpnActive ? '1px solid rgba(244, 67, 54, 0.2)' : 'none',
@@ -191,7 +191,7 @@ export default function DashboardScreen() {
             </div>
 
             {/* Recent Connections in left col if wide screen, otherwise it will be moved or stacked */}
-            <div className="liquid-glass" style={{ padding: '20px' }}>
+            <div className="liquid-glass" style={{ padding: '14px' }}>
               <h3 className="section-label" style={{ marginBottom: '16px', fontSize: '12px', opacity: 0.6 }}>
                 {t('title_recent_connections')}
               </h3>
@@ -238,12 +238,12 @@ export default function DashboardScreen() {
           <motion.div
             variants={itemVariants}
             style={{
-              height: window.innerWidth > 1100 ? 'calc(100vh - 120px)' : '400px',
+              height: window.innerWidth > 1100 ? 'calc(100vh - 90px)' : '400px',
               minHeight: '400px',
               width: '100%',
               display: 'flex',
               flexDirection: 'column',
-              gap: '24px'
+              gap: '12px'
             }}
           >
             <div className="liquid-glass" style={{ flex: 1, padding: '0', overflow: 'hidden', position: 'relative' }}>
@@ -263,11 +263,11 @@ export default function DashboardScreen() {
                     exit={{ opacity: 0, x: 20 }}
                     style={{
                       position: 'absolute',
-                      top: '24px',
-                      right: '24px',
+                      top: '16px',
+                      right: '16px',
                       background: 'rgba(0,0,0,0.6)',
                       backdropFilter: 'blur(12px)',
-                      padding: '16px',
+                      padding: '12px',
                       borderRadius: '16px',
                       border: '1px solid rgba(255,255,255,0.1)',
                       display: 'flex',
