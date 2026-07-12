@@ -1,42 +1,58 @@
 import { useState, useEffect } from 'react';
-import { Shield, ChevronRight, Zap } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Shield, ChevronRight, Zap, Globe } from 'lucide-react';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 
 export default function DashboardScreen() {
+  const navigate = useNavigate();
   const [status, setStatus] = useState(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [recentServers, setRecentServers] = useState([]);
   const [vpnActive, setVpnActive] = useState(false);
 
   useEffect(() => {
-    refreshData();
-    // Refresh every 5 seconds
-    const interval = setInterval(refreshData, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const refreshData = () => {
-    Api.get('/api/status').then(data => {
-        if (data) {
-            setStatus(data);
-            setVpnActive(data.vpn_state === 'CONNECTED');
-        }
-        setIsConnecting(false);
-    }).catch(() => setIsConnecting(false));
-
+    // Initial data fetch
     Api.get('/api/vpn/recents').then(data => {
         if (data && data.success) setRecentServers(data.recents || []);
     }).catch(() => {});
-  };
+
+    // SSE for status updates
+    const eventSource = new EventSource('http://localhost:34115/api/events');
+
+    eventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data) {
+            setStatus(data);
+            setVpnActive(data.vpn_state === 'CONNECTED');
+
+            // Sync isConnecting state with real backend state
+            if (data.vpn_state === 'CONNECTING' || data.vpn_state === 'DISCONNECTING') {
+                setIsConnecting(true);
+            } else {
+                setIsConnecting(false);
+            }
+        }
+    };
+
+    eventSource.onerror = (err) => {
+        console.error("EventSource failed:", err);
+        // Fallback polling if SSE fails?
+        // For now just log, browser usually retries EventSource automatically
+    };
+
+    return () => {
+        eventSource.close();
+    };
+  }, []);
 
   const handleQuickConnect = () => {
     setIsConnecting(true);
-    // For quick connect, we can just connect to 'fastest' which CLI handles or GUI picks
     Api.post('/api/vpn/connect', { server: 'fastest' });
   };
 
   const handleDisconnect = () => {
+    setIsConnecting(true);
     Api.post('/api/vpn/disconnect', {});
   };
 
@@ -80,13 +96,17 @@ export default function DashboardScreen() {
               {/* Status Row */}
               <div style={{ display: 'flex', alignItems: 'center', marginBottom: '24px' }}>
                 <span style={{
-                  color: vpnActive ? 'var(--notification-success)' : 'rgba(255,255,255,0.7)',
+                  color: vpnActive ? 'var(--notification-success)' :
+                         (status?.vpn_state === 'CONNECTING' || status?.vpn_state === 'DISCONNECTING') ? 'var(--brand-color)' :
+                         'rgba(255,255,255,0.7)',
                   fontWeight: 'bold',
                   fontSize: '14px',
                   textTransform: 'uppercase',
                   letterSpacing: '1px'
                 }}>
-                  {vpnActive ? t('status_connected') : t('status_not_connected')}
+                  {status?.vpn_state === 'CONNECTING' ? t('status_connecting') || 'Connecting...' :
+                   status?.vpn_state === 'DISCONNECTING' ? t('status_disconnecting') || 'Disconnecting...' :
+                   vpnActive ? t('status_connected') : t('status_not_connected')}
                 </span>
                 <div style={{ width: '12px' }} />
                 <div style={{
@@ -142,6 +162,7 @@ export default function DashboardScreen() {
               <div style={{ display: 'flex', gap: '12px' }}>
                 <button
                   onClick={vpnActive ? handleDisconnect : handleQuickConnect}
+                  disabled={isConnecting}
                   className="btn"
                   style={{
                     flex: 1,
@@ -150,7 +171,9 @@ export default function DashboardScreen() {
                     color: vpnActive ? 'var(--notification-error)' : 'white',
                     border: vpnActive ? '1px solid rgba(244, 67, 54, 0.2)' : 'none',
                     borderRadius: '20px',
-                    boxShadow: vpnActive ? 'none' : '0 8px 24px rgba(109, 74, 255, 0.25)'
+                    boxShadow: vpnActive ? 'none' : '0 8px 24px rgba(109, 74, 255, 0.25)',
+                    opacity: isConnecting ? 0.7 : 1,
+                    cursor: isConnecting ? 'not-allowed' : 'pointer'
                   }}
                 >
                   {isConnecting ? <span className="loader" style={{ width: '24px', height: '24px' }}></span> :
