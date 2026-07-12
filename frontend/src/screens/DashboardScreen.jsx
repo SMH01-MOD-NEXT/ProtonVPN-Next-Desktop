@@ -60,20 +60,20 @@ export default function DashboardScreen() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        style={{ padding: '12px' }}
+        style={{ padding: '3px' }}
       >
         <div style={{
           width: '100%',
           display: 'grid',
-          gridTemplateColumns: window.innerWidth > 1100 ? '340px 1fr' : '1fr',
-          gap: '12px',
+          gridTemplateColumns: window.innerWidth > 1100 ? '310px 1fr' : '1fr',
+          gap: '3px',
           alignItems: 'start'
         }}>
 
           {/* LEFT COLUMN: Connection Status */}
-          <motion.div variants={itemVariants} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div className="liquid-glass" style={{ padding: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px', position: 'relative' }}>
+          <motion.div variants={itemVariants} style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+            <div className="liquid-glass" style={{ padding: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px', position: 'relative' }}>
                   <motion.div
                     animate={isConnecting ? {
                       scale: [1, 1.2, 1],
@@ -91,7 +91,7 @@ export default function DashboardScreen() {
                   <Shield size={64} color={vpnActive ? "var(--notification-success)" : (isConnecting ? "var(--brand-color)" : "var(--text-weak)")} />
               </div>
 
-              <div style={{ textAlign: 'center', marginBottom: '16px' }}>
+              <div style={{ textAlign: 'center', marginBottom: '6px' }}>
                 <motion.h2
                   key={vpnStatus.vpn_state}
                   initial={{ opacity: 0, y: 10 }}
@@ -120,11 +120,11 @@ export default function DashboardScreen() {
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  padding: '14px',
-                  marginBottom: '12px',
+                  padding: '8px',
+                  marginBottom: '4px',
                   cursor: 'pointer',
                   background: 'rgba(255, 255, 255, 0.03)',
-                  borderRadius: '20px',
+                  borderRadius: '10px',
                   border: '1px solid rgba(255, 255, 255, 0.05)'
                 }}
                 onClick={() => navigate('/countries')}
@@ -175,11 +175,11 @@ export default function DashboardScreen() {
                 className="btn"
                 style={{
                   width: '100%',
-                  height: '52px',
+                  height: '42px',
                   background: vpnActive ? 'rgba(255,255,255,0.05)' : 'var(--brand-gradient)',
                   color: vpnActive ? 'var(--notification-error)' : 'white',
                   border: vpnActive ? '1px solid rgba(244, 67, 54, 0.2)' : 'none',
-                  borderRadius: '20px',
+                  borderRadius: '10px',
                   boxShadow: vpnActive ? 'none' : '0 8px 24px rgba(109, 74, 255, 0.25)',
                   fontSize: '18px',
                   fontWeight: 'bold'
@@ -191,11 +191,11 @@ export default function DashboardScreen() {
             </div>
 
             {/* Recent Connections in left col if wide screen, otherwise it will be moved or stacked */}
-            <div className="liquid-glass" style={{ padding: '14px' }}>
-              <h3 className="section-label" style={{ marginBottom: '16px', fontSize: '12px', opacity: 0.6 }}>
+            <div className="liquid-glass" style={{ padding: '8px' }}>
+              <h3 className="section-label" style={{ marginBottom: '4px', fontSize: '11px', opacity: 0.6 }}>
                 {t('title_recent_connections')}
               </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 {recentServers.slice(0, 3).map((server) => (
                   <motion.div
                     key={server.id}
@@ -238,12 +238,12 @@ export default function DashboardScreen() {
           <motion.div
             variants={itemVariants}
             style={{
-              height: window.innerWidth > 1100 ? 'calc(100vh - 90px)' : '400px',
+              height: window.innerWidth > 1100 ? 'calc(100vh - 72px)' : '400px',
               minHeight: '400px',
               width: '100%',
               display: 'flex',
               flexDirection: 'column',
-              gap: '12px'
+              gap: '3px'
             }}
           >
             <div className="liquid-glass" style={{ flex: 1, padding: '0', overflow: 'hidden', position: 'relative' }}>
@@ -258,17 +258,17 @@ export default function DashboardScreen() {
               <AnimatePresence>
                 {vpnActive && connectedServer && (
                   <motion.div
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: 10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 20 }}
+                    exit={{ opacity: 0, x: 10 }}
                     style={{
                       position: 'absolute',
-                      top: '16px',
-                      right: '16px',
+                      top: '6px',
+                      right: '6px',
                       background: 'rgba(0,0,0,0.6)',
-                      backdropFilter: 'blur(12px)',
-                      padding: '12px',
-                      borderRadius: '16px',
+                      backdropFilter: 'blur(6px)',
+                      padding: '6px',
+                      borderRadius: '8px',
                       border: '1px solid rgba(255,255,255,0.1)',
                       display: 'flex',
                       flexDirection: 'column',

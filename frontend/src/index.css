@@ -552,7 +552,7 @@ h1 {
   background-color: rgba(26, 26, 26, 0.6); /* Explicitly more opaque than theme default */
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border-radius: 24px;
+  border-radius: 12px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
