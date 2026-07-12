@@ -7,7 +7,7 @@ import { t } from '../i18n.js';
 
 export default function CountriesScreen() {
   const [servers, setServers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [appLocale, setAppLocale] = useState('en-US');
@@ -23,7 +23,6 @@ export default function CountriesScreen() {
   }, []);
 
   const initLoad = async () => {
-    setLoading(true);
     try {
         const statusData = await Api.get('/api/status');
         const loc = statusData.locale?.replace('_', '-') || 'en-US';
@@ -34,17 +33,16 @@ export default function CountriesScreen() {
         const data = await Api.get('/api/servers');
         if (data.success && data.servers && data.servers.length > 0) {
             setServers(data.servers);
+            setLoading(false);
 
-            // Check if we have any load data. If all loads are 0, trigger a refresh
+            // Background load update if needed
             const hasLoads = data.servers.some(s => (s.load || 0) > 0);
             if (!hasLoads) {
-                console.log("[GUI] Loads missing in DB, fetching...");
                 handleRefreshLoads();
             }
-
-            setLoading(false);
         } else {
-            // If DB is empty, trigger a full fetch
+            // Only show loader if we have NO data in DB
+            setLoading(true);
             await handleRefresh(loc);
         }
     } catch (err) {

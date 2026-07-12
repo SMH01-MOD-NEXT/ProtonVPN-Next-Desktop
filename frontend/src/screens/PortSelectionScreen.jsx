@@ -16,7 +16,7 @@ export default function PortSelectionScreen() {
   const navigate = useNavigate();
   const [initialPort, setInitialDns] = useState('0');
   const [currentPort, setCurrentPort] = useState('0');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     Api.get('/api/settings').then(data => {

@@ -15,8 +15,12 @@ import PortSelectionScreen from './screens/PortSelectionScreen';
 
 function App() {
   const [status, setStatus] = useState(null);
+  const [isNavVisible, setIsNavVisible] = useState(true);
 
   useEffect(() => {
+    // Global listener for nav bar visibility
+    window.setNavVisible = setIsNavVisible;
+
     // Check initial status
     fetch('http://localhost:34115/api/status')
       .then(res => res.json())
@@ -50,7 +54,7 @@ function App() {
               <Route path="/settings/port" element={status.logged_in ? <PortSelectionScreen /> : <Navigate to="/" />} />
             </Routes>
           </div>
-          {status.logged_in && <NavigationBar />}
+          {status.logged_in && <NavigationBar visible={isNavVisible} />}
         </div>
       </Router>
     </ThemeProvider>

@@ -1,9 +1,14 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, Globe, User, Settings } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
-export default function NavigationBar() {
+export default function NavigationBar({ visible: globalVisible }) {
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Determine if we are on a top-level tab
+  const isTabRoute = ['/dashboard', '/countries', '/profiles', '/settings'].includes(location.pathname);
+  const isVisible = globalVisible && isTabRoute;
 
   const navItems = [
     { path: '/dashboard', icon: Home, label: 'Dashboard' },
@@ -21,7 +26,10 @@ export default function NavigationBar() {
       display: 'flex',
       justifyContent: 'center',
       zIndex: 100,
-      pointerEvents: 'none', // Allow clicks to pass through the container
+      pointerEvents: 'none',
+      transition: 'transform 0.4s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s',
+      transform: isVisible ? 'translateY(0)' : 'translateY(150px)',
+      opacity: isVisible ? 1 : 0
     }}>
       <div style={{
         display: 'flex',
@@ -35,7 +43,7 @@ export default function NavigationBar() {
         border: '1px solid rgba(255, 255, 255, 0.05)',
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
         gap: '16px',
-        pointerEvents: 'auto', // Re-enable clicks for the actual bar
+        pointerEvents: 'auto',
       }}>
         {navItems.map(item => {
           const isActive = location.pathname === item.path;
@@ -50,10 +58,11 @@ export default function NavigationBar() {
                 alignItems: 'center',
                 cursor: 'pointer',
                 color: isActive ? 'var(--brand-color)' : 'var(--text-weak)',
-                transition: 'color 0.2s',
+                transition: 'all 0.3s cubic-bezier(0.2, 0, 0, 1)',
                 background: isActive ? 'rgba(109, 74, 255, 0.15)' : 'transparent',
                 padding: '12px',
                 borderRadius: '50%',
+                transform: isActive ? 'scale(1.1)' : 'scale(1)',
               }}
               title={item.label}
             >

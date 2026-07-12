@@ -44,6 +44,14 @@ export default function SettingsScreen() {
   const [showSplitOverlay, setShowSplitOverlay] = useState(false);
 
   useEffect(() => {
+    if (showSplitOverlay && window.setNavVisible) {
+        window.setNavVisible(false);
+    } else if (!showSplitOverlay && window.setNavVisible) {
+        window.setNavVisible(true);
+    }
+  }, [showSplitOverlay]);
+
+  useEffect(() => {
     Api.get('/api/settings').then(data => { if (data.success) setSettings(data.settings); });
     Api.get('/api/settings/split').then(data => { if (data) setSplitConfig(data); });
     Api.get('/api/status').then(data => {

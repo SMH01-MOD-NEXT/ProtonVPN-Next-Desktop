@@ -16,7 +16,7 @@ export default function DnsSettingsScreen() {
   const [currentDns, setCurrentDns] = useState('1.1.1.1, 1.0.0.1');
   const [customDnsInput, setCustomDnsInput] = useState('');
   const [mode, setMode] = useState('predefined');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     Api.get('/api/settings').then(data => {

@@ -1,7 +1,17 @@
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useEffect } from 'react';
 
 export default function BottomSheet({ isOpen, onClose, title, children }) {
+  useEffect(() => {
+    if (isOpen && window.setNavVisible) {
+      window.setNavVisible(false);
+    }
+    return () => {
+      if (window.setNavVisible) window.setNavVisible(true);
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return createPortal(

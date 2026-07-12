@@ -37,5 +37,19 @@ export const Api = {
             console.error(`[API Error] ${endpoint}:`, err);
             return { success: false, error: err.message };
         }
+    },
+
+    delete: async (endpoint, data) => {
+        try {
+            const res = await fetch(`http://localhost:34115${endpoint}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+            });
+            return await res.json();
+        } catch (err) {
+            console.error(`[API Error] ${endpoint}:`, err);
+            return { success: false, error: err.message };
+        }
     }
 };
