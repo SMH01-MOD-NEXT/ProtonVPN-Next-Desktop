@@ -7,7 +7,7 @@ import { t } from '../i18n.js';
 
 export default function CountriesScreen() {
   const [servers, setServers] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [appLocale, setAppLocale] = useState('en-US');

@@ -1,215 +1,200 @@
 import { useState, useEffect } from 'react';
 import { Shield, ChevronRight, Zap } from 'lucide-react';
 import { t } from '../i18n.js';
+import { Api } from '../utils/Api';
 
 export default function DashboardScreen() {
   const [status, setStatus] = useState(null);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [recentServers, setRecentServers] = useState([]);
+  const [vpnActive, setVpnActive] = useState(false);
 
   useEffect(() => {
-    fetch('http://localhost:34115/api/status')
-      .then(res => res.json())
-      .then(data => setStatus(data))
-      .catch(console.error);
+    refreshData();
+    // Refresh every 5 seconds
+    const interval = setInterval(refreshData, 5000);
+    return () => clearInterval(interval);
   }, []);
 
-  const isConnected = false; // Mock for now until VPN integration
-  const recentServers = [
-    { id: 'nl-free-01', name: 'NL-FREE#1', country: 'Netherlands' },
-    { id: 'jp-free-02', name: 'JP-FREE#2', country: 'Japan' },
-    { id: 'us-free-05', name: 'US-FREE#5', country: 'United States' }
-  ];
+  const refreshData = () => {
+    Api.get('/api/status').then(data => {
+        if (data) {
+            setStatus(data);
+            setVpnActive(data.vpn_state === 'CONNECTED');
+        }
+        setIsConnecting(false);
+    }).catch(() => setIsConnecting(false));
+
+    Api.get('/api/vpn/recents').then(data => {
+        if (data && data.success) setRecentServers(data.recents || []);
+    }).catch(() => {});
+  };
+
+  const handleQuickConnect = () => {
+    setIsConnecting(true);
+    // For quick connect, we can just connect to 'fastest' which CLI handles or GUI picks
+    Api.post('/api/vpn/connect', { server: 'fastest' });
+  };
+
+  const handleDisconnect = () => {
+    Api.post('/api/vpn/disconnect', {});
+  };
+
+  const connectTo = (serverId) => {
+    setIsConnecting(true);
+    Api.post('/api/vpn/connect', { server: serverId });
+  };
 
   return (
-    <div style={{ position: 'relative', height: '100%', width: '100%', overflow: 'hidden' }}>
-      
-      {/* Immersive Background / Mock Map */}
-      <div style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        height: '60%',
-        background: 'radial-gradient(circle at 50% 40%, rgba(109, 74, 255, 0.15) 0%, rgba(13, 13, 13, 1) 70%)',
-        zIndex: 0
-      }} />
-
-      {/* Top Status */}
-      <div style={{
-        position: 'absolute',
-        top: '24px',
-        left: '0',
-        width: '100%',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 1
-      }}>
-        <Shield size={32} color={isConnected ? "var(--notification-success)" : "var(--notification-error)"} />
-      </div>
-
-      {/* Main Content Area - Split into two columns for Tablet Layout */}
-      <div style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        paddingTop: '120px',
-        paddingBottom: '140px',
-        paddingLeft: '32px',
-        paddingRight: '32px',
-        overflowY: 'auto',
-        zIndex: 1,
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '32px'
-      }}>
+    <div className="screen-container">
+      <div className="screen-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         
-        {/* LEFT COLUMN: ConnectionStatusCard */}
+        {/* Main Content Area - Split into two columns for Tablet Layout */}
         <div style={{
-          flex: 1,
-          maxWidth: '500px',
+          width: '100%',
+          maxWidth: '1200px',
           display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center'
+          flexDirection: window.innerWidth > 1000 ? 'row' : 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '32px',
+          padding: '24px'
         }}>
+
+          {/* LEFT COLUMN: ConnectionStatusCard */}
           <div style={{
+            flex: 1,
             width: '100%',
-            background: isConnected ? 'rgba(26, 26, 26, 0.2)' : 'rgba(26, 26, 26, 0.4)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            borderRadius: '32px',
-            padding: '20px',
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            boxShadow: '0 4px 24px rgba(0,0,0,0.2)'
+            maxWidth: '500px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center'
           }}>
-            
-            {/* Status Row */}
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '16px' }}>
-              <span style={{
-                color: isConnected ? 'var(--notification-success)' : 'rgba(255,255,255,0.7)',
-                fontWeight: 'bold',
-                fontSize: '14px',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px'
-              }}>
-                {isConnected ? t('status_connected') : t('status_not_connected')}
-              </span>
-              <div style={{ width: '12px' }} />
-              <div style={{
-                background: 'rgba(255, 255, 255, 0.05)',
-                padding: '6px 10px',
-                borderRadius: '12px',
-                border: '1px solid rgba(255, 255, 255, 0.02)',
-                fontSize: '12px',
-                color: 'var(--text-weak)'
-              }}>
-                {status && status.real_ip ? `IP: ${status.real_ip}` : t('unknown_location')}
-              </div>
+
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '32px' }}>
+                <Shield size={48} color={vpnActive ? "var(--notification-success)" : "var(--notification-error)"} />
             </div>
 
-            {/* Location Selector Row */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              padding: '8px 0',
-              marginBottom: '24px',
-              cursor: 'pointer'
-            }}>
-              <div style={{
-                width: '48px',
-                height: '32px',
-                borderRadius: '8px',
-                background: 'rgba(255,255,255,0.05)',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginRight: '16px'
-              }}>
-                <Zap size={20} color="var(--brand-color)" />
-              </div>
+            <div className="liquid-glass" style={{ padding: '24px' }}>
               
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '18px', fontWeight: 'bold', color: 'var(--text-color)' }}>
-                  {t('label_fastest_server')}
-                </span>
-                <span style={{ fontSize: '14px', color: 'var(--text-weak)' }}>
-                  {t('label_select_location')}
-                </span>
-              </div>
-              
-              <ChevronRight size={24} color="rgba(255,255,255,0.3)" />
-            </div>
-
-            {/* Actions Row */}
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <button 
-                onClick={() => setIsConnecting(true)}
-                style={{
-                  flex: 1,
-                  height: '58px',
-                  borderRadius: '18px',
-                  background: 'var(--brand-color)',
-                  color: 'white',
-                  border: 'none',
-                  fontSize: '16px',
+              {/* Status Row */}
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '24px' }}>
+                <span style={{
+                  color: vpnActive ? 'var(--notification-success)' : 'rgba(255,255,255,0.7)',
                   fontWeight: 'bold',
+                  fontSize: '14px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '1px'
+                }}>
+                  {vpnActive ? t('status_connected') : t('status_not_connected')}
+                </span>
+                <div style={{ width: '12px' }} />
+                <div style={{
+                  background: 'rgba(255, 255, 255, 0.05)',
+                  padding: '6px 12px',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(255, 255, 255, 0.05)',
+                  fontSize: '12px',
+                  color: 'var(--text-weak)'
+                }}>
+                  {status && status.real_ip ? `IP: ${status.real_ip}` : t('unknown_location')}
+                </div>
+              </div>
+
+              {/* Location Selector Row */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '16px 0',
+                  marginBottom: '32px',
                   cursor: 'pointer',
+                  borderTop: '1px solid rgba(255,255,255,0.05)'
+                }}
+                onClick={() => navigate('/countries')}
+              >
+                <div style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '12px',
+                  background: 'rgba(109, 74, 255, 0.1)',
                   display: 'flex',
                   justifyContent: 'center',
                   alignItems: 'center',
-                  boxShadow: '0 4px 12px rgba(109, 74, 255, 0.3)'
-                }}
-              >
-                {isConnecting ? <span className="loader" style={{ width: '24px', height: '24px' }}></span> : t('btn_quick_connect')}
-              </button>
-            </div>
-            
-          </div>
-        </div>
+                  marginRight: '16px'
+                }}>
+                  <Zap size={24} color="var(--brand-color)" />
+                </div>
 
-        {/* RIGHT COLUMN: Recent Connections */}
-        <div style={{
-          flex: 1,
-          maxWidth: '500px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center'
-        }}>
-          <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--text-color)', marginBottom: '16px' }}>
-            {t('title_recent_connections')}
-          </h3>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <span style={{ fontSize: '18px', fontWeight: 'bold', color: 'var(--text-color)' }}>
+                    {t('label_fastest_server')}
+                  </span>
+                  <span style={{ fontSize: '14px', color: 'var(--text-weak)' }}>
+                    {t('label_select_location')}
+                  </span>
+                </div>
+
+                <ChevronRight size={24} color="var(--text-weak)" />
+              </div>
+
+              {/* Actions Row */}
+              <div style={{ display: 'flex', gap: '12px' }}>
+                <button
+                  onClick={vpnActive ? handleDisconnect : handleQuickConnect}
+                  className="btn"
+                  style={{
+                    flex: 1,
+                    height: '64px',
+                    background: vpnActive ? 'rgba(255,255,255,0.05)' : 'var(--brand-gradient)',
+                    color: vpnActive ? 'var(--notification-error)' : 'white',
+                    border: vpnActive ? '1px solid rgba(244, 67, 54, 0.2)' : 'none',
+                    borderRadius: '20px',
+                    boxShadow: vpnActive ? 'none' : '0 8px 24px rgba(109, 74, 255, 0.25)'
+                  }}
+                >
+                  {isConnecting ? <span className="loader" style={{ width: '24px', height: '24px' }}></span> :
+                   vpnActive ? t('btn_disconnect') : t('btn_quick_connect')}
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Recent Connections */}
           <div style={{
+            flex: 1,
             width: '100%',
-            background: 'rgba(26, 26, 26, 0.5)',
-            borderRadius: '24px',
-            padding: '16px',
+            maxWidth: '500px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '12px'
+            justifyContent: 'center'
           }}>
-            {recentServers.map(server => (
-              <div key={server.id} style={{
-                display: 'flex',
-                alignItems: 'center',
-                background: 'rgba(255, 255, 255, 0.05)',
-                padding: '12px 16px',
-                borderRadius: '16px',
-                cursor: 'pointer'
-              }}>
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-color)' }}>{server.country}</span>
-                  <span style={{ fontSize: '14px', color: 'var(--text-weak)' }}>{server.name}</span>
+            <h3 className="section-label" style={{ paddingLeft: '8px', marginBottom: '16px' }}>
+              {t('title_recent_connections')}
+            </h3>
+            <div className="liquid-glass" style={{ padding: '8px' }}>
+              {recentServers.map(server => (
+                <div key={server.id} onClick={() => connectTo(server.id)} className="setting-row" style={{ borderRadius: '16px' }}>
+                  <div className="setting-icon" style={{ background: 'rgba(255,255,255,0.03)' }}>
+                    <Globe size={20} />
+                  </div>
+                  <div className="setting-text">
+                    <span className="setting-title">{server.country}</span>
+                    <span className="setting-desc">{server.name}</span>
+                  </div>
+                  <ChevronRight size={20} color="rgba(255,255,255,0.2)" />
                 </div>
-                <ChevronRight size={20} color="rgba(255,255,255,0.3)" />
-              </div>
-            ))}
+              ))}
+              {recentServers.length === 0 && (
+                  <div style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--text-weak)', fontSize: '14px' }}>
+                      {t('no_recents_yet') || 'No recent connections yet.'}
+                  </div>
+              )}
+            </div>
           </div>
-        </div>
 
+        </div>
       </div>
     </div>
   );

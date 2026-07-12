@@ -17,10 +17,14 @@ function App() {
   const [status, setStatus] = useState(null);
   const [isNavVisible, setIsNavVisible] = useState(true);
 
-  useEffect(() => {
-    // Global listener for nav bar visibility
-    window.setNavVisible = setIsNavVisible;
+  // Global listener for nav bar visibility, defined immediately
+  window.setNavVisible = (val) => {
+    // Check if component is still mounted or use a ref if needed,
+    // but for now simple global is what we wanted.
+    setIsNavVisible(val);
+  };
 
+  useEffect(() => {
     // Check initial status
     fetch('http://localhost:34115/api/status')
       .then(res => res.json())
@@ -32,8 +36,12 @@ function App() {
   }, []);
 
   if (!status) {
-    return <div className="background-glow" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}><div className="loader"></div></div>;
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#0d0d0d', color: 'white' }}>
+      <div className="loader"></div>
+    </div>;
   }
+
+  const loggedIn = !!(status && status.logged_in);
 
   return (
     <ThemeProvider>
@@ -42,19 +50,19 @@ function App() {
         <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
           <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
             <Routes>
-              <Route path="/" element={status.logged_in ? <Navigate to="/dashboard" /> : <WelcomeScreen onLoginSuccess={() => setStatus({ ...status, logged_in: true })} />} />
+              <Route path="/" element={loggedIn ? <Navigate to="/dashboard" /> : <WelcomeScreen onLoginSuccess={() => setStatus({ ...status, logged_in: true })} />} />
               <Route path="/login" element={<LoginScreen onLoginSuccess={() => setStatus({ ...status, logged_in: true })} />} />
-              <Route path="/dashboard" element={status.logged_in ? <DashboardScreen /> : <Navigate to="/" />} />
-              <Route path="/countries" element={status.logged_in ? <CountriesScreen /> : <Navigate to="/" />} />
-              <Route path="/settings" element={status.logged_in ? <SettingsScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/dns" element={status.logged_in ? <DnsSettingsScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/protocol" element={status.logged_in ? <ProtocolScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/obfuscation" element={status.logged_in ? <ObfuscationScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/status" element={status.logged_in ? <StatusScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/port" element={status.logged_in ? <PortSelectionScreen /> : <Navigate to="/" />} />
+              <Route path="/dashboard" element={loggedIn ? <DashboardScreen /> : <Navigate to="/" />} />
+              <Route path="/countries" element={loggedIn ? <CountriesScreen /> : <Navigate to="/" />} />
+              <Route path="/settings" element={loggedIn ? <SettingsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/dns" element={loggedIn ? <DnsSettingsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/protocol" element={loggedIn ? <ProtocolScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/obfuscation" element={loggedIn ? <ObfuscationScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/status" element={loggedIn ? <StatusScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/port" element={loggedIn ? <PortSelectionScreen /> : <Navigate to="/" />} />
             </Routes>
           </div>
-          {status.logged_in && <NavigationBar visible={isNavVisible} />}
+          {loggedIn && <NavigationBar visible={isNavVisible} />}
         </div>
       </Router>
     </ThemeProvider>

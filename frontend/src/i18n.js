@@ -91,7 +91,9 @@ const translations = {
         "label_fastest_server": "Fastest server",
         "label_select_location": "Select location",
         "btn_quick_connect": "Quick Connect",
+        "btn_disconnect": "Disconnect",
         "title_recent_connections": "Recent Connections",
+        "no_recents_yet": "No recent connections yet.",
         "settings_split_tunneling": "Split Tunneling",
         "settings_auto_connect": "Auto Connect",
         "settings_auto_connect_desc": "Connect automatically when app starts",
@@ -226,7 +228,9 @@ const translations = {
         "label_fastest_server": "Самый быстрый сервер",
         "label_select_location": "Выберите локацию",
         "btn_quick_connect": "Быстрое подключение",
+        "btn_disconnect": "Отключиться",
         "title_recent_connections": "Недавние подключения",
+        "no_recents_yet": "Недавних подключений пока нет.",
         "settings_split_tunneling": "Раздельное туннелирование",
         "settings_auto_connect": "Автоподключение",
         "settings_auto_connect_desc": "Подключаться к VPN при запуске",
@@ -795,9 +799,14 @@ if (translations[browserLang]) {
 }
 
 export function t(key, ...replacements) {
-    let text = translations[currentLang]?.[key] || translations['en'][key] || key;
+    let text = translations[currentLang]?.[key] || translations['en'][key] || String(key);
+    if (typeof text !== 'string') text = String(text);
+
     replacements.forEach((replacement, index) => {
-        text = typeof replacement === 'string' ? text.replace(`{${index}}`, replacement) : text;
+        const val = (typeof replacement === 'string' || typeof replacement === 'number')
+            ? String(replacement)
+            : (replacement?.props?.children ? String(replacement.props.children) : '');
+        text = text.replace(`{${index}}`, val);
     });
     return text;
 }

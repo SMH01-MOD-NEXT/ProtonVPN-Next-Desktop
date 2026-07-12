@@ -16,7 +16,7 @@ export default function ObfuscationScreen() {
   });
   const [awgConfigs, setAwgConfigs] = useState([]);
   const [isAdvanced, setIsAdvanced] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const [showConfigSheet, setShowConfigSheet] = useState(false);
