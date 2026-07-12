@@ -549,15 +549,20 @@ h1 {
 
 .liquid-glass {
   width: 100%;
-  background-color: var(--bg-surface);
+  background-color: rgba(26, 26, 26, 0.6); /* Explicitly more opaque than theme default */
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-radius: 24px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  border: 0.8px solid rgba(255, 255, 255, var(--border-alpha, 0.1));
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.liquid-glass:hover {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .brand-gradient {
@@ -576,12 +581,12 @@ h1 {
   align-items: center;
   padding: 16px;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   width: 100%;
 }
 
 .setting-row:not(.disabled):hover {
-  background: rgba(255, 255, 255, 0.05);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .setting-row.disabled {

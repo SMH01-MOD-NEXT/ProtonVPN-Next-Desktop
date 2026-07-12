@@ -1,23 +1,26 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  EyeOff, ChevronLeft, ChevronDown, RefreshCw, Save, Plus, Info,
-  Trash2, Lock, Unlock, AlertCircle, Wand2, Globe, X, Settings2
+  EyeOff, ChevronLeft, ChevronDown, Plus, Info,
+  Trash2, Lock, Wand2, Globe, Settings2
 } from 'lucide-react';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 import BottomSheet from '../components/BottomSheet';
+import { useData } from '../context/DataContext';
 
 export default function ObfuscationScreen() {
   const navigate = useNavigate();
+  const { status, refreshStatus } = useData();
+
   const [settings, setSettings] = useState({
-    obfuscation_enabled: 'false',
-    obfuscation_config: 'vpn-next-default'
+    obfuscation_enabled: status?.obfuscation_enabled || 'false',
+    obfuscation_config: status?.obfuscation_config || 'vpn-next-default'
   });
+
   const [awgConfigs, setAwgConfigs] = useState([]);
   const [isAdvanced, setIsAdvanced] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
 
   const [showConfigSheet, setShowConfigSheet] = useState(false);
   const [showJunkSheet, setShowJunkSheet] = useState(false);
@@ -43,40 +46,47 @@ export default function ObfuscationScreen() {
     };
   }, []);
 
-  const refreshData = () => {
-    Promise.all([
-      Api.get('/api/settings'),
-      Api.get('/api/awg')
-    ]).then(([settingsData, awgData]) => {
-      if (settingsData.success) {
-        setSettings(settingsData.settings);
-        const current = awgData.configs?.find(c => c.name === settingsData.settings.obfuscation_config);
-        if (current) {
-            setJunkLevel(current.junk_level || 0);
-            if (current.params === 'vpn-next-default') {
-                setParams({ jc: '3', jmin: '1', jmax: '3', s1: '0', s2: '0', s3: '0', s4: '0', h1: '1', h2: '2', h3: '3', h4: '4', i1: '<b 0xce...>', i2: '', i3: '', i4: '', i5: '' });
-            } else {
-                const newParams = { ...params };
-                current.params.split(',').forEach(part => {
-                    const pair = part.trim().split('=');
-                    if (pair.length === 2) {
-                        newParams[pair[0].toLowerCase()] = pair[1];
-                    }
-                });
-                setParams(newParams);
+  const refreshData = async () => {
+    try {
+        const [settingsData, awgData] = await Promise.all([
+            Api.get('/api/settings'),
+            Api.get('/api/awg')
+        ]);
+
+        if (settingsData.success) {
+            setSettings(settingsData.settings);
+            const current = awgData.configs?.find(c => c.name === settingsData.settings.obfuscation_config);
+            if (current) {
+                setJunkLevel(current.junk_level || 0);
+                if (current.params === 'vpn-next-default') {
+                    setParams({ jc: '3', jmin: '1', jmax: '3', s1: '0', s2: '0', s3: '0', s4: '0', h1: '1', h2: '2', h3: '3', h4: '4', i1: '<b 0xce...>', i2: '', i3: '', i4: '', i5: '' });
+                } else {
+                    const newParams = { ...params };
+                    current.params.split(',').forEach(part => {
+                        const pair = part.trim().split('=');
+                        if (pair.length === 2) {
+                            newParams[pair[0].toLowerCase()] = pair[1];
+                        }
+                    });
+                    setParams(newParams);
+                }
             }
         }
-      }
-      if (awgData.success) setAwgConfigs(awgData.configs);
-      setLoading(false);
-    }).catch(() => setLoading(false));
+        if (awgData.success) setAwgConfigs(awgData.configs);
+    } catch (err) {
+        console.error("Failed to refresh obfuscation data:", err);
+    } finally {
+        setLoading(false);
+    }
   };
 
-  const updateSetting = (key, value) => {
+  const updateSetting = async (key, value) => {
     setSettings(prev => ({ ...prev, [key]: value }));
-    Api.post('/api/settings', { [key]: value }).then(() => {
-        if (key === 'obfuscation_config') refreshData();
-    });
+    await Api.post('/api/settings', { [key]: value });
+    if (key === 'obfuscation_config') {
+        await refreshData();
+    }
+    await refreshStatus(); // Update global context
   };
 
   const deleteConfig = (name, e) => {
@@ -156,7 +166,7 @@ export default function ObfuscationScreen() {
   ];
 
   if (loading) {
-    return <div className="loader-container"><div className="loader"></div></div>;
+    return <div className="loader-container" style={{ height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}><div className="expressive-progress"></div></div>;
   }
 
   const currentJunkLabel = JUNK_LEVELS.find(l => l.id === junkLevel)?.label || 'Custom';
@@ -387,4 +397,3 @@ export default function ObfuscationScreen() {
     </div>
   );
 }
-

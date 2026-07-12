@@ -1,12 +1,11 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, Globe, User, Settings } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function NavigationBar({ visible: globalVisible }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Determine if we are on a top-level tab
   const isTabRoute = ['/dashboard', '/countries', '/profiles', '/settings'].includes(location.pathname);
   const isVisible = globalVisible && isTabRoute;
 
@@ -27,50 +26,71 @@ export default function NavigationBar({ visible: globalVisible }) {
       justifyContent: 'center',
       zIndex: 100,
       pointerEvents: 'none',
-      transition: 'transform 0.4s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s',
-      transform: isVisible ? 'translateY(0)' : 'translateY(150px)',
-      opacity: isVisible ? 1 : 0
     }}>
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-around',
-        alignItems: 'center',
-        background: 'rgba(26, 26, 26, 0.6)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        padding: '12px 24px',
-        borderRadius: '32px',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-        gap: '16px',
-        pointerEvents: 'auto',
-      }}>
+      <motion.div
+        animate={{
+          y: isVisible ? 0 : 150,
+          opacity: isVisible ? 1 : 0
+        }}
+        transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+        style={{
+          display: 'flex',
+          justifyContent: 'space-around',
+          alignItems: 'center',
+          background: 'rgba(26, 26, 26, 0.6)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          padding: '8px 16px',
+          borderRadius: '40px',
+          border: '1px solid rgba(255, 255, 255, 0.05)',
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+          gap: '8px',
+          pointerEvents: 'auto',
+        }}
+      >
         {navItems.map(item => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
           return (
-            <div 
+            <motion.div
               key={item.path}
               onClick={() => navigate(item.path)}
               style={{
+                position: 'relative',
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
                 cursor: 'pointer',
-                color: isActive ? 'var(--brand-color)' : 'var(--text-weak)',
-                transition: 'all 0.3s cubic-bezier(0.2, 0, 0, 1)',
-                background: isActive ? 'rgba(109, 74, 255, 0.15)' : 'transparent',
-                padding: '12px',
+                padding: '16px',
                 borderRadius: '50%',
-                transform: isActive ? 'scale(1.1)' : 'scale(1)',
+                zIndex: 1
               }}
               title={item.label}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
             >
-              <Icon size={24} />
-            </div>
+              {isActive && (
+                <motion.div
+                  layoutId="nav-pill"
+                  transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+                  style={{
+                    position: 'absolute',
+                    top: 0, left: 0, right: 0, bottom: 0,
+                    background: 'rgba(109, 74, 255, 0.15)',
+                    borderRadius: '50%',
+                    zIndex: -1
+                  }}
+                />
+              )}
+              <Icon
+                size={24}
+                color={isActive ? 'var(--brand-color)' : 'var(--text-weak)'}
+                style={{ transition: 'color 0.3s ease' }}
+              />
+            </motion.div>
           );
         })}
-      </div>
+      </motion.div>
     </div>
   );
 }

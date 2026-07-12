@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function BottomSheet({ isOpen, onClose, title, children }) {
   useEffect(() => {
@@ -12,71 +13,99 @@ export default function BottomSheet({ isOpen, onClose, title, children }) {
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
   return createPortal(
-    <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      width: '100vw',
-      height: '100vh',
-      backgroundColor: 'rgba(0,0,0,0.6)',
-      zIndex: 9999, // Ensure it's above everything including NavigationBar
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'flex-end',
-      animation: 'fadeIn 0.2s ease-out'
-    }}>
-      <div 
-        style={{ flex: 1 }} 
-        onClick={onClose}
-      />
-      <div style={{
-        width: '100%',
-        maxHeight: '80vh',
-        backgroundColor: 'var(--bg-surface)',
-        borderTopLeftRadius: '24px',
-        borderTopRightRadius: '24px',
-        padding: '24px',
-        display: 'flex',
-        flexDirection: 'column',
-        animation: 'slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)',
-        boxShadow: '0 -4px 32px rgba(0,0,0,0.3)',
-      }}>
+    <AnimatePresence>
+      {isOpen && (
         <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          zIndex: 9999,
           display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '20px'
+          flexDirection: 'column',
+          justifyContent: 'flex-end',
+          pointerEvents: 'auto' // Reverted to auto to ensure scroll events work
         }}>
-          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold' }}>{title}</h2>
-          <button
-            onClick={onClose}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             style={{
-              cursor: 'pointer', padding: '8px',
-              background: 'rgba(255,255,255,0.05)', borderRadius: '50%',
-              border: 'none', display: 'flex', alignItems: 'center'
+              position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+              background: 'rgba(0,0,0,0.65)',
+              backdropFilter: 'blur(4px)',
+              zIndex: -1
+            }}
+            onClick={onClose}
+          />
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', damping: 28, stiffness: 220 }}
+            style={{
+              width: '100%',
+              maxHeight: '88vh',
+              backgroundColor: 'rgba(24, 24, 24, 0.98)', // More opaque background
+              backdropFilter: 'blur(40px)', // Stronger blur
+              WebkitBackdropFilter: 'blur(40px)',
+              borderTopLeftRadius: '32px',
+              borderTopRightRadius: '32px',
+              padding: '24px',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 -12px 64px rgba(0,0,0,0.5)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderBottom: 'none',
+              pointerEvents: 'auto'
             }}
           >
-            <X size={24} color="var(--text-weak)" />
-          </button>
+            {/* Drag Handle Indicator */}
+            <div style={{
+                width: '40px', height: '5px', background: 'rgba(255,255,255,0.15)',
+                borderRadius: '3px', alignSelf: 'center', marginBottom: '24px'
+            }} />
+
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '20px'
+            }}>
+              <h2 style={{ margin: 0, fontSize: '24px', fontWeight: '800', letterSpacing: '-0.5px' }}>{title}</h2>
+              <motion.button
+                whileHover={{ scale: 1.1, background: 'rgba(255,255,255,0.1)' }}
+                whileTap={{ scale: 0.9 }}
+                onClick={onClose}
+                style={{
+                  cursor: 'pointer', padding: '10px',
+                  background: 'rgba(255,255,255,0.05)', borderRadius: '50%',
+                  border: 'none', display: 'flex', alignItems: 'center'
+                }}
+              >
+                <X size={24} color="var(--text-color)" />
+              </motion.button>
+            </div>
+
+            <div
+                style={{
+                    overflowY: 'auto',
+                    flex: 1,
+                    paddingRight: '4px',
+                    pointerEvents: 'auto', // Explicitly allow interaction
+                    WebkitOverflowScrolling: 'touch' // Smooth scroll for touch
+                }}
+                className="no-scrollbar"
+            >
+              {children}
+            </div>
+          </motion.div>
         </div>
-        <div style={{ overflowY: 'auto', flex: 1, paddingRight: '4px' }}>
-          {children}
-        </div>
-      </div>
-      <style>{`
-        @keyframes slideUp {
-          from { transform: translateY(100%); }
-          to { transform: translateY(0); }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-      `}</style>
-    </div>,
+      )}
+    </AnimatePresence>,
     document.body
   );
 }

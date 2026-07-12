@@ -1,5 +1,6 @@
-import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import WelcomeScreen from './screens/WelcomeScreen';
 import LoginScreen from './screens/LoginScreen';
 import DashboardScreen from './screens/DashboardScreen';
@@ -12,46 +13,37 @@ import ProtocolScreen from './screens/ProtocolScreen';
 import ObfuscationScreen from './screens/ObfuscationScreen';
 import StatusScreen from './screens/StatusScreen';
 import PortSelectionScreen from './screens/PortSelectionScreen';
+import { DataProvider, useData } from './context/DataContext';
 
-function App() {
-  const [status, setStatus] = useState(null);
-  const [isNavVisible, setIsNavVisible] = useState(true);
-
-  // Global listener for nav bar visibility, defined immediately
-  window.setNavVisible = (val) => {
-    // Check if component is still mounted or use a ref if needed,
-    // but for now simple global is what we wanted.
-    setIsNavVisible(val);
-  };
-
-  useEffect(() => {
-    // Check initial status
-    fetch('http://localhost:34115/api/status')
-      .then(res => res.json())
-      .then(data => setStatus(data))
-      .catch(err => {
-        console.error("Failed to connect to backend", err);
-        setStatus({ error: true });
-      });
-  }, []);
-
-  if (!status) {
-    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#0d0d0d', color: 'white' }}>
-      <div className="loader"></div>
-    </div>;
-  }
-
+function AnimatedContent({ isNavVisible }) {
+  const location = useLocation();
+  const { status, refreshStatus } = useData();
   const loggedIn = !!(status && status.logged_in);
 
+  const onLoginSuccess = () => refreshStatus();
+
   return (
-    <ThemeProvider>
-      <div className="background-glow" />
-      <Router>
-        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-          <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
-            <Routes>
-              <Route path="/" element={loggedIn ? <Navigate to="/dashboard" /> : <WelcomeScreen onLoginSuccess={() => setStatus({ ...status, logged_in: true })} />} />
-              <Route path="/login" element={<LoginScreen onLoginSuccess={() => setStatus({ ...status, logged_in: true })} />} />
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{
+                duration: 0.3,
+                ease: [0.22, 1, 0.36, 1]
+            }}
+            style={{
+                position: 'absolute',
+                top: 0, left: 0, right: 0, bottom: 0,
+                width: '100%', height: '100%'
+            }}
+          >
+            <Routes location={location}>
+              <Route path="/" element={loggedIn ? <Navigate to="/dashboard" /> : <WelcomeScreen onLoginSuccess={onLoginSuccess} />} />
+              <Route path="/login" element={<LoginScreen onLoginSuccess={onLoginSuccess} />} />
               <Route path="/dashboard" element={loggedIn ? <DashboardScreen /> : <Navigate to="/" />} />
               <Route path="/countries" element={loggedIn ? <CountriesScreen /> : <Navigate to="/" />} />
               <Route path="/settings" element={loggedIn ? <SettingsScreen /> : <Navigate to="/" />} />
@@ -61,10 +53,47 @@ function App() {
               <Route path="/settings/status" element={loggedIn ? <StatusScreen /> : <Navigate to="/" />} />
               <Route path="/settings/port" element={loggedIn ? <PortSelectionScreen /> : <Navigate to="/" />} />
             </Routes>
-          </div>
-          {loggedIn && <NavigationBar visible={isNavVisible} />}
-        </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      {loggedIn && <NavigationBar visible={isNavVisible} />}
+    </div>
+  );
+}
+
+function AppContent() {
+  const { isLoading, status } = useData();
+  const [isNavVisible, setIsNavVisible] = useState(true);
+
+  // Global listener for nav bar visibility
+  window.setNavVisible = (val) => {
+    setIsNavVisible(val);
+  };
+
+  if (isLoading || !status) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#0d0d0d', color: 'white' }}>
+        <div className="loader"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ width: '100vw', height: '100vh', overflow: 'hidden' }}>
+      <div className="background-glow" />
+      <Router>
+        <AnimatedContent isNavVisible={isNavVisible} />
       </Router>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <DataProvider>
+        <AppContent />
+      </DataProvider>
     </ThemeProvider>
   );
 }

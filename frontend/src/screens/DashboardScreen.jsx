@@ -1,71 +1,59 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, ChevronRight, Zap, Globe } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
+import { useData } from '../context/DataContext';
 
 export default function DashboardScreen() {
   const navigate = useNavigate();
-  const [status, setStatus] = useState(null);
-  const [isConnecting, setIsConnecting] = useState(false);
-  const [recentServers, setRecentServers] = useState([]);
-  const [vpnActive, setVpnActive] = useState(false);
+  const { vpnStatus, recentServers } = useData();
+  const [localConnecting, setLocalConnecting] = useState(false);
 
-  useEffect(() => {
-    // Initial data fetch
-    Api.get('/api/vpn/recents').then(data => {
-        if (data && data.success) setRecentServers(data.recents || []);
-    }).catch(() => {});
+  const vpnActive = vpnStatus.vpn_state === 'CONNECTED';
+  const isConnecting = localConnecting || vpnStatus.vpn_state === 'CONNECTING' || vpnStatus.vpn_state === 'DISCONNECTING';
 
-    // SSE for status updates
-    const eventSource = new EventSource('http://localhost:34115/api/events');
-
-    eventSource.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if (data) {
-            setStatus(data);
-            setVpnActive(data.vpn_state === 'CONNECTED');
-
-            // Sync isConnecting state with real backend state
-            if (data.vpn_state === 'CONNECTING' || data.vpn_state === 'DISCONNECTING') {
-                setIsConnecting(true);
-            } else {
-                setIsConnecting(false);
-            }
-        }
-    };
-
-    eventSource.onerror = (err) => {
-        console.error("EventSource failed:", err);
-        // Fallback polling if SSE fails?
-        // For now just log, browser usually retries EventSource automatically
-    };
-
-    return () => {
-        eventSource.close();
-    };
-  }, []);
-
-  const handleQuickConnect = () => {
-    setIsConnecting(true);
-    Api.post('/api/vpn/connect', { server: 'fastest' });
+  const handleQuickConnect = async () => {
+    setLocalConnecting(true);
+    await Api.post('/api/vpn/connect', { server: 'fastest' });
+    setLocalConnecting(false);
   };
 
-  const handleDisconnect = () => {
-    setIsConnecting(true);
-    Api.post('/api/vpn/disconnect', {});
+  const handleDisconnect = async () => {
+    setLocalConnecting(true);
+    await Api.post('/api/vpn/disconnect', {});
+    setLocalConnecting(false);
   };
 
-  const connectTo = (serverId) => {
-    setIsConnecting(true);
-    Api.post('/api/vpn/connect', { server: serverId });
+  const connectTo = async (serverId) => {
+    setLocalConnecting(true);
+    await Api.post('/api/vpn/connect', { server: serverId });
+    setLocalConnecting(false);
+  };
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
   };
 
   return (
     <div className="screen-container">
-      <div className="screen-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        
-        {/* Main Content Area - Split into two columns for Tablet Layout */}
+      <motion.div
+        className="screen-content"
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
         <div style={{
           width: '100%',
           maxWidth: '1200px',
@@ -78,36 +66,55 @@ export default function DashboardScreen() {
         }}>
 
           {/* LEFT COLUMN: ConnectionStatusCard */}
-          <div style={{
-            flex: 1,
-            width: '100%',
-            maxWidth: '500px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center'
-          }}>
-
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '32px' }}>
-                <Shield size={48} color={vpnActive ? "var(--notification-success)" : "var(--notification-error)"} />
+          <motion.div
+            variants={itemVariants}
+            style={{
+              flex: 1,
+              width: '100%',
+              maxWidth: '500px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '32px', position: 'relative' }}>
+                <motion.div
+                  animate={isConnecting ? {
+                    scale: [1, 1.2, 1],
+                    opacity: [0.5, 1, 0.5],
+                  } : { scale: 1, opacity: 1 }}
+                  transition={isConnecting ? {
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  } : {}}
+                  style={{ position: 'absolute' }}
+                >
+                    <Shield size={48} color={vpnActive ? "var(--notification-success)" : "rgba(109, 74, 255, 0.2)"} style={{ filter: 'blur(8px)' }} />
+                </motion.div>
+                <Shield size={48} color={vpnActive ? "var(--notification-success)" : (isConnecting ? "var(--brand-color)" : "var(--notification-error)")} />
             </div>
 
             <div className="liquid-glass" style={{ padding: '24px' }}>
-              
-              {/* Status Row */}
               <div style={{ display: 'flex', alignItems: 'center', marginBottom: '24px' }}>
-                <span style={{
-                  color: vpnActive ? 'var(--notification-success)' :
-                         (status?.vpn_state === 'CONNECTING' || status?.vpn_state === 'DISCONNECTING') ? 'var(--brand-color)' :
-                         'rgba(255,255,255,0.7)',
-                  fontWeight: 'bold',
-                  fontSize: '14px',
-                  textTransform: 'uppercase',
-                  letterSpacing: '1px'
-                }}>
-                  {status?.vpn_state === 'CONNECTING' ? t('status_connecting') || 'Connecting...' :
-                   status?.vpn_state === 'DISCONNECTING' ? t('status_disconnecting') || 'Disconnecting...' :
+                <motion.span
+                  key={vpnStatus.vpn_state}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  style={{
+                    color: vpnActive ? 'var(--notification-success)' :
+                           (vpnStatus.vpn_state === 'CONNECTING' || vpnStatus.vpn_state === 'DISCONNECTING') ? 'var(--brand-color)' :
+                           'rgba(255,255,255,0.7)',
+                    fontWeight: 'bold',
+                    fontSize: '14px',
+                    textTransform: 'uppercase',
+                    letterSpacing: '1px'
+                  }}
+                >
+                  {vpnStatus.vpn_state === 'CONNECTING' ? t('status_connecting') || 'Connecting...' :
+                   vpnStatus.vpn_state === 'DISCONNECTING' ? t('status_disconnecting') || 'Disconnecting...' :
                    vpnActive ? t('status_connected') : t('status_not_connected')}
-                </span>
+                </motion.span>
                 <div style={{ width: '12px' }} />
                 <div style={{
                   background: 'rgba(255, 255, 255, 0.05)',
@@ -117,12 +124,13 @@ export default function DashboardScreen() {
                   fontSize: '12px',
                   color: 'var(--text-weak)'
                 }}>
-                  {status && status.real_ip ? `IP: ${status.real_ip}` : t('unknown_location')}
+                  {vpnStatus && vpnStatus.real_ip ? `IP: ${vpnStatus.real_ip}` : t('unknown_location')}
                 </div>
               </div>
 
-              {/* Location Selector Row */}
-              <div
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -145,7 +153,6 @@ export default function DashboardScreen() {
                 }}>
                   <Zap size={24} color="var(--brand-color)" />
                 </div>
-
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: '18px', fontWeight: 'bold', color: 'var(--text-color)' }}>
                     {t('label_fastest_server')}
@@ -154,13 +161,13 @@ export default function DashboardScreen() {
                     {t('label_select_location')}
                   </span>
                 </div>
-
                 <ChevronRight size={24} color="var(--text-weak)" />
-              </div>
+              </motion.div>
 
-              {/* Actions Row */}
               <div style={{ display: 'flex', gap: '12px' }}>
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={vpnActive ? handleDisconnect : handleQuickConnect}
                   disabled={isConnecting}
                   className="btn"
@@ -173,32 +180,64 @@ export default function DashboardScreen() {
                     borderRadius: '20px',
                     boxShadow: vpnActive ? 'none' : '0 8px 24px rgba(109, 74, 255, 0.25)',
                     opacity: isConnecting ? 0.7 : 1,
-                    cursor: isConnecting ? 'not-allowed' : 'pointer'
+                    cursor: isConnecting ? 'not-allowed' : 'pointer',
+                    position: 'relative',
+                    overflow: 'hidden'
                   }}
                 >
-                  {isConnecting ? <span className="loader" style={{ width: '24px', height: '24px' }}></span> :
-                   vpnActive ? t('btn_disconnect') : t('btn_quick_connect')}
-                </button>
+                  <AnimatePresence mode="wait">
+                    {isConnecting ? (
+                      <motion.span
+                        key="loader"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="loader"
+                        style={{ width: '24px', height: '24px' }}
+                      />
+                    ) : (
+                      <motion.span
+                        key="text"
+                        initial={{ y: 20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: -20, opacity: 0 }}
+                      >
+                        {vpnActive ? t('btn_disconnect') : t('btn_quick_connect')}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </motion.button>
               </div>
-
             </div>
-          </div>
+          </motion.div>
 
           {/* RIGHT COLUMN: Recent Connections */}
-          <div style={{
-            flex: 1,
-            width: '100%',
-            maxWidth: '500px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center'
-          }}>
+          <motion.div
+            variants={itemVariants}
+            style={{
+              flex: 1,
+              width: '100%',
+              maxWidth: '500px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center'
+            }}
+          >
             <h3 className="section-label" style={{ paddingLeft: '8px', marginBottom: '16px' }}>
               {t('title_recent_connections')}
             </h3>
             <div className="liquid-glass" style={{ padding: '8px' }}>
-              {recentServers.map(server => (
-                <div key={server.id} onClick={() => connectTo(server.id)} className="setting-row" style={{ borderRadius: '16px' }}>
+              {recentServers.map((server, index) => (
+                <motion.div
+                  key={server.id}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => connectTo(server.id)}
+                  className="setting-row"
+                  style={{ borderRadius: '16px' }}
+                >
                   <div className="setting-icon" style={{ background: 'rgba(255,255,255,0.03)' }}>
                     <Globe size={20} />
                   </div>
@@ -207,7 +246,7 @@ export default function DashboardScreen() {
                     <span className="setting-desc">{server.name}</span>
                   </div>
                   <ChevronRight size={20} color="rgba(255,255,255,0.2)" />
-                </div>
+                </motion.div>
               ))}
               {recentServers.length === 0 && (
                   <div style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--text-weak)', fontSize: '14px' }}>
@@ -215,10 +254,9 @@ export default function DashboardScreen() {
                   </div>
               )}
             </div>
-          </div>
-
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

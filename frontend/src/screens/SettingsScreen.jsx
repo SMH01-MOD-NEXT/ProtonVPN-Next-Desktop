@@ -10,10 +10,12 @@ import {
 import BottomSheet from '../components/BottomSheet';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
+import { useData } from '../context/DataContext';
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
   const { currentTheme, setTheme, availableThemes } = useTheme();
+  const { status, vpnStatus, refreshStatus } = useData();
 
   const BYPASS_STRATEGIES = [
     { id: '0', title: t('api_bypass_strategy_direct'), desc: t('api_bypass_strategy_direct_desc') },
@@ -36,12 +38,12 @@ export default function SettingsScreen() {
   });
   
   const [splitConfig, setSplitConfig] = useState({ exclude_lan: false, split_items: [] });
-  const [bypassStrategy, setBypassStrategy] = useState('0');
-  const [vpnActive, setVpnActive] = useState(false);
-
   const [showThemeSheet, setShowThemeSheet] = useState(false);
   const [showBypassSheet, setShowBypassSheet] = useState(false);
   const [showSplitOverlay, setShowSplitOverlay] = useState(false);
+
+  const vpnActive = vpnStatus.vpn_state === 'CONNECTED';
+  const bypassStrategy = status?.bypass || '0';
 
   useEffect(() => {
     if (showSplitOverlay && window.setNavVisible) {
@@ -54,10 +56,6 @@ export default function SettingsScreen() {
   useEffect(() => {
     Api.get('/api/settings').then(data => { if (data.success) setSettings(data.settings); });
     Api.get('/api/settings/split').then(data => { if (data) setSplitConfig(data); });
-    Api.get('/api/status').then(data => {
-        setBypassStrategy(data.bypass || '0');
-        setVpnActive(!!data.active_server);
-    });
   }, []);
 
   const updateSetting = (key, value) => {
@@ -70,9 +68,9 @@ export default function SettingsScreen() {
     Api.post('/api/settings/split', newConfig);
   };
 
-  const updateBypass = (strategy) => {
-    setBypassStrategy(strategy);
-    Api.post('/api/settings/bypass', { strategy });
+  const updateBypass = async (strategy) => {
+    await Api.post('/api/settings/bypass', { strategy });
+    await refreshStatus();
     setShowBypassSheet(false);
   };
 
@@ -313,10 +311,3 @@ export default function SettingsScreen() {
     </div>
   );
 }
-
-const BYPASS_STRATEGIES = [
-  { id: '0', title: t('api_bypass_strategy_direct'), desc: 'No Proxy' },
-  { id: '1', title: t('api_bypass_strategy_cloudflare'), desc: 'api.protonnext.qzz.io' },
-  { id: '2', title: t('api_bypass_strategy_netlify'), desc: 'Netlify App domain' },
-  { id: '3', title: t('api_bypass_strategy_deno'), desc: 'Deno Dev domain' },
-];
