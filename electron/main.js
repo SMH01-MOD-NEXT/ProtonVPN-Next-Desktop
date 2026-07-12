@@ -2,10 +2,52 @@ const { app, BrowserWindow, dialog } = require('electron');
 const { spawn, execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const Sentry = require("@sentry/electron");
+
+Sentry.init({
+  dsn: "https://0646aa17da012266be0906b7de849477@o4511097624199168.ingest.de.sentry.io/4511723927044176",
+  release: "1.0.0",
+  beforeSend(event) {
+    // Redact sensitive data from backend logs if captured in breadcrumbs
+    if (event.breadcrumbs) {
+      event.breadcrumbs.forEach(breadcrumb => {
+        if (breadcrumb.category === 'console' && typeof breadcrumb.message === 'string') {
+          breadcrumb.message = breadcrumb.message
+            .replace(/AccessToken: [a-zA-Z0-9._-]+/g, 'AccessToken: [REDACTED]')
+            .replace(/RefreshToken: [a-zA-Z0-9._-]+/g, 'RefreshToken: [REDACTED]')
+            .replace(/x-pm-uid: [a-zA-Z0-9-]+/g, 'x-pm-uid: [REDACTED]');
+        }
+      });
+    }
+    return event;
+  }
+});
 
 // Suppress Chromium network/socket warnings
 app.commandLine.appendSwitch('log-level', '3');
 process.env['ELECTRON_DISABLE_SECURITY_WARNINGS'] = 'true';
+
+const userDataPath = app.getPath('userData');
+const mainLogPath = path.join(userDataPath, 'main.log');
+
+/** Simple file logger for main process debugging */
+function logMain(msg) {
+  const timestamp = new Date().toISOString();
+  console.log(`[${timestamp}] ${msg}`);
+  try {
+    fs.appendFileSync(mainLogPath, `[${timestamp}] ${msg}\n`, 'utf8');
+  } catch (_) {}
+}
+
+logMain('--- App Starting ---');
+
+process.on('uncaughtException', (err) => {
+  logMain(`CRITICAL UNCAUGHT EXCEPTION: ${err.message}\n${err.stack}`);
+  if (app.isReady()) {
+    dialog.showErrorBox('Critical App Error', err.message);
+  }
+  process.exit(1);
+});
 
 let backendProcess = null;
 let mainWindow = null;
@@ -44,36 +86,48 @@ function saveCLIPath(cliPath) {
  * Returns the resolved path string, or null if nothing found.
  */
 function autoResolveCLI() {
+  logMain('Attempting to auto-resolve CLI path...');
   // 1. User-saved path
   const saved = loadSavedCLIPath();
-  if (saved) return saved;
+  if (saved) {
+    logMain(`Found saved CLI path: ${saved}`);
+    return saved;
+  }
 
   // 2. Bundled binary (production)
   if (app.isPackaged) {
     const bundled = path.join(process.resourcesPath, CLI_NAME);
+    logMain(`Checking bundled path: ${bundled}`);
     if (fs.existsSync(bundled)) return bundled;
   }
 
   // 3. Submodule repo (dev)
   const siblingBin = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', CLI_NAME);
+  logMain(`Checking submodule path: ${siblingBin}`);
   if (fs.existsSync(siblingBin)) return siblingBin;
 
   // Also check the dist/ folder in the submodule (where PyInstaller builds it)
   const distBinName = IS_WIN ? 'pvpn-next-windows.exe' : 'pvpn-next-linux';
   const distBin = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', 'dist', distBinName);
+  logMain(`Checking dist path: ${distBin}`);
   if (fs.existsSync(distBin)) return distBin;
 
   // Also check for the source script (Linux dev, no PyInstaller)
   const siblingScript = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', 'pvpn-next');
+  logMain(`Checking source script path: ${siblingScript}`);
   if (!IS_WIN && fs.existsSync(siblingScript)) return siblingScript;
 
   // 4. System PATH
   try {
     const found = execSync(IS_WIN ? 'where pvpn-next' : 'which pvpn-next', { stdio: ['ignore', 'pipe', 'ignore'] })
       .toString().trim().split('\n')[0].trim();
-    if (found && fs.existsSync(found)) return found;
+    if (found && fs.existsSync(found)) {
+      logMain(`Found on system PATH: ${found}`);
+      return found;
+    }
   } catch (_) {}
 
+  logMain('CLI NOT FOUND during auto-resolve.');
   return null;
 }
 
@@ -133,42 +187,53 @@ function buildSpawnArgs(cliPath) {
 
 function startBackend(cliPath) {
   const { bin, args } = buildSpawnArgs(cliPath);
-  const apiArgs = [...args, 'api-server'];
+  const apiArgs = [...args, 'api-server', '--gui'];
 
   // Enable debug logging in dev mode
   if (!app.isPackaged) {
     apiArgs.push('--debug');
   }
 
-  console.log(`[INFO] Starting CLI: ${bin} ${apiArgs.join(' ')}`);
+  logMain(`Starting CLI Backend: ${bin} ${apiArgs.join(' ')}`);
 
-  backendProcess = spawn(bin, apiArgs, {
-    stdio: 'inherit',
-    env: { ...process.env, PYTHONUNBUFFERED: '1' }
-  });
+  try {
+    backendProcess = spawn(bin, apiArgs, {
+      stdio: 'pipe', // Use pipe instead of inherit to capture logs and avoid console window issues
+      detached: false,
+      windowsHide: true,
+      env: { ...process.env, PYTHONUNBUFFERED: '1' }
+    });
 
-  backendProcess.on('error', (err) => {
-    console.error('[ERROR] Failed to start pvpn-next api-server:', err);
-    dialog.showErrorBox(
-      'Backend Failure',
-      `Failed to start the VPN backend process:\n${err.message}\n\nPath: ${bin}`
-    );
-  });
+    backendProcess.stdout.on('data', (data) => logMain(`[BACKEND STDOUT] ${data.toString().trim()}`));
+    backendProcess.stderr.on('data', (data) => logMain(`[BACKEND STDERR] ${data.toString().trim()}`));
 
-  backendProcess.on('exit', (code, signal) => {
-    if (code !== 0 && code !== null) {
-      console.warn(`[WARN] pvpn-next api-server exited with code ${code} (Signal: ${signal})`);
-      if (!app.isQuitting) {
-        dialog.showErrorBox(
-          'Backend Crashed',
-          `The VPN backend process exited unexpectedly with code ${code}.\n\nIf this persists, please check your Python installation and dependencies.`
-        );
+    backendProcess.on('error', (err) => {
+      logMain(`[BACKEND ERROR] Failed to start: ${err.message}`);
+      dialog.showErrorBox(
+        'Backend Failure',
+        `Failed to start the VPN backend process:\n${err.message}\n\nPath: ${bin}`
+      );
+    });
+
+    backendProcess.on('exit', (code, signal) => {
+      logMain(`[BACKEND EXIT] Code: ${code}, Signal: ${signal}`);
+      if (code !== 0 && code !== null) {
+        if (!app.isQuitting) {
+          dialog.showErrorBox(
+            'Backend Crashed',
+            `The VPN backend process exited unexpectedly with code ${code}.`
+          );
+        }
       }
-    }
-  });
+    });
+  } catch (err) {
+    logMain(`[BACKEND SPAWN ERROR] ${err.message}`);
+    throw err;
+  }
 }
 
 function createWindow() {
+  logMain('Creating main window...');
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -179,15 +244,42 @@ function createWindow() {
       contextIsolation: true
     },
     autoHideMenuBar: true,
-    title: 'ProtonVPN-Next'
+    title: 'ProtonVPN-Next',
+    backgroundColor: '#0d0d0d'
   });
 
   mainWindow.setMenu(null);
 
+  const debugFlag = path.join(process.resourcesPath, 'debug.flag');
+  if (!app.isPackaged || fs.existsSync(debugFlag) || process.argv.includes('--debug-gui')) {
+    logMain('Enabling DevTools...');
+    mainWindow.webContents.openDevTools();
+  }
+
+  // Determine index.html path
+  // If packaged, it's at app.asar/frontend/dist/index.html
+  // In dev, it's at ../frontend/dist/index.html
+  let indexPath = path.join(__dirname, 'frontend', 'dist', 'index.html');
+  if (!fs.existsSync(indexPath)) {
+      // Fallback for dev mode where it might be in sibling folder
+      indexPath = path.join(__dirname, '..', 'frontend', 'dist', 'index.html');
+  }
+
+  logMain(`Loading frontend from: ${indexPath}`);
+
+  if (!fs.existsSync(indexPath)) {
+      logMain(`CRITICAL ERROR: index.html not found at ${indexPath}`);
+      dialog.showErrorBox('Initialization Error', `Could not find the UI files at:\n${indexPath}`);
+      return;
+  }
+
   // Give the CLI API server a moment to bind before loading the frontend
   setTimeout(() => {
-    const indexPath = path.join(__dirname, '..', 'frontend', 'dist', 'index.html');
-    mainWindow.loadFile(indexPath);
+    if (mainWindow) {
+        mainWindow.loadFile(indexPath).catch(err => {
+            logMain(`Failed to load index.html: ${err.message}`);
+        });
+    }
   }, 1000);
 
   mainWindow.on('closed', () => {
@@ -196,16 +288,26 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
+  logMain('App Ready event fired.');
   let cliPath = autoResolveCLI();
 
   if (!cliPath) {
+    logMain('CLI not found automatically. Prompting user...');
     // Auto-search failed — ask the user to point us to the binary
     cliPath = await promptForCLIPath();
-    if (!cliPath) return; // User cancelled → app will quit
+    if (!cliPath) {
+      logMain('User cancelled CLI path prompt. Quitting.');
+      return;
+    }
   }
 
-  startBackend(cliPath);
-  createWindow();
+  try {
+    startBackend(cliPath);
+    createWindow();
+  } catch (err) {
+    logMain(`Startup error: ${err.message}`);
+    dialog.showErrorBox('Startup Error', err.message);
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

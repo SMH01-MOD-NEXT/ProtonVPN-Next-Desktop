@@ -2,6 +2,21 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import * as Sentry from "@sentry/electron";
+
+Sentry.init({
+  dsn: "https://0646aa17da012266be0906b7de849477@o4511097624199168.ingest.de.sentry.io/4511723927044176",
+  release: "1.0.0",
+  beforeSend(event) {
+    // Scrub PII from renderer events (fetch headers, console logs)
+    if (event.request && event.request.headers) {
+      const headers = event.request.headers;
+      if (headers['Authorization']) headers['Authorization'] = '[REDACTED]';
+      if (headers['x-pm-uid']) headers['x-pm-uid'] = '[REDACTED]';
+    }
+    return event;
+  }
+});
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

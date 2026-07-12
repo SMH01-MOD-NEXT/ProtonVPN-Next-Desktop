@@ -18,6 +18,7 @@ export const DataProvider = ({ children }) => {
     const [recentServers, setRecentServers] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isServersLoading, setIsServersLoading] = useState(false);
+    const [error, setError] = useState(null);
 
     // Initial Status Check
     const refreshStatus = useCallback(async () => {
@@ -36,21 +37,34 @@ export const DataProvider = ({ children }) => {
 
     // Servers fetching
     const refreshServers = useCallback(async (force = false) => {
-        if (isServersLoading) return;
-        if (!force && servers.length > 0) return;
-
         setIsServersLoading(true);
         try {
+            // 1. Try local cache first
             const data = await Api.get('/api/servers');
-            if (data.success && data.servers) {
+            if (data.success && data.servers && data.servers.length > 0) {
                 setServers(data.servers);
+                // If not forced, we can stop here
+                if (!force) return;
+            }
+
+            // 2. If forced or cache empty, fetch from remote if logged in
+            // We check status.logged_in inside the block
+            const currentStatus = await Api.get('/api/status');
+            if (currentStatus?.logged_in) {
+                const fetchRes = await Api.post('/api/servers/fetch');
+                if (fetchRes.success) {
+                    const dataRetry = await Api.get('/api/servers');
+                    if (dataRetry.success && dataRetry.servers) {
+                        setServers(dataRetry.servers);
+                    }
+                }
             }
         } catch (err) {
             console.error("Failed to fetch servers:", err);
         } finally {
             setIsServersLoading(false);
         }
-    }, [servers.length, isServersLoading]);
+    }, []); // No dependencies, identity never changes
 
     const refreshRecentServers = useCallback(async () => {
         try {
@@ -64,14 +78,31 @@ export const DataProvider = ({ children }) => {
     // Full initialization
     useEffect(() => {
         const init = async () => {
-            const initialStatus = await refreshStatus();
-            if (initialStatus?.logged_in) {
-                await Promise.all([
-                    refreshServers(),
-                    refreshRecentServers()
-                ]);
+            // Set a timeout for the initial connection to the API
+            const timeout = setTimeout(() => {
+                if (isLoading) {
+                    setError("Backend connection timed out. The API server might be stuck or failed to start.");
+                    setIsLoading(false);
+                }
+            }, 8000);
+
+            try {
+                const initialStatus = await refreshStatus();
+                clearTimeout(timeout);
+
+                if (!initialStatus) {
+                    setError("Could not communicate with the VPN backend.");
+                } else if (initialStatus.logged_in) {
+                    await Promise.all([
+                        refreshServers(),
+                        refreshRecentServers()
+                    ]);
+                }
+            } catch (err) {
+                setError("A critical error occurred while connecting to the backend.");
+            } finally {
+                setIsLoading(false);
             }
-            setIsLoading(false);
         };
 
         init();
@@ -79,7 +110,7 @@ export const DataProvider = ({ children }) => {
 
     // SSE for real-time events
     useEffect(() => {
-        if (!status?.logged_in) return;
+        if (!status?.logged_in || error) return;
 
         const eventSource = new EventSource('http://localhost:34115/api/events');
 
@@ -114,6 +145,7 @@ export const DataProvider = ({ children }) => {
         recentServers,
         isLoading,
         isServersLoading,
+        error,
         refreshStatus,
         refreshServers,
         refreshRecentServers,

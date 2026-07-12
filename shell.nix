@@ -8,6 +8,7 @@ let
     psutil
     flask
     flask-cors
+    sentry-sdk
   ]);
 in
 pkgs.mkShell {

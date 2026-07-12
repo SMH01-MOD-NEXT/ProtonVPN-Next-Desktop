@@ -13,6 +13,7 @@ import ProtocolScreen from './screens/ProtocolScreen';
 import ObfuscationScreen from './screens/ObfuscationScreen';
 import StatusScreen from './screens/StatusScreen';
 import PortSelectionScreen from './screens/PortSelectionScreen';
+import CrashScreen from './screens/CrashScreen';
 import { DataProvider, useData } from './context/DataContext';
 
 function AnimatedContent({ isNavVisible }) {
@@ -62,13 +63,17 @@ function AnimatedContent({ isNavVisible }) {
 }
 
 function AppContent() {
-  const { isLoading, status } = useData();
+  const { isLoading, status, error } = useData();
   const [isNavVisible, setIsNavVisible] = useState(true);
 
   // Global listener for nav bar visibility
   window.setNavVisible = (val) => {
     setIsNavVisible(val);
   };
+
+  if (error) {
+    return <CrashScreen error={error} />;
+  }
 
   if (isLoading || !status) {
     return (

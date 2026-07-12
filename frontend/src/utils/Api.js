@@ -3,7 +3,7 @@
  */
 
 export const Api = {
-    post: async (endpoint, data) => {
+    post: async (endpoint, data = {}) => {
         try {
             const res = await fetch(`http://localhost:34115${endpoint}`, {
                 method: 'POST',

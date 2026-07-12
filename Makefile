@@ -36,14 +36,28 @@ build-linux:
 	cp $(CLI_DIST) $(RESOURCES)/pvpn-next
 	chmod +x $(RESOURCES)/pvpn-next
 	cp $(CLI_REPO)/icon.png electron/icon.png
+	rm -rf electron/frontend
+	mkdir -p electron/frontend
 
 	@echo "=== Step 3: Building Vite frontend ==="
 	cd frontend && npm install && npm run build
+	cp -r frontend/dist electron/frontend/dist
 
 	@echo "=== Step 4: Packaging Electron AppImage ==="
 	cd electron && npm install && npm run dist
 
 	@echo "=== Done! AppImage is in electron/dist/ ==="
+
+# ─────────────────────────────────────────────────────────────────────────────
+# build-linux-debug — same as build-linux but with DevTools enabled
+# ─────────────────────────────────────────────────────────────────────────────
+build-linux-debug:
+	@echo "=== Preparing DEBUG build for Linux ==="
+	mkdir -p $(RESOURCES)
+	touch $(RESOURCES)/debug.flag
+	$(MAKE) build-linux
+	rm $(RESOURCES)/debug.flag
+	@echo "=== Done! Debug build finished. ==="
 
 # ─────────────────────────────────────────────────────────────────────────────
 # build-windows — full production Windows .exe
@@ -60,14 +74,28 @@ build-windows:
 	mkdir -p $(RESOURCES)
 	cp $(CLI_DIST_W) $(RESOURCES)/pvpn-next.exe
 	cp $(CLI_REPO)/icon.ico electron/icon.ico
+	rm -rf electron/frontend
+	mkdir -p electron/frontend
 
 	@echo "=== Step 3: Building Vite frontend ==="
 	cd frontend && npm install && npm run build
+	cp -r frontend/dist electron/frontend/dist
 
 	@echo "=== Step 4: Packaging Electron for Windows (NSIS + Portable) ==="
 	cd electron && npm install && npm run dist-windows
 
 	@echo "=== Done! Windows binaries are in electron/dist/ ==="
+
+# ─────────────────────────────────────────────────────────────────────────────
+# build-windows-debug — same as build-windows but with DevTools enabled
+# ─────────────────────────────────────────────────────────────────────────────
+build-windows-debug:
+	@echo "=== Preparing DEBUG build for Windows ==="
+	mkdir -p $(RESOURCES)
+	touch $(RESOURCES)/debug.flag
+	$(MAKE) build-windows
+	rm $(RESOURCES)/debug.flag
+	@echo "=== Done! Debug build finished. ==="
 
 # ─────────────────────────────────────────────────────────────────────────────
 # clean

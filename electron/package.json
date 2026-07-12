@@ -16,16 +16,18 @@
     },
     "files": [
       "main.js",
-      "../frontend/dist/**/*"
+      "frontend/dist/**/*"
     ],
+    "dependencies": {
+      "@sentry/electron": "^5.1.0"
+    },
     "extraResources": [
       {
-        "from": "resources/pvpn-next",
-        "to": "pvpn-next"
-      },
-      {
-        "from": "resources/pvpn-next.exe",
-        "to": "pvpn-next.exe"
+        "from": "resources",
+        "to": ".",
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "linux": {

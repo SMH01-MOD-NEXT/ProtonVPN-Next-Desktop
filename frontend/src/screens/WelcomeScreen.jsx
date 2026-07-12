@@ -2,21 +2,38 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '../i18n.js';
 import globeImage from '../assets/images/vpn_welcome_globe.webp';
-import { Shield, ChevronRight } from 'lucide-react';
+import { Shield, ChevronRight, CloudSync } from 'lucide-react';
+import { Api } from '../utils/Api';
+import { useData } from '../context/DataContext';
+import BottomSheet from '../components/BottomSheet';
 
 export default function WelcomeScreen({ onLoginSuccess }) {
   const navigate = useNavigate();
+  const { status, refreshStatus } = useData();
   const [loadingGuest, setLoadingGuest] = useState(false);
   const [error, setError] = useState(null);
+  const [showBypassSheet, setShowBypassSheet] = useState(false);
+
+  const bypassStrategy = status?.bypass || '0';
+
+  const BYPASS_STRATEGIES = [
+    { id: '0', title: t('api_bypass_strategy_direct'), desc: t('api_bypass_strategy_direct_desc') },
+    { id: '1', title: t('api_bypass_strategy_cloudflare'), desc: t('api_bypass_strategy_cloudflare_desc') },
+    { id: '2', title: t('api_bypass_strategy_netlify'), desc: t('api_bypass_strategy_netlify_desc') },
+    { id: '3', title: t('api_bypass_strategy_deno'), desc: t('api_bypass_strategy_deno_desc') },
+  ];
+
+  const updateBypass = async (strategy) => {
+    await Api.post('/api/settings/bypass', { strategy });
+    await refreshStatus();
+    setShowBypassSheet(false);
+  };
 
   const handleGuestLogin = async () => {
     setLoadingGuest(true);
     setError(null);
     try {
-      const res = await fetch('http://localhost:34115/api/login/guest', {
-        method: 'POST',
-      });
-      const data = await res.json();
+      const data = await Api.post('/api/login/guest');
       if (data.success) {
         onLoginSuccess();
       } else {
@@ -30,9 +47,33 @@ export default function WelcomeScreen({ onLoginSuccess }) {
   };
 
   return (
-    <div className="welcome-container" style={{ height: '100vh', margin: '0 auto' }}>
+    <div className="welcome-container" style={{ height: '100vh', margin: '0 auto', position: 'relative' }}>
       <div className="background-glow"></div>
-      
+
+      {/* API Bypass Button in top right */}
+      <button
+        onClick={() => setShowBypassSheet(true)}
+        style={{
+          position: 'absolute',
+          top: '20px',
+          right: '20px',
+          background: 'rgba(255, 255, 255, 0.05)',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          borderRadius: '50%',
+          width: '44px',
+          height: '44px',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          cursor: 'pointer',
+          color: bypassStrategy !== '0' ? 'var(--brand-color)' : 'white',
+          zIndex: 10
+        }}
+        title={t('settings_api_bypass')}
+      >
+        <CloudSync size={20} />
+      </button>
+
       <div className="globe-container">
           <div className="globe-glow"></div>
           <img src={globeImage} className="globe-image" alt="Globe" />
@@ -59,6 +100,20 @@ export default function WelcomeScreen({ onLoginSuccess }) {
       </div>
 
       {error && <div className="status-message status-error" style={{ marginTop: '16px' }}>{error}</div>}
+
+      <BottomSheet isOpen={showBypassSheet} onClose={() => setShowBypassSheet(false)} title={t('api_bypass_strategy_title')}>
+        <div className="radio-group">
+          {BYPASS_STRATEGIES.map(s => (
+            <label key={s.id} className="radio-item">
+              <input type="radio" name="bypass" checked={bypassStrategy === s.id} onChange={() => updateBypass(s.id)} />
+              <div className="radio-label">
+                <span className="radio-title">{s.title}</span>
+                <span className="radio-desc">{s.desc}</span>
+              </div>
+            </label>
+          ))}
+        </div>
+      </BottomSheet>
     </div>
   );
 }
