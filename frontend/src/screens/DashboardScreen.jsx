@@ -61,21 +61,24 @@ export default function DashboardScreen() {
   }, [vpnActive, vpnStatus.active_server, servers]);
 
   const handleQuickConnect = async () => {
+    if (isConnecting) return;
     setLocalConnecting(true);
-    await Api.post('/api/vpn/connect', { server: 'default' });
-    setLocalConnecting(false);
+    try { await Api.post('/api/vpn/connect', { server: 'default' }); } catch(e) {}
+    setTimeout(() => setLocalConnecting(false), 1500);
   };
 
   const handleDisconnect = async () => {
+    if (isConnecting) return;
     setLocalConnecting(true);
-    await Api.post('/api/vpn/disconnect', {});
-    setLocalConnecting(false);
+    try { await Api.post('/api/vpn/disconnect', {}); } catch(e) {}
+    setTimeout(() => setLocalConnecting(false), 1500);
   };
 
   const connectTo = async (serverId) => {
+    if (isConnecting) return;
     setLocalConnecting(true);
-    await Api.post('/api/vpn/connect', { server: serverId });
-    setLocalConnecting(false);
+    try { await Api.post('/api/vpn/connect', { server: serverId }); } catch(e) {}
+    setTimeout(() => setLocalConnecting(false), 1500);
   };
 
   const containerVariants = {
