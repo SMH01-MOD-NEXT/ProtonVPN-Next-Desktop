@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '../i18n.js';
 import globeImage from '../assets/images/vpn_welcome_globe.webp';
-import { Shield, ChevronRight, CloudSync } from 'lucide-react';
+import ShieldRounded from '@mui/icons-material/ShieldRounded';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import CloudSyncRounded from '@mui/icons-material/CloudSyncRounded';
 import { Api } from '../utils/Api';
 import { useData } from '../context/DataContext';
 import BottomSheet from '../components/BottomSheet';
@@ -71,7 +73,7 @@ export default function WelcomeScreen({ onLoginSuccess }) {
         }}
         title={t('settings_api_bypass')}
       >
-        <CloudSync size={20} />
+        <CloudSyncRounded style={{ fontSize: 20 }} />
       </button>
 
       <div className="globe-container">

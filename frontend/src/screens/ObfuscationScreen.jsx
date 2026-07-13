@@ -1,9 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  EyeOff, ChevronLeft, ChevronDown, Plus, Info,
-  Trash2, Lock, Wand2, Globe, Settings2
-} from 'lucide-react';
+import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
+import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
+import KeyboardArrowDownRounded from '@mui/icons-material/KeyboardArrowDownRounded';
+import AddRounded from '@mui/icons-material/AddRounded';
+import InfoRounded from '@mui/icons-material/InfoRounded';
+import DeleteRounded from '@mui/icons-material/DeleteRounded';
+import LockRounded from '@mui/icons-material/LockRounded';
+import AutoFixHighRounded from '@mui/icons-material/AutoFixHighRounded';
+import PublicRounded from '@mui/icons-material/PublicRounded';
+import TuneRounded from '@mui/icons-material/TuneRounded';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 import BottomSheet from '../components/BottomSheet';
@@ -177,13 +183,13 @@ export default function ObfuscationScreen() {
         <div className="content-inner">
           <div className="nav-header" style={{ padding: '0', marginBottom: '24px' }}>
             <button className="nav-back-btn" onClick={() => navigate('/settings/protocol')}>
-              <ChevronLeft size={24} />
+              <ChevronLeftRounded style={{ fontSize: 24 }} />
             </button>
             <span className="nav-title">{t('obfuscation_title')}</span>
           </div>
 
           <div className="hero-icon-container">
-            <EyeOff size={64} color="var(--brand-color)" />
+            <VisibilityOffRounded style={{ fontSize: 64, color: "var(--brand-color)" }} />
           </div>
 
           <h1 className="screen-title">{t('obfuscation_title')}</h1>
@@ -191,7 +197,7 @@ export default function ObfuscationScreen() {
 
           <div className="liquid-glass" style={{ width: '100%', marginBottom: '24px' }}>
             <div className="setting-row" onClick={() => updateSetting('obfuscation_enabled', settings.obfuscation_enabled === 'true' ? 'false' : 'true')}>
-                <div className="setting-icon"><EyeOff /></div>
+                <div className="setting-icon"><VisibilityOffRounded style={{ fontSize: 20 }} /></div>
                 <div className="setting-text">
                     <span className="setting-title">{t('obfuscation_enable')}</span>
                 </div>
@@ -207,30 +213,30 @@ export default function ObfuscationScreen() {
                 <h3 className="section-label">{t('obfuscation_config').toUpperCase()}</h3>
                 <div className="liquid-glass">
                     <div className="setting-row" onClick={() => setShowConfigSheet(true)}>
-                        <div className="setting-icon"><Settings2 /></div>
+                        <div className="setting-icon"><TuneRounded style={{ fontSize: 20 }} /></div>
                         <div className="setting-text">
                             <span className="setting-title">{getProfileName(currentProfile.name)}</span>
                             <span className="setting-desc">{isBuiltIn ? t('obfuscation_config_standard') : t('obfuscation_config_custom')}</span>
                         </div>
-                        <ChevronDown size={20} color="var(--text-weak)" />
+                        <KeyboardArrowDownRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
                     </div>
                 </div>
 
                 <h3 className="section-label">{t('obfuscation_junk_level').toUpperCase()}</h3>
                 <div className="liquid-glass">
                     <div className={`setting-row ${isBuiltIn ? 'disabled' : ''}`} onClick={() => !isBuiltIn && setShowJunkSheet(true)}>
-                        <div className="setting-icon"><Info /></div>
+                        <div className="setting-icon"><InfoRounded style={{ fontSize: 20 }} /></div>
                         <div className="setting-text">
                             <span className="setting-title">{currentJunkLabel}</span>
                             <span className="setting-desc">{t('obfuscation_junk_intensity_desc')}</span>
                         </div>
-                        {!isBuiltIn && <ChevronDown size={20} color="var(--text-weak)" />}
+                        {!isBuiltIn && <KeyboardArrowDownRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />}
                     </div>
                 </div>
 
                 {isBuiltIn && (
                     <div style={{ margin: '16px 8px', display: 'flex', gap: '12px', alignItems: 'center', color: 'var(--notification-warning)', fontSize: '13px' }}>
-                        <Lock size={16} />
+                        <LockRounded style={{ fontSize: 16 }} />
                         <span>{t('obfuscation_read_only_warn')}</span>
                     </div>
                 )}
@@ -259,11 +265,11 @@ export default function ObfuscationScreen() {
                             {!isBuiltIn && (
                                 <div style={{ display: 'flex', padding: '12px' }}>
                                     <button className="btn btn-outline" style={{ height: '40px', fontSize: '12px', flex: 1 }} onClick={() => regenerateI1()}>
-                                        <Wand2 size={14} style={{ marginRight: '8px' }} /> {t('obfuscation_advanced_regenerate')}
+                                        <AutoFixHighRounded style={{ fontSize: 14, marginRight: '8px' }} /> {t('obfuscation_advanced_regenerate')}
                                     </button>
                                     <div style={{ width: '8px' }}></div>
                                     <button className="btn btn-outline" style={{ height: '40px', fontSize: '12px', flex: 1 }} onClick={() => setShowDomainDialog(true)}>
-                                        <Globe size={14} style={{ marginRight: '8px' }} /> {t('obfuscation_advanced_from_domain')}
+                                        <PublicRounded style={{ fontSize: 14, marginRight: '8px' }} /> {t('obfuscation_advanced_from_domain')}
                                     </button>
                                 </div>
                             )}
@@ -303,7 +309,7 @@ export default function ObfuscationScreen() {
 
                 <div style={{ marginTop: '32px', display: 'flex', gap: '16px' }}>
                     <button className="btn btn-primary" onClick={() => setShowSaveDialog(true)}>
-                        <Plus size={20} style={{ marginRight: '8px' }} /> {t('obfuscation_save_config')}
+                        <AddRounded style={{ fontSize: 20, marginRight: '8px' }} /> {t('obfuscation_save_config')}
                     </button>
                 </div>
             </div>
@@ -323,13 +329,14 @@ export default function ObfuscationScreen() {
                     </div>
                     {!(config.name === 'vpn-next-default' || config.name.startsWith('preset-')) && (
                         <button onClick={(e) => deleteConfig(config.name, e)} style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: 'var(--notification-error)' }}>
-                            <Trash2 size={18} />
+                            <DeleteRounded style={{ fontSize: 18 }} />
                         </button>
                     )}
                 </label>
             ))}
         </div>
       </BottomSheet>
+
 
       {/* Junk Level Sheet */}
       <BottomSheet isOpen={showJunkSheet} onClose={() => setShowJunkSheet(false)} title={t('obfuscation_junk_level')}>

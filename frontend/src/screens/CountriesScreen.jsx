@@ -1,5 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Zap, MoreVertical, Globe, ChevronLeft, RefreshCw, MapPin } from 'lucide-react';
+import SearchRounded from '@mui/icons-material/SearchRounded';
+import FlashOnRounded from '@mui/icons-material/FlashOnRounded';
+import MoreVertRounded from '@mui/icons-material/MoreVertRounded';
+import PublicRounded from '@mui/icons-material/PublicRounded';
+import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
+import RefreshRounded from '@mui/icons-material/RefreshRounded';
+import PlaceRounded from '@mui/icons-material/PlaceRounded';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import BottomSheet from '../components/BottomSheet';
 import { CountryUtils } from '../utils/CountryUtils';
@@ -199,7 +205,7 @@ export default function CountriesScreen() {
                         display: 'flex', alignItems: 'center'
                     }}
                 >
-                    <Zap size={22} className={(refreshing || isServersLoading) ? 'spin' : ''} />
+                    <FlashOnRounded style={{ fontSize: 22 }} className={(refreshing || isServersLoading) ? 'spin' : ''} />
                 </motion.button>
                 <motion.button
                     whileHover={{ scale: 1.1 }}
@@ -213,7 +219,7 @@ export default function CountriesScreen() {
                         display: 'flex', alignItems: 'center'
                     }}
                 >
-                    <RefreshCw size={22} className={(refreshing || isServersLoading) ? 'spin' : ''} />
+                    <RefreshRounded style={{ fontSize: 22 }} className={(refreshing || isServersLoading) ? 'spin' : ''} />
                 </motion.button>
             </div>
           </motion.div>
@@ -228,7 +234,7 @@ export default function CountriesScreen() {
                 marginBottom: '32px'
             }}
           >
-            <Search size={20} color="var(--text-weak)" />
+            <SearchRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
             <input
               type="text" placeholder={t('search_country_placeholder')}
               value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
@@ -308,7 +314,11 @@ export default function CountriesScreen() {
                                 )}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginRight: '12px' }}>
-                                <Globe size={14} color={data.avgLoad >= 70 ? 'var(--notification-error)' : data.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'} style={{ opacity: 0.9 }} />
+                                <PublicRounded style={{
+                                    fontSize: 14,
+                                    color: data.avgLoad >= 70 ? 'var(--notification-error)' : data.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                    opacity: 0.9
+                                }} />
                                 <span style={{
                                     fontSize: '13px',
                                     fontWeight: 'bold',
@@ -325,7 +335,7 @@ export default function CountriesScreen() {
                                 style={{ background: 'none', border: 'none', color: 'var(--text-weak)', cursor: 'pointer' }}
                                 onClick={(e) => handleCountryMore(name, e)}
                             >
-                                <MoreVertical size={20} />
+                                <MoreVertRounded style={{ fontSize: 20 }} />
                             </motion.button>
                         </div>
 
@@ -394,7 +404,7 @@ export default function CountriesScreen() {
                                 display: 'flex', justifyContent: 'center', alignItems: 'center',
                                 marginRight: '16px'
                             }}>
-                                <MapPin size={18} color={isCityConnected ? 'var(--notification-success)' : 'white'} />
+                                <PlaceRounded style={{ fontSize: 18, color: isCityConnected ? 'var(--notification-success)' : 'white' }} />
                             </div>
 
                             <span style={{ flex: 1, fontSize: '16px', fontWeight: '600', color: isCityConnected ? 'var(--notification-success)' : 'white' }}>
@@ -402,7 +412,11 @@ export default function CountriesScreen() {
                             </span>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginRight: '12px' }}>
-                                <Globe size={14} color={city.avgLoad >= 70 ? 'var(--notification-error)' : city.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'} style={{ opacity: 0.9 }} />
+                                <PublicRounded style={{
+                                    fontSize: 14,
+                                    color: city.avgLoad >= 70 ? 'var(--notification-error)' : city.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                    opacity: 0.9
+                                }} />
                                 <span style={{
                                     fontSize: '13px',
                                     fontWeight: 'bold',
@@ -419,7 +433,7 @@ export default function CountriesScreen() {
                                 style={{ background: 'none', border: 'none', color: 'var(--text-weak)', cursor: 'pointer' }}
                                 onClick={(e) => handleCityMore(city.name, e)}
                             >
-                                <MoreVertical size={20} />
+                                <MoreVertRounded style={{ fontSize: 20 }} />
                             </button>
 
                             {/* Android-style bottom progress bar for cities */}
@@ -454,7 +468,7 @@ export default function CountriesScreen() {
                             cursor: 'pointer', fontSize: '15px', fontWeight: '600', padding: '8px'
                         }}
                     >
-                        <ChevronLeft size={20} /> {t('back_to_cities')}
+                        <ChevronLeftRounded style={{ fontSize: 20 }} /> {t('back_to_cities')}
                     </motion.button>
                     {grouped[selectedCountry].cities[selectedCity].servers
                       .filter(server => {
@@ -484,7 +498,7 @@ export default function CountriesScreen() {
                                     display: 'flex', justifyContent: 'center', alignItems: 'center',
                                     marginRight: '16px'
                                 }}>
-                                    <Zap size={18} color={isServerConnected ? 'var(--notification-success)' : 'var(--brand-color)'} />
+                                    <FlashOnRounded style={{ fontSize: 18, color: isServerConnected ? 'var(--notification-success)' : 'var(--brand-color)' }} />
                                 </div>
 
                                 <div style={{ flex: 1 }}>
@@ -494,7 +508,11 @@ export default function CountriesScreen() {
                                 </div>
 
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    <Globe size={14} color={server.load >= 70 ? 'var(--notification-error)' : server.load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'} style={{ opacity: 0.9 }} />
+                                    <PublicRounded style={{
+                                        fontSize: 14,
+                                        color: server.load >= 70 ? 'var(--notification-error)' : server.load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                        opacity: 0.9
+                                    }} />
                                     <span style={{
                                         fontSize: '13px',
                                         color: server.load >= 70 ? 'var(--notification-error)' : server.load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',

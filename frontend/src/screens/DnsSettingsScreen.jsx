@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Database, ChevronLeft, Save, RefreshCcw, X, Plus } from 'lucide-react';
+import DnsRounded from '@mui/icons-material/DnsRounded';
+import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
+import SaveRounded from '@mui/icons-material/SaveRounded';
+import RefreshRounded from '@mui/icons-material/RefreshRounded';
+import CloseRounded from '@mui/icons-material/CloseRounded';
+import AddRounded from '@mui/icons-material/AddRounded';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 
@@ -60,13 +65,13 @@ export default function DnsSettingsScreen() {
         <div className="content-inner">
           <div className="nav-header" style={{ padding: '0', marginBottom: '24px' }}>
             <button className="nav-back-btn" onClick={() => navigate('/settings')}>
-              <ChevronLeft size={24} />
+              <ChevronLeftRounded style={{ fontSize: 24 }} />
             </button>
             <span className="nav-title">{t('settings_custom_dns')}</span>
           </div>
 
           <div className="hero-icon-container">
-            <Database size={64} color="var(--brand-color)" />
+            <DnsRounded style={{ fontSize: 64, color: "var(--brand-color)" }} />
           </div>
 
           <h1 className="screen-title">{t('settings_custom_dns')}</h1>
@@ -117,12 +122,12 @@ export default function DnsSettingsScreen() {
 
           <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <button className="btn btn-primary" onClick={handleSave} disabled={!isChanged}>
-              <Save size={20} style={{ marginRight: '8px' }} />
+              <SaveRounded style={{ fontSize: 20, marginRight: '8px' }} />
               {t('btn_save')}
             </button>
             {initialDns !== '1.1.1.1, 1.0.0.1' && (
               <button className="btn btn-outline" onClick={() => { setMode('predefined'); setCurrentDns('1.1.1.1, 1.0.0.1'); setCustomDnsInput(''); }} style={{ color: 'var(--brand-color)', borderColor: 'rgba(109, 74, 255, 0.3)' }}>
-                <RefreshCcw size={18} style={{ marginRight: '8px' }} />
+                <RefreshRounded style={{ fontSize: 18, marginRight: '8px' }} />
                 {t('settings_custom_dns_reset')} (Cloudflare)
               </button>
             )}

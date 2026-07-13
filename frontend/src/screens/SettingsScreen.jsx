@@ -1,12 +1,23 @@
 import { useState, useEffect } from 'react';
 import { useTheme } from '../components/ThemeProvider';
 import { useNavigate } from 'react-router-dom';
-import {
-  Shield, Settings, Server, Paintbrush, ChevronRight, Check, Globe, 
-  AlertTriangle, Split, RefreshCw, CloudSync, Hash, ShieldCheck,
-  BarChart, Database, ShieldAlert, Bug, Bell, Network,
-  Info, Download, LogOut, Plus, Trash2, X, BarChart3
-} from 'lucide-react';
+import AltRouteRounded from '@mui/icons-material/AltRouteRounded';
+import SecurityRounded from '@mui/icons-material/SecurityRounded';
+import AutorenewRounded from '@mui/icons-material/AutorenewRounded';
+import CloudSyncRounded from '@mui/icons-material/CloudSyncRounded';
+import NumbersRounded from '@mui/icons-material/NumbersRounded';
+import BarChartRounded from '@mui/icons-material/BarChartRounded';
+import DnsRounded from '@mui/icons-material/DnsRounded';
+import GppMaybeRounded from '@mui/icons-material/GppMaybeRounded';
+import LanRounded from '@mui/icons-material/LanRounded';
+import InfoRounded from '@mui/icons-material/InfoRounded';
+import PaletteRounded from '@mui/icons-material/PaletteRounded';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import DeleteRounded from '@mui/icons-material/DeleteRounded';
+import AddRounded from '@mui/icons-material/AddRounded';
+import CloseRounded from '@mui/icons-material/CloseRounded';
+import PublicRounded from '@mui/icons-material/PublicRounded';
+import SettingsRounded from '@mui/icons-material/SettingsRounded';
 import BottomSheet from '../components/BottomSheet';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
@@ -112,14 +123,14 @@ export default function SettingsScreen() {
                 <FeatureTile
                     title={t('settings_split_tunneling')}
                     subtitle={settings.split_tunnel_enabled === 'true' ? 'On' : 'Off'}
-                    icon={Split}
+                    icon={AltRouteRounded}
                     isActive={settings.split_tunnel_enabled === 'true'}
                     onClick={() => setShowSplitOverlay(true)}
                 />
                 <FeatureTile
                     title={t('protocol_title')}
                     subtitle="AmneziaWG"
-                    icon={ShieldCheck}
+                    icon={SecurityRounded}
                     isActive={true}
                     onClick={() => navigate('/settings/protocol')}
                 />
@@ -129,7 +140,7 @@ export default function SettingsScreen() {
                 <h3 className="section-label">{t('settings_connection')}</h3>
                 <div className="liquid-glass">
                     <div className="setting-row" onClick={() => updateSetting('auto_connect', settings.auto_connect === 'true' ? 'false' : 'true')}>
-                    <div className="setting-icon"><RefreshCw /></div>
+                    <div className="setting-icon"><AutorenewRounded /></div>
                     <div className="setting-text">
                         <span className="setting-title">{t('settings_auto_connect')}</span>
                         <span className="setting-desc">{t('settings_auto_connect_desc')}</span>
@@ -141,25 +152,25 @@ export default function SettingsScreen() {
                     </div>
                     <div className="divider"></div>
                     <div className="setting-row" style={{ opacity: vpnActive ? 0.5 : 1 }} onClick={() => !vpnActive && setShowBypassSheet(true)}>
-                    <div className={`setting-icon${bypassStrategy !== '0' ? ' selected' : ''}`}><CloudSync /></div>
+                    <div className={`setting-icon${bypassStrategy !== '0' ? ' selected' : ''}`}><CloudSyncRounded /></div>
                     <div className="setting-text">
                         <span className="setting-title">{t('settings_api_bypass')}</span>
                         <span className="setting-desc" style={{ color: bypassStrategy !== '0' ? 'var(--brand-color)' : 'var(--text-weak)' }}>{currentBypassName}</span>
                     </div>
-                    {!vpnActive && <ChevronRight size={20} color="var(--text-weak)" />}
+                    {!vpnActive && <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />}
                     </div>
                     <div className="divider"></div>
                     <div className="setting-row" onClick={() => navigate('/settings/port')}>
-                    <div className="setting-icon"><Hash /></div>
+                    <div className="setting-icon"><NumbersRounded /></div>
                     <div className="setting-text">
                         <span className="setting-title">{t('settings_port')}</span>
                         <span className="setting-desc">{settings.vpn_port === '0' ? t('settings_port_auto') : settings.vpn_port}</span>
                     </div>
-                    <ChevronRight size={20} color="var(--text-weak)" />
+                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
                     </div>
                     <div className="divider"></div>
                     <div className="setting-row" onClick={() => updateSetting('traffic_stats_enabled', vpnStatus.traffic_stats_enabled !== false ? 'false' : 'true')}>
-                    <div className="setting-icon"><BarChart3 /></div>
+                    <div className="setting-icon"><BarChartRounded /></div>
                     <div className="setting-text">
                         <span className="setting-title">{t('label_traffic')}</span>
                         <span className="setting-desc">{t('label_traffic_stats_enable')}</span>
@@ -178,16 +189,16 @@ export default function SettingsScreen() {
                 <h3 className="section-label">{t('settings_privacy')}</h3>
                 <div className="liquid-glass">
                     <div className="setting-row" onClick={() => navigate('/settings/dns')}>
-                    <div className={`setting-icon${settings.custom_dns ? ' selected' : ''}`}><Database /></div>
+                    <div className={`setting-icon${settings.custom_dns ? ' selected' : ''}`}><DnsRounded /></div>
                     <div className="setting-text">
                         <span className="setting-title">{t('settings_custom_dns')}</span>
                         <span className="setting-desc">{settings.custom_dns || t('settings_custom_dns_default')}</span>
                     </div>
-                    <ChevronRight size={20} color="var(--text-weak)" />
+                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
                     </div>
                     <div className="divider"></div>
                     <div className="setting-row" onClick={() => updateSetting('kill_switch', settings.kill_switch === 'true' ? 'false' : 'true')}>
-                    <div className="setting-icon"><ShieldAlert /></div>
+                    <div className="setting-icon"><GppMaybeRounded /></div>
                     <div className="setting-text">
                         <span className="setting-title">{t('settings_kill_switch')}</span>
                         <span className="setting-desc">{t('settings_kill_switch_desc')}</span>
@@ -199,7 +210,7 @@ export default function SettingsScreen() {
                     </div>
                     <div className="divider"></div>
                     <div className="setting-row" onClick={() => updateSetting('allow_lan', settings.allow_lan === 'true' ? 'false' : 'true')}>
-                    <div className="setting-icon"><Network /></div>
+                    <div className="setting-icon"><LanRounded /></div>
                     <div className="setting-text">
                         <span className="setting-title">{t('settings_allow_lan')}</span>
                         <span className="setting-desc">{t('settings_allow_lan_desc')}</span>
@@ -216,21 +227,21 @@ export default function SettingsScreen() {
                 <h3 className="section-label">{t('settings_system')}</h3>
                 <div className="liquid-glass">
                     <div className="setting-row" onClick={() => navigate('/settings/status')}>
-                        <div className="setting-icon"><Info /></div>
+                        <div className="setting-icon"><InfoRounded /></div>
                         <div className="setting-text">
                             <span className="setting-title">{t('settings_cli_status')}</span>
                             <span className="setting-desc">{t('settings_cli_status_desc')}</span>
                         </div>
-                        <ChevronRight size={20} color="var(--text-weak)" />
+                        <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
                     </div>
                     <div className="divider"></div>
                     <div className="setting-row" onClick={() => setShowThemeSheet(true)}>
-                    <div className="setting-icon"><Paintbrush /></div>
+                    <div className="setting-icon"><PaletteRounded /></div>
                     <div className="setting-text">
                         <span className="setting-title">{t('settings_app_theme')}</span>
                         <span className="setting-desc">{currentTheme}</span>
                     </div>
-                    <ChevronRight size={20} color="var(--text-weak)" />
+                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
                     </div>
                 </div>
                 </div>
@@ -258,14 +269,14 @@ export default function SettingsScreen() {
       {/* Split Tunneling Overlay */}
       <div className={`full-screen-overlay ${showSplitOverlay ? 'active' : ''}`}>
         <div className="nav-header">
-          <button className="nav-back-btn" onClick={() => setShowSplitOverlay(false)}><X /></button>
+          <button className="nav-back-btn" onClick={() => setShowSplitOverlay(false)}><CloseRounded /></button>
           <span className="nav-title">{t('settings_split_tunneling')}</span>
         </div>
         <div className="screen-content">
           <div className="content-inner">
             <div className="liquid-glass" style={{ marginTop: '24px' }}>
                 <div className="setting-row" onClick={() => updateSetting('split_tunnel_enabled', settings.split_tunnel_enabled === 'true' ? 'false' : 'true')}>
-                    <div className="setting-icon"><Split /></div>
+                    <div className="setting-icon"><AltRouteRounded /></div>
                     <div className="setting-text"><span className="setting-title">{t('settings_st_enable')}</span><span className="setting-desc">{t('settings_st_enable_desc')}</span></div>
                     <div className="toggle-switch"><input type="checkbox" checked={settings.split_tunnel_enabled === 'true'} readOnly /><span className="toggle-slider"></span></div>
                 </div>
@@ -278,7 +289,7 @@ export default function SettingsScreen() {
                         {splitConfig.split_items.map((item, idx) => (
                             <div key={idx} style={{ display: 'flex', alignItems: 'center', padding: '16px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                                 <div className="setting-icon" style={{ width: '32px', height: '32px' }}>
-                                    {item.type === 'app' ? <Settings size={16}/> : <Globe size={16}/>}
+                                    {item.type === 'app' ? <SettingsRounded style={{ fontSize: 16 }}/> : <PublicRounded style={{ fontSize: 16 }}/>}
                                 </div>
                                 <div className="setting-text">
                                     <span className="setting-title" style={{ fontSize: '14px' }}>{item.value}</span>
@@ -288,7 +299,7 @@ export default function SettingsScreen() {
                                         onClick={() => {
                                             const newItems = splitConfig.split_items.filter((_, i) => i !== idx);
                                             saveSplitConfig({ ...splitConfig, split_items: newItems });
-                                        }}><Trash2 size={18}/></button>
+                                        }}><DeleteRounded style={{ fontSize: 18 }}/></button>
                             </div>
                         ))}
                         <div style={{ padding: '16px', display: 'flex', gap: '8px' }}>
@@ -296,12 +307,12 @@ export default function SettingsScreen() {
                                     onClick={() => {
                                         const val = prompt(t('prompt_enter_app'));
                                         if (val) saveSplitConfig({ ...splitConfig, split_items: [...splitConfig.split_items, { type: 'app', value: val }] });
-                                    }}><Plus size={16} style={{marginRight: '8px'}}/> {t('btn_add_app')}</button>
+                                    }}><AddRounded style={{ fontSize: 16, marginRight: '8px' }}/> {t('btn_add_app')}</button>
                             <button className="btn btn-outline" style={{ fontSize: '14px', height: '40px' }}
                                     onClick={() => {
                                         const val = prompt(t('prompt_enter_ip'));
                                         if (val) saveSplitConfig({ ...splitConfig, split_items: [...splitConfig.split_items, { type: 'ip', value: val }] });
-                                    }}><Plus size={16} style={{marginRight: '8px'}}/> {t('btn_add_ip')}</button>
+                                    }}><AddRounded style={{ fontSize: 16, marginRight: '8px' }}/> {t('btn_add_ip')}</button>
                         </div>
                     </div>
                 </>

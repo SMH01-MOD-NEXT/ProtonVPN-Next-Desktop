@@ -1,6 +1,16 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, ChevronRight, ChevronLeft, Zap, Globe, MapPin, Activity, Eye, EyeOff, Clock, BarChart3 } from 'lucide-react';
+import ShieldRounded from '@mui/icons-material/ShieldRounded';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
+import FlashOnRounded from '@mui/icons-material/FlashOnRounded';
+import PublicRounded from '@mui/icons-material/PublicRounded';
+import PlaceRounded from '@mui/icons-material/PlaceRounded';
+import AutoGraphRounded from '@mui/icons-material/AutoGraphRounded';
+import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
+import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
+import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
+import BarChartRounded from '@mui/icons-material/BarChartRounded';
 import { motion, AnimatePresence } from 'framer-motion';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
@@ -140,7 +150,7 @@ export default function DashboardScreen() {
                   {vpnActive && connectedServer ? (
                     <img src={CountryUtils.getFlagUrl(connectedServer.country)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
                   ) : (
-                    vpnActive ? <Globe size={20} color="var(--notification-success)" /> : <Zap size={20} color="var(--brand-color)" />
+                    vpnActive ? <PublicRounded style={{ fontSize: 20, color: "var(--notification-success)" }} /> : <FlashOnRounded style={{ fontSize: 20, color: "var(--brand-color)" }} />
                   )}
                 </div>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -154,7 +164,7 @@ export default function DashboardScreen() {
                      (strategy === 'best' ? 'Lowest load' : 'Last used')}
                   </span>
                 </div>
-                <ChevronRight size={18} color="white" style={{ opacity: 0.3 }} />
+                <ChevronRightRounded style={{ fontSize: 18, color: "white", opacity: 0.3 }} />
               </motion.div>
 
               <motion.button
@@ -195,7 +205,7 @@ export default function DashboardScreen() {
                       <span className="setting-title" style={{ fontSize: '14px' }}>{CountryUtils.getCountryName(server.country, status?.locale || 'en-US')}</span>
                       <span className="setting-desc" style={{ fontSize: '12px', opacity: 0.5 }}>{server.city}, {server.name}</span>
                     </div>
-                    <ChevronRight size={16} color="rgba(255,255,255,0.2)" />
+                    <ChevronRightRounded style={{ fontSize: 16, color: "rgba(255,255,255,0.2)" }} />
                   </motion.div>
                 ))}
                 {recentServers.length === 0 && <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-weak)', fontSize: '13px' }}>{t('no_recents_yet')}</div>}
@@ -219,9 +229,9 @@ export default function DashboardScreen() {
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', zIndex: 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  {statsSlide === 0 && <Activity size={16} color="var(--brand-color)" />}
-                  {statsSlide === 1 && <BarChart3 size={16} color="var(--brand-color)" />}
-                  {statsSlide === 2 && <Clock size={16} color="var(--brand-color)" />}
+                  {statsSlide === 0 && <AutoGraphRounded style={{ fontSize: 16, color: "var(--brand-color)" }} />}
+                  {statsSlide === 1 && <BarChartRounded style={{ fontSize: 16, color: "var(--brand-color)" }} />}
+                  {statsSlide === 2 && <ScheduleRounded style={{ fontSize: 16, color: "var(--brand-color)" }} />}
                   <h3 className="section-label" style={{ margin: 0, fontSize: '11px', opacity: 0.8, textTransform: 'uppercase', letterSpacing: '1px', fontWeight: '900', color: 'white' }}>
                     {statsSlide === 0 ? t('label_traffic') : (statsSlide === 1 ? t('label_analytics') : t('label_usage_time'))}
                   </h3>
@@ -240,7 +250,7 @@ export default function DashboardScreen() {
                           backdropFilter: 'blur(8px)'
                         }}
                      >
-                        <ChevronLeft size={18} color="white" />
+                        <ChevronLeftRounded style={{ fontSize: 18, color: "white" }} />
                      </motion.div>
                      <motion.div
                         whileHover={{ scale: 1.05, background: 'rgba(255,255,255,0.12)' }}
@@ -253,7 +263,7 @@ export default function DashboardScreen() {
                           backdropFilter: 'blur(8px)'
                         }}
                      >
-                        <ChevronRight size={18} color="white" />
+                        <ChevronRightRounded style={{ fontSize: 18, color: "white" }} />
                      </motion.div>
                   </div>
                   <motion.button
@@ -266,7 +276,7 @@ export default function DashboardScreen() {
                       display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(8px)'
                     }}
                   >
-                    {statsEnabled ? <Eye size={16} /> : <EyeOff size={16} />}
+                    {statsEnabled ? <VisibilityRounded style={{ fontSize: 16 }} /> : <VisibilityOffRounded style={{ fontSize: 16 }} />}
                   </motion.button>
                 </div>
               </div>
@@ -351,7 +361,7 @@ export default function DashboardScreen() {
                 display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(12px)',
                 padding: '10px 24px', borderRadius: '30px', border: '1px solid rgba(255,255,255,0.1)'
               }}>
-                <Shield size={20} color={vpnActive ? "var(--notification-success)" : (isConnecting ? "var(--brand-color)" : "var(--notification-error)")} />
+                <ShieldRounded style={{ fontSize: 20, color: vpnActive ? "var(--notification-success)" : (isConnecting ? "var(--brand-color)" : "var(--notification-error)") }} />
                 <span style={{ fontSize: '15px', fontWeight: '800', color: 'white', textTransform: 'uppercase', letterSpacing: '1px' }}>
                   {vpnStatus.vpn_state === 'CONNECTING' ? t('status_connecting') :
                    vpnStatus.vpn_state === 'DISCONNECTING' ? t('status_disconnecting') :
@@ -423,7 +433,7 @@ export default function DashboardScreen() {
                  border: strategy === 'best' ? '1px solid rgba(109, 74, 255, 0.3)' : '1px solid transparent', display: 'flex', alignItems: 'center', gap: '16px'
                }}>
                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(109, 74, 255, 0.1)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                    <Zap size={20} color="var(--brand-color)" />
+                    <FlashOnRounded style={{ fontSize: 20, color: "var(--brand-color)" }} />
                  </div>
                  <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '16px', fontWeight: 'bold' }}>{t('label_fastest_server')}</span>
@@ -435,7 +445,7 @@ export default function DashboardScreen() {
                  border: strategy === 'recent' ? '1px solid rgba(109, 74, 255, 0.3)' : '1px solid transparent', display: 'flex', alignItems: 'center', gap: '16px'
                }}>
                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(109, 74, 255, 0.1)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                    <Activity size={20} color="var(--brand-color)" />
+                    <AutoGraphRounded style={{ fontSize: 20, color: "var(--brand-color)" }} />
                  </div>
                  <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '16px', fontWeight: 'bold' }}>{t('title_recent_connections')}</span>
@@ -472,7 +482,7 @@ function UsageRow({ label, seconds }) {
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid rgba(255,255,255,0.03)'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <Clock size={14} color="var(--brand-color)" opacity={0.6} />
+        <ScheduleRounded style={{ fontSize: 14, color: "var(--brand-color)", opacity: 0.6 }} />
         <span style={{ fontSize: '13px', color: 'var(--text-weak)' }}>{label}</span>
       </div>
       <span style={{ fontSize: '14px', fontWeight: '800', color: 'white' }}>{FormatUtils.formatDuration(seconds)}</span>

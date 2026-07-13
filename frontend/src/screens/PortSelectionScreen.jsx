@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Hash, ChevronLeft, Save, RefreshCcw } from 'lucide-react';
+import NumbersRounded from '@mui/icons-material/NumbersRounded';
+import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
+import SaveRounded from '@mui/icons-material/SaveRounded';
+import RefreshRounded from '@mui/icons-material/RefreshRounded';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 
@@ -47,13 +50,13 @@ export default function PortSelectionScreen() {
         <div className="content-inner">
           <div className="nav-header" style={{ padding: '0', marginBottom: '24px' }}>
             <button className="nav-back-btn" onClick={() => navigate('/settings')}>
-              <ChevronLeft size={24} />
+              <ChevronLeftRounded style={{ fontSize: 24 }} />
             </button>
             <span className="nav-title">{t('settings_port')}</span>
           </div>
 
           <div className="hero-icon-container">
-            <Hash size={64} color="var(--brand-color)" />
+            <NumbersRounded style={{ fontSize: 64, color: "var(--brand-color)" }} />
           </div>
 
           <h1 className="screen-title">{t('settings_port')}</h1>
@@ -75,12 +78,12 @@ export default function PortSelectionScreen() {
 
           <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <button className="btn btn-primary" onClick={handleSave} disabled={!isChanged}>
-              <Save size={20} style={{ marginRight: '8px' }} />
+              <SaveRounded style={{ fontSize: 20, marginRight: '8px' }} />
               {t('btn_save')}
             </button>
             {initialPort !== '0' && (
               <button className="btn btn-outline" onClick={() => setCurrentPort('0')} style={{ color: 'var(--brand-color)', borderColor: 'rgba(109, 74, 255, 0.3)' }}>
-                <RefreshCcw size={18} style={{ marginRight: '8px' }} />
+                <RefreshRounded style={{ fontSize: 18, marginRight: '8px' }} />
                 {t('settings_custom_dns_reset')} (Auto)
               </button>
             )}

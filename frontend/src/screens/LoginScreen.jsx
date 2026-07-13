@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '../i18n.js';
-import { Shield, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import ShieldRounded from '@mui/icons-material/ShieldRounded';
+import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
+import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
+import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 
 export default function LoginScreen({ onLoginSuccess }) {
   const navigate = useNavigate();
@@ -98,11 +101,11 @@ export default function LoginScreen({ onLoginSuccess }) {
       <div className="welcome-container" style={{ height: '100vh', margin: '0 auto', paddingTop: '24px' }}>
         <div className="nav-header" style={{ background: 'transparent', position: 'absolute', top: 0, left: 0, width: '100%' }}>
           <button className="nav-back-btn" onClick={() => navigate('/')}>
-            <ArrowLeft />
+            <ArrowBackRounded />
           </button>
         </div>
         
-        <Shield size={64} color="var(--brand-color)" style={{ marginTop: '48px', marginBottom: '24px' }} />
+        <ShieldRounded style={{ fontSize: 64, color: "var(--brand-color)", marginTop: '48px', marginBottom: '24px' }} />
         <h2>{t('login_2fa_title')}</h2>
         <p className="subtitle">{t('login_2fa_subtitle')}</p>
         
@@ -134,11 +137,11 @@ export default function LoginScreen({ onLoginSuccess }) {
     <div className="welcome-container" style={{ height: '100vh', margin: '0 auto', paddingTop: '24px' }}>
       <div className="nav-header" style={{ background: 'transparent', position: 'absolute', top: 0, left: 0, width: '100%' }}>
         <button className="nav-back-btn" onClick={() => navigate('/')}>
-          <ArrowLeft />
+          <ArrowBackRounded />
         </button>
       </div>
 
-      <Shield size={64} color="var(--brand-color)" style={{ marginTop: '48px', marginBottom: '24px' }} />
+      <ShieldRounded style={{ fontSize: 64, color: "var(--brand-color)", marginTop: '48px', marginBottom: '24px' }} />
       <h2>{t('login_title')}</h2>
       <p className="subtitle">{t('login_subtitle')}</p>
 
@@ -169,7 +172,7 @@ export default function LoginScreen({ onLoginSuccess }) {
             onClick={() => setShowPassword(!showPassword)} 
             style={{ position: 'absolute', right: '16px', top: '16px', cursor: 'pointer', color: 'var(--text-weak)' }}
           >
-            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            {showPassword ? <VisibilityOffRounded style={{ fontSize: 20 }} /> : <VisibilityRounded style={{ fontSize: 20 }} />}
           </div>
         </div>
 

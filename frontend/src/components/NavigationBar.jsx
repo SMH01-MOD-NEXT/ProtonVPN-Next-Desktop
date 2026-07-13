@@ -1,5 +1,8 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, Globe, User, Settings } from 'lucide-react';
+import HomeRounded from '@mui/icons-material/HomeRounded';
+import PublicRounded from '@mui/icons-material/PublicRounded';
+import TerminalRounded from '@mui/icons-material/TerminalRounded';
+import SettingsRounded from '@mui/icons-material/SettingsRounded';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function NavigationBar({ visible: globalVisible }) {
@@ -10,10 +13,10 @@ export default function NavigationBar({ visible: globalVisible }) {
   const isVisible = globalVisible && isTabRoute;
 
   const navItems = [
-    { path: '/dashboard', icon: Home, label: 'Dashboard' },
-    { path: '/countries', icon: Globe, label: 'Countries' },
-    { path: '/profiles', icon: User, label: 'Profiles' },
-    { path: '/settings', icon: Settings, label: 'Settings' }
+    { path: '/dashboard', icon: HomeRounded, label: 'Dashboard' },
+    { path: '/countries', icon: PublicRounded, label: 'Countries' },
+    { path: '/profiles', icon: TerminalRounded, label: 'Profiles' },
+    { path: '/settings', icon: SettingsRounded, label: 'Settings' }
   ];
 
   return (
@@ -83,9 +86,11 @@ export default function NavigationBar({ visible: globalVisible }) {
                 />
               )}
               <Icon
-                size={24}
-                color={isActive ? 'var(--brand-color)' : 'var(--text-weak)'}
-                style={{ transition: 'color 0.3s ease' }}
+                style={{
+                  fontSize: 24,
+                  color: isActive ? 'var(--brand-color)' : 'var(--text-weak)',
+                  transition: 'color 0.3s ease'
+                }}
               />
             </motion.div>
           );

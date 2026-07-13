@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, ChevronLeft, Settings, Check } from 'lucide-react';
+import SecurityRounded from '@mui/icons-material/SecurityRounded';
+import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
+import SettingsRounded from '@mui/icons-material/SettingsRounded';
+import CheckRounded from '@mui/icons-material/CheckRounded';
 import { t } from '../i18n.js';
 
 export default function ProtocolScreen() {
@@ -12,13 +15,13 @@ export default function ProtocolScreen() {
         <div className="content-inner">
           <div className="nav-header" style={{ padding: '0', marginBottom: '24px' }}>
             <button className="nav-back-btn" onClick={() => navigate('/settings')}>
-              <ChevronLeft size={24} />
+              <ChevronLeftRounded style={{ fontSize: 24 }} />
             </button>
             <span className="nav-title">{t('protocol_title')}</span>
           </div>
 
           <div className="hero-icon-container">
-            <Shield size={64} color="var(--brand-color)" />
+            <SecurityRounded style={{ fontSize: 64, color: "var(--brand-color)" }} />
           </div>
 
           <h1 className="screen-title">{t('protocol_title')}</h1>
@@ -41,7 +44,7 @@ export default function ProtocolScreen() {
                     marginRight: '16px', color: 'var(--brand-color)'
                 }}
               >
-                <Settings size={20} />
+                <SettingsRounded style={{ fontSize: 20 }} />
               </button>
 
               <div className="strategy-radio-container">
