@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Info, ChevronLeft, RefreshCw, Cpu, Activity, ShieldCheck, Database, Key, ArrowDown, ArrowUp, BarChart3 } from 'lucide-react';
+import { Info, ChevronLeft, RefreshCw, Cpu, Activity, ShieldCheck, Database, Key, ArrowDown, ArrowUp, BarChart3, Globe } from 'lucide-react';
 import { t } from '../i18n.js';
 import { useData } from '../context/DataContext';
 import { FormatUtils } from '../utils/FormatUtils';
@@ -57,6 +57,8 @@ export default function StatusScreen() {
             <StatusRow icon={Key} label={t('status_session_uid')} value={displayStatus?.uid} />
             <div className="divider"></div>
             <StatusRow icon={Info} label={t('status_real_ip')} value={displayStatus?.real_ip || t('status_not_connected_desc')} />
+            <div className="divider"></div>
+            <StatusRow icon={Globe} label={t('status_detected_location')} value={`${displayStatus?.country_code || '...'} (IP) / ${displayStatus?.timezone_country_code || '...'} (TZ)`} />
           </div>
 
           {displayStatus?.stats && (

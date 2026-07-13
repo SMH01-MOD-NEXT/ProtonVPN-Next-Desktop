@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Zap, MoreVertical, Globe, ChevronLeft, RefreshCw } from 'lucide-react';
+import { Search, Zap, MoreVertical, Globe, ChevronLeft, RefreshCw, MapPin } from 'lucide-react';
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import BottomSheet from '../components/BottomSheet';
 import { CountryUtils } from '../utils/CountryUtils';
@@ -40,7 +40,7 @@ export default function CountriesScreen() {
     try {
         await Api.post('/api/servers/fetch', { locale: appLocale });
         await Api.post('/api/servers/loads', {});
-        await refreshServers(true);
+        await refreshServers();
     } catch (err) {
         console.error("Full refresh failed:", err);
     } finally {
@@ -52,7 +52,7 @@ export default function CountriesScreen() {
     setRefreshing(true);
     try {
         await Api.post('/api/servers/loads', {});
-        await refreshServers(true);
+        await refreshServers();
     } catch (err) {
         console.error("Loads refresh failed:", err);
     } finally {
@@ -382,23 +382,58 @@ export default function CountriesScreen() {
                             whileTap={{ scale: 0.99 }}
                             className="liquid-glass"
                             style={{
-                                flexDirection: 'row', alignItems: 'center', padding: '4px',
-                                marginBottom: '12px', cursor: 'pointer', position: 'relative',
+                                flexDirection: 'row', alignItems: 'center', padding: '16px',
+                                marginBottom: '12px', cursor: 'pointer', position: 'relative', overflow: 'hidden',
                                 border: isCityConnected ? '1px solid rgba(0, 200, 83, 0.3)' : '1px solid rgba(255,255,255,0.05)'
                             }}
+                            onClick={() => connectToFastest(city.servers)}
                         >
-                            <div
-                                style={{ display: 'flex', flex: 1, alignItems: 'center', padding: '12px' }}
-                                onClick={() => connectToFastest(city.servers)}
-                            >
-                                <div className="setting-icon" style={{ background: isCityConnected ? 'rgba(0, 200, 83, 0.1)' : 'rgba(255,255,255,0.05)', marginRight: '16px' }}>
-                                    <Globe size={20} color={isCityConnected ? 'var(--notification-success)' : 'white'} />
-                                </div>
-                                <span style={{ flex: 1, fontSize: '16px', fontWeight: '600', color: isCityConnected ? 'var(--notification-success)' : 'white' }}>{city.name}</span>
+                            <div style={{
+                                width: '32px', height: '32px', borderRadius: '8px',
+                                background: isCityConnected ? 'rgba(0, 200, 83, 0.1)' : 'rgba(255,255,255,0.05)',
+                                display: 'flex', justifyContent: 'center', alignItems: 'center',
+                                marginRight: '16px'
+                            }}>
+                                <MapPin size={18} color={isCityConnected ? 'var(--notification-success)' : 'white'} />
                             </div>
-                            <button className="more-btn" style={{ marginRight: '8px' }} onClick={(e) => handleCityMore(city.name, e)}>
+
+                            <span style={{ flex: 1, fontSize: '16px', fontWeight: '600', color: isCityConnected ? 'var(--notification-success)' : 'white' }}>
+                                {city.name}
+                            </span>
+
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginRight: '12px' }}>
+                                <Globe size={14} color={city.avgLoad >= 70 ? 'var(--notification-error)' : city.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'} style={{ opacity: 0.9 }} />
+                                <span style={{
+                                    fontSize: '13px',
+                                    fontWeight: 'bold',
+                                    color: city.avgLoad >= 70 ? 'var(--notification-error)' : city.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                    minWidth: '35px',
+                                    textAlign: 'right'
+                                }}>
+                                    {city.avgLoad}%
+                                </span>
+                            </div>
+
+                            <button
+                                className="more-btn"
+                                style={{ background: 'none', border: 'none', color: 'var(--text-weak)', cursor: 'pointer' }}
+                                onClick={(e) => handleCityMore(city.name, e)}
+                            >
                                 <MoreVertical size={20} />
                             </button>
+
+                            {/* Android-style bottom progress bar for cities */}
+                            <div style={{ width: '100%', height: '2px', background: 'rgba(255,255,255,0.03)', position: 'absolute', bottom: 0, left: 0 }}>
+                                <motion.div
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${city.avgLoad}%` }}
+                                    style={{
+                                        height: '100%',
+                                        background: city.avgLoad >= 70 ? 'var(--notification-error)' :
+                                                    city.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'
+                                    }}
+                                />
+                            </div>
                         </motion.div>
                     );
                   })
@@ -434,30 +469,36 @@ export default function CountriesScreen() {
                                 whileTap={{ scale: 0.99 }}
                                 className="liquid-glass"
                                 style={{
-                                    flexDirection: 'row', alignItems: 'center', padding: '12px 16px',
-                                    marginBottom: '12px', cursor: 'pointer',
+                                    flexDirection: 'row', alignItems: 'center', padding: '16px',
+                                    marginBottom: '12px', cursor: 'pointer', position: 'relative', overflow: 'hidden',
                                     border: isServerConnected ? '1px solid rgba(0, 200, 83, 0.3)' : '1px solid rgba(255,255,255,0.05)'
                                 }}
                                 onClick={() => connectToFastest([server])}
                             >
-                                <div style={{ flex: 1 }}>
-                                    <span style={{ fontSize: '16px', fontWeight: '700', color: isServerConnected ? 'var(--notification-success)' : 'white' }}>{server.name}</span>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
-                                        <Globe size={12} color={server.load >= 70 ? 'var(--notification-error)' : server.load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'} style={{ opacity: 0.9 }} />
-                                        <span style={{
-                                            fontSize: '12px',
-                                            color: server.load >= 70 ? 'var(--notification-error)' : server.load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
-                                            fontWeight: 'bold'
-                                        }}>{server.load || 0}%</span>
-                                    </div>
-                                </div>
                                 <div style={{
-                                    width: '40px', height: '40px', borderRadius: '50%',
-                                    background: isServerConnected ? 'rgba(0, 200, 83, 0.1)' : 'rgba(109, 74, 255, 0.1)', display: 'flex',
-                                    justifyContent: 'center', alignItems: 'center',
-                                    marginRight: '12px'
+                                    width: '32px', height: '32px', borderRadius: '50%',
+                                    background: isServerConnected ? 'rgba(0, 200, 83, 0.1)' : 'rgba(109, 74, 255, 0.1)',
+                                    display: 'flex', justifyContent: 'center', alignItems: 'center',
+                                    marginRight: '16px'
                                 }}>
-                                    <Zap size={20} color={isServerConnected ? 'var(--notification-success)' : 'var(--brand-color)'} />
+                                    <Zap size={18} color={isServerConnected ? 'var(--notification-success)' : 'var(--brand-color)'} />
+                                </div>
+
+                                <div style={{ flex: 1 }}>
+                                    <span style={{ fontSize: '16px', fontWeight: '700', color: isServerConnected ? 'var(--notification-success)' : 'white' }}>
+                                        {server.name}
+                                    </span>
+                                </div>
+
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                    <Globe size={14} color={server.load >= 70 ? 'var(--notification-error)' : server.load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'} style={{ opacity: 0.9 }} />
+                                    <span style={{
+                                        fontSize: '13px',
+                                        color: server.load >= 70 ? 'var(--notification-error)' : server.load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                        fontWeight: 'bold',
+                                        minWidth: '35px',
+                                        textAlign: 'right'
+                                    }}>{server.load || 0}%</span>
                                 </div>
 
                                 {/* Android-style bottom progress bar for servers */}

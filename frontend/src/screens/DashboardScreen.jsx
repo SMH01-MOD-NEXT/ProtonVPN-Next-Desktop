@@ -16,6 +16,16 @@ export default function DashboardScreen() {
   const [localConnecting, setLocalConnecting] = useState(false);
   const [showSelector, setShowSelector] = useState(false);
   const [statsSlide, setStatsSlide] = useState(0); // 0: Traffic, 1: Charts, 2: Usage
+  const [isIpBlurred, setIsIpBlurred] = useState(() => {
+    return localStorage.getItem('pvpn_ip_blurred') === 'true';
+  });
+
+  const toggleIpBlur = (e) => {
+    e.stopPropagation();
+    const newState = !isIpBlurred;
+    setIsIpBlurred(newState);
+    localStorage.setItem('pvpn_ip_blurred', newState.toString());
+  };
 
   const vpnActive = vpnStatus.vpn_state === 'CONNECTED';
   const isConnecting = localConnecting || vpnStatus.vpn_state === 'CONNECTING' || vpnStatus.vpn_state === 'DISCONNECTING';
@@ -135,12 +145,12 @@ export default function DashboardScreen() {
                 </div>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <span style={{ fontSize: '15px', fontWeight: 'bold', color: 'var(--text-color)' }}>
-                    {vpnActive ? (connectedServer?.name || vpnStatus.active_server) :
+                    {vpnActive ? (CountryUtils.getCountryName(connectedServer?.country, status?.locale || 'en-US') || vpnStatus.active_server) :
                      (strategy === 'best' ? t('label_fastest_server') :
-                      (strategy === 'recent' ? t('title_recent_connections') : (servers.find(s => s.id === customId)?.name || 'Custom')))}
+                      (strategy === 'recent' ? t('title_recent_connections') : (CountryUtils.getCountryName(servers.find(s => s.id === customId)?.country, status?.locale || 'en-US') || 'Custom')))}
                   </span>
                   <span style={{ fontSize: '12px', color: 'var(--text-weak)' }}>
-                    {vpnActive ? `${connectedServer?.city || ''}, ${connectedServer?.country || ''}` :
+                    {vpnActive ? `${connectedServer?.city || ''}, ${connectedServer?.name || ''}` :
                      (strategy === 'best' ? 'Lowest load' : 'Last used')}
                   </span>
                 </div>
@@ -182,8 +192,8 @@ export default function DashboardScreen() {
                       <img src={CountryUtils.getFlagUrl(server.country)} style={{ width: '100%', height: '100%', borderRadius: '4px', objectFit: 'cover' }} alt="" />
                     </div>
                     <div className="setting-text">
-                      <span className="setting-title" style={{ fontSize: '14px' }}>{server.name}</span>
-                      <span className="setting-desc" style={{ fontSize: '12px', opacity: 0.5 }}>{server.city}</span>
+                      <span className="setting-title" style={{ fontSize: '14px' }}>{CountryUtils.getCountryName(server.country, status?.locale || 'en-US')}</span>
+                      <span className="setting-desc" style={{ fontSize: '12px', opacity: 0.5 }}>{server.city}, {server.name}</span>
                     </div>
                     <ChevronRight size={16} color="rgba(255,255,255,0.2)" />
                   </motion.div>
@@ -349,23 +359,57 @@ export default function DashboardScreen() {
                 </span>
               </div>
 
-              <WorldMap connectedServer={connectedServer} isConnected={vpnActive} isConnecting={isConnecting} userCountryCode={status?.country_code || 'US'} />
+              <WorldMap
+                connectedServer={connectedServer}
+                isConnected={vpnActive}
+                isConnecting={isConnecting}
+                userCountryCode={status?.country_code || status?.timezone_country_code || 'US'}
+              />
 
-              <AnimatePresence>
-                {(vpnActive || (vpnStatus && vpnStatus.real_ip)) && (
-                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} style={{
-                    position: 'absolute', bottom: '20px', right: '20px', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(10px)',
-                    padding: '14px 20px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '180px'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <MapPin size={16} color={vpnActive ? "var(--notification-success)" : "var(--brand-color)"} />
-                      <span style={{ fontWeight: 'bold', fontSize: '14px', color: 'white' }}>{vpnActive && connectedServer ? connectedServer.name : t('unknown_location')}</span>
-                    </div>
-                    <span style={{ fontSize: '10px', fontWeight: '800', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', marginTop: '4px' }}>{t('label_ip_address')}</span>
-                    <span style={{ fontSize: '13px', fontFamily: 'monospace', color: vpnActive ? 'var(--notification-success)' : 'white' }}>{vpnStatus.real_ip || status?.real_ip || '...'}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{
+                  position: 'absolute', bottom: '20px', right: '20px', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(12px)',
+                  padding: '16px 20px', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.08)',
+                  display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '200px',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+                  <div style={{ width: '22px', height: '16px', borderRadius: '3px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)' }}>
+                    <img
+                      src={CountryUtils.getFlagUrl(vpnActive ? connectedServer?.country : (status?.country_code || status?.timezone_country_code || 'US'))}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      alt=""
+                    />
+                  </div>
+                  <span style={{ fontWeight: '900', fontSize: '16px', color: 'white', letterSpacing: '0.2px' }}>
+                    {CountryUtils.getCountryName(
+                      vpnActive ? connectedServer?.country : (status?.country_code || status?.timezone_country_code || 'US'),
+                      status?.locale || 'en-US'
+                    )}
+                  </span>
+                </div>
+
+                <span style={{ fontSize: '11px', fontWeight: '800', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  {t('label_ip_address')}
+                </span>
+
+                <span
+                  onClick={toggleIpBlur}
+                  style={{
+                    fontSize: '15px', fontFamily: 'monospace', cursor: 'pointer', fontWeight: 'bold',
+                    color: vpnActive ? 'var(--notification-success)' : 'var(--notification-error)',
+                    filter: isIpBlurred ? 'blur(6px)' : 'none',
+                    transition: 'filter 0.3s ease, color 0.3s ease',
+                    userSelect: 'none',
+                    marginTop: '2px'
+                  }}
+                >
+                  {(vpnActive && !vpnStatus.real_ip) ? '...' : (vpnStatus.real_ip || status?.real_ip || '...')}
+                </span>
+              </motion.div>
             </div>
           </motion.div>
 

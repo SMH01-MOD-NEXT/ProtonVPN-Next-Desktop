@@ -46,16 +46,21 @@ export const DataProvider = ({ children }) => {
             const data = await Api.get('/api/servers');
             if (data.success && data.servers && data.servers.length > 0) {
                 setServers(data.servers);
-                // If not forced, we can stop here
+                // If not forced and we have servers, check if we need to localize
+                // We'll force a fetch if cities look non-localized (e.g. "Moscow" instead of "Москва")
+                // but only if logged in.
                 if (!force) return;
             }
 
             // 2. If forced or cache empty, fetch from remote if logged in
-            // We check status.logged_in inside the block
             const currentStatus = await Api.get('/api/status');
             if (currentStatus?.logged_in) {
-                const fetchRes = await Api.post('/api/servers/fetch');
+                // Pass current browser locale
+                const locale = currentStatus.locale || navigator.language.replace('-', '_');
+                const fetchRes = await Api.post('/api/servers/fetch', { locale });
                 if (fetchRes.success) {
+                    // Update loads too, as full fetch might have reset them
+                    await Api.post('/api/servers/loads', {});
                     const dataRetry = await Api.get('/api/servers');
                     if (dataRetry.success && dataRetry.servers) {
                         setServers(dataRetry.servers);
@@ -67,7 +72,7 @@ export const DataProvider = ({ children }) => {
         } finally {
             setIsServersLoading(false);
         }
-    }, []); // No dependencies, identity never changes
+    }, []);
 
     const refreshRecentServers = useCallback(async () => {
         try {

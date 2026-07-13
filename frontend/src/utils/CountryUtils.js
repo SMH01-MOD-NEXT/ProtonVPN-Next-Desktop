@@ -12,8 +12,10 @@ export const CountryUtils = {
   getCountryName: (countryCode, locale = 'en-US') => {
     if (!countryCode) return '';
     const baseCode = countryCode.split('-')[0].toUpperCase();
+    // Normalize locale for Intl: ru_RU -> ru-RU
+    const normalizedLocale = locale.replace('_', '-');
     try {
-      const displayNames = new Intl.DisplayNames([locale], { type: 'region' });
+      const displayNames = new Intl.DisplayNames([normalizedLocale], { type: 'region' });
       return displayNames.of(baseCode) || baseCode;
     } catch (e) {
       return baseCode;
