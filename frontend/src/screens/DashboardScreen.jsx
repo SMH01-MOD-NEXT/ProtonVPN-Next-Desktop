@@ -455,6 +455,31 @@ export default function DashboardScreen() {
                     <span style={{ fontSize: '12px', opacity: 0.5 }}>{t('desc_recent_connections')}</span>
                  </div>
                </div>
+
+               {recentServers && recentServers.length > 0 && (
+                 <>
+                   <div style={{ height: '1px', background: 'rgba(255,255,255,0.05)', margin: '8px 0' }} />
+                   {recentServers.slice(0, 5).map(server => {
+                     const isSelected = strategy === 'custom' && customId === server.id;
+                     return (
+                       <div key={server.id} onClick={() => setStrategy('custom', server.id)} style={{
+                         padding: '14px 16px', borderRadius: '18px', cursor: 'pointer',
+                         background: isSelected ? 'rgba(109, 74, 255, 0.15)' : 'rgba(255,255,255,0.02)',
+                         border: isSelected ? '1px solid rgba(109, 74, 255, 0.3)' : '1px solid transparent',
+                         display: 'flex', alignItems: 'center', gap: '16px'
+                       }}>
+                         <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>
+                           <img src={CountryUtils.getFlagUrl(server.country)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
+                         </div>
+                         <div style={{ display: 'flex', flexDirection: 'column' }}>
+                            <span style={{ fontSize: '16px', fontWeight: 'bold' }}>{CountryUtils.getCountryName(server.country, status?.locale || 'en-US')}</span>
+                            <span style={{ fontSize: '12px', opacity: 0.5 }}>{server.city}, {server.name}</span>
+                         </div>
+                       </div>
+                     );
+                   })}
+                 </>
+               )}
            </div>
         </BottomSheet>
 

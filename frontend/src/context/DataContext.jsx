@@ -42,23 +42,24 @@ export const DataProvider = ({ children }) => {
     const refreshServers = useCallback(async (force = false) => {
         setIsServersLoading(true);
         try {
+            const currentStatus = await Api.get('/api/status');
+            const locale = currentStatus?.locale || navigator.language.replace('-', '_');
+            const lastLocale = localStorage.getItem('pvpn_last_locale');
+            
+            let needsFetch = force || !lastLocale || lastLocale !== locale;
+
             // 1. Try local cache first
             const data = await Api.get('/api/servers');
             if (data.success && data.servers && data.servers.length > 0) {
                 setServers(data.servers);
-                // If not forced and we have servers, check if we need to localize
-                // We'll force a fetch if cities look non-localized (e.g. "Moscow" instead of "Москва")
-                // but only if logged in.
-                if (!force) return;
+                if (!needsFetch) return;
             }
 
-            // 2. If forced or cache empty, fetch from remote if logged in
-            const currentStatus = await Api.get('/api/status');
+            // 2. If forced, cache empty, or locale changed, fetch from remote if logged in
             if (currentStatus?.logged_in) {
-                // Pass current browser locale
-                const locale = currentStatus.locale || navigator.language.replace('-', '_');
                 const fetchRes = await Api.post('/api/servers/fetch', { locale });
                 if (fetchRes.success) {
+                    localStorage.setItem('pvpn_last_locale', locale);
                     // Update loads too, as full fetch might have reset them
                     await Api.post('/api/servers/loads', {});
                     const dataRetry = await Api.get('/api/servers');
