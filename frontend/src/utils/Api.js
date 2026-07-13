@@ -3,14 +3,31 @@
  */
 
 export const Api = {
+    onSudoRequired: null,
+
     post: async (endpoint, data = {}) => {
         try {
-            const res = await fetch(`http://localhost:34115${endpoint}`, {
+            const doFetch = (payload) => fetch(`http://localhost:34115${endpoint}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
+                body: JSON.stringify(payload),
             });
-            const result = await res.json();
+
+            let res = await doFetch(data);
+            let result = await res.json();
+
+            // Sudo Interceptor
+            if (res.status === 401 && result.requires_password && Api.onSudoRequired) {
+                const password = await Api.onSudoRequired();
+                if (password === null) {
+                    return { success: false, error: "Authentication cancelled." };
+                }
+                
+                // Retry with password
+                const newData = { ...data, sudo_password: password };
+                res = await doFetch(newData);
+                result = await res.json();
+            }
 
             // Log CLI-style messages to browser console
             if (result.message) {

@@ -12,8 +12,10 @@ import { CountryUtils } from '../utils/CountryUtils';
 import { Api } from '../utils/Api';
 import { t } from '../i18n.js';
 import { useData } from '../context/DataContext';
+import { useNavigate } from 'react-router-dom';
 
 export default function CountriesScreen() {
+  const navigate = useNavigate();
   const { servers, vpnStatus, status, isServersLoading, refreshServers } = useData();
   const [searchQuery, setSearchQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -140,9 +142,9 @@ export default function CountriesScreen() {
   const connectToFastest = (serverList) => {
     if (!serverList || serverList.length === 0) return;
     const fastest = [...serverList].sort((a, b) => (a.load || 0) - (b.load || 0))[0];
-    Api.post('/api/vpn/connect', { server: fastest.id }).then(() => {
-        setSheetView(null);
-    });
+    setSheetView(null);
+    navigate('/');
+    Api.post('/api/vpn/connect', { server: fastest.id });
   };
 
   const handleCountryMore = (name, e) => {

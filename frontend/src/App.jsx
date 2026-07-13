@@ -15,6 +15,9 @@ import StatusScreen from './screens/StatusScreen';
 import PortSelectionScreen from './screens/PortSelectionScreen';
 import CrashScreen from './screens/CrashScreen';
 import { DataProvider, useData } from './context/DataContext';
+import { Api } from './utils/Api';
+import SudoModal from './components/SudoModal';
+import { useEffect } from 'react';
 
 function AnimatedContent({ isNavVisible }) {
   const location = useLocation();
@@ -65,6 +68,25 @@ function AnimatedContent({ isNavVisible }) {
 function AppContent() {
   const { isLoading, status, error } = useData();
   const [isNavVisible, setIsNavVisible] = useState(true);
+  const [sudoResolver, setSudoResolver] = useState(null);
+
+  useEffect(() => {
+    Api.onSudoRequired = () => {
+      return new Promise((resolve) => {
+        setSudoResolver(() => resolve);
+      });
+    };
+  }, []);
+
+  const handleSudoResolve = (password) => {
+    if (sudoResolver) sudoResolver(password);
+    setSudoResolver(null);
+  };
+
+  const handleSudoCancel = () => {
+    if (sudoResolver) sudoResolver(null);
+    setSudoResolver(null);
+  };
 
   // Global listener for nav bar visibility
   window.setNavVisible = (val) => {
@@ -89,6 +111,11 @@ function AppContent() {
       <Router>
         <AnimatedContent isNavVisible={isNavVisible} />
       </Router>
+      <SudoModal 
+        isOpen={!!sudoResolver} 
+        onResolve={handleSudoResolve} 
+        onCancel={handleSudoCancel} 
+      />
     </div>
   );
 }
