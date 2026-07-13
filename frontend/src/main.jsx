@@ -18,6 +18,14 @@ Sentry.init({
   }
 });
 
+// Expose triggerCaptcha globally for DevTools
+window.triggerCaptcha = () => {
+  fetch('http://127.0.0.1:34115/api/trigger-captcha', { method: 'POST' })
+    .then(res => res.json())
+    .then(data => console.log('Captcha triggered:', data))
+    .catch(err => console.error('Failed to trigger captcha:', err));
+};
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

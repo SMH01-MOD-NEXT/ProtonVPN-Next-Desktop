@@ -253,8 +253,15 @@ function createWindow() {
   const debugFlag = path.join(process.resourcesPath, 'debug.flag');
   if (!app.isPackaged || fs.existsSync(debugFlag) || process.argv.includes('--debug-gui')) {
     logMain('Enabling DevTools...');
-    mainWindow.webContents.openDevTools();
+    // DevTools toggled via F12 in dev mode
   }
+  
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.key === 'F12' && input.type === 'keyDown' && (!app.isPackaged || fs.existsSync(debugFlag) || process.argv.includes('--debug-gui'))) {
+      mainWindow.webContents.toggleDevTools();
+      event.preventDefault();
+    }
+  });
 
   // Determine index.html path
   // If packaged, it's at app.asar/frontend/dist/index.html
