@@ -101,36 +101,41 @@ export default function CountriesScreen() {
     return data;
   }, [filteredServers, appLocale]);
 
-  const countriesList = useMemo(() => {
+  const searchResults = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
-    if (!query) return Object.keys(grouped).sort();
-
-    return Object.keys(grouped).filter(name => {
-      const country = grouped[name];
-      const matchesCountry = name.toLowerCase().includes(query) || country.code.toLowerCase().includes(query);
-      const matchesCity = Object.keys(country.cities).some(cityName =>
-        cityName.toLowerCase().includes(query)
-      );
-      const matchesServer = Object.values(country.cities).some(city =>
-        city.servers.some(s => s.name.toLowerCase().includes(query))
-      );
-      return matchesCountry || matchesCity || matchesServer;
-    }).sort();
-  }, [grouped, searchQuery]);
-
-  const getMatchHint = (countryName) => {
-    const query = searchQuery.toLowerCase().trim();
-    if (!query) return null;
-    const country = grouped[countryName];
-    if (countryName.toLowerCase().includes(query)) return null;
-    const matchingCity = Object.keys(country.cities).find(c => c.toLowerCase().includes(query));
-    if (matchingCity) return `Matches: ${matchingCity}`;
-    for (const city of Object.values(country.cities)) {
-        const srv = city.servers.find(s => s.name.toLowerCase().includes(query));
-        if (srv) return `Matches server: ${srv.name}`;
+    if (!query) {
+      return Object.keys(grouped).sort().map(name => ({ type: 'country', name, data: grouped[name] }));
     }
-    return null;
-  };
+
+    const results = [];
+    Object.keys(grouped).forEach(countryName => {
+      const country = grouped[countryName];
+      // 1. Match Country
+      if (countryName.toLowerCase().includes(query) || country.code.toLowerCase().includes(query)) {
+        results.push({ type: 'country', name: countryName, data: country });
+      }
+
+      Object.values(country.cities).forEach(city => {
+        // 2. Match City
+        if (city.name.toLowerCase().includes(query)) {
+          results.push({ type: 'city', name: city.name, countryName, data: city, countryCode: country.code });
+        }
+
+        // 3. Match Server
+        city.servers.forEach(srv => {
+          if (srv.name.toLowerCase().includes(query)) {
+            results.push({ type: 'server', name: srv.name, cityName: city.name, countryName, data: srv, countryCode: country.code });
+          }
+        });
+      });
+    });
+
+    return results.sort((a, b) => {
+      const typeOrder = { country: 0, city: 1, server: 2 };
+      if (typeOrder[a.type] !== typeOrder[b.type]) return typeOrder[a.type] - typeOrder[b.type];
+      return a.name.localeCompare(b.name);
+    });
+  }, [grouped, searchQuery]);
 
   const connectToFastest = (serverList) => {
     if (!serverList || serverList.length === 0) return;
@@ -248,19 +253,21 @@ export default function CountriesScreen() {
                 style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
             >
                 <AnimatePresence>
-                    {countriesList.map((name, index) => {
-                    const data = grouped[name];
-                    const allServers = Object.values(data.cities).flatMap(c => c.servers);
-                    const isConnected = data.code === connectedCountryCode;
+                    {searchResults.map((item, index) => {
+                    const isConnected = item.type === 'country' ? item.data.code === connectedCountryCode :
+                                       item.type === 'city' ? item.data.servers.some(s => s.id === connectedServerId || s.name === connectedServerId) :
+                                       item.data.id === connectedServerId || item.data.name === connectedServerId;
+
+                    const load = item.type === 'server' ? (item.data.load || 0) : item.data.avgLoad;
 
                     return (
                         <motion.div
                             layout
-                            key={name}
+                            key={`${item.type}-${item.name}-${item.countryName || ''}`}
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
                             exit={{ opacity: 0, scale: 0.95 }}
-                            transition={{ delay: Math.min(index * 0.03, 0.5) }}
+                            transition={{ delay: Math.min(index * 0.02, 0.3) }}
                             whileTap={{ scale: 0.99 }}
                             className="liquid-glass"
                             style={{
@@ -269,25 +276,42 @@ export default function CountriesScreen() {
                                 overflow: 'hidden',
                                 border: isConnected ? '1px solid rgba(0, 200, 83, 0.3)' : '1px solid rgba(255,255,255,0.05)'
                             }}
+                            onClick={() => {
+                                if (item.type === 'country') connectToFastest(Object.values(item.data.cities).flatMap(c => c.servers));
+                                else if (item.type === 'city') connectToFastest(item.data.servers);
+                                else connectToFastest([item.data]);
+                            }}
                         >
                         <div
                             style={{ display: 'flex', alignItems: 'center', padding: '16px' }}
-                            onClick={() => connectToFastest(allServers)}
                         >
                             <div style={{ position: 'relative', marginRight: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <img
-                                    src={CountryUtils.getFlagUrl(data.code)}
-                                    alt={data.code}
-                                    style={{ width: '32px', height: '22px', borderRadius: '4px', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.1)' }}
-                                    onError={(e) => {
-                                        e.target.style.display = 'none';
-                                        const span = document.createElement('span');
-                                        span.style.fontSize = '24px';
-                                        span.innerText = CountryUtils.getEmojiFlag(data.code);
-                                        e.target.parentNode.insertBefore(span, e.target);
-                                    }}
-                                />
-                                {isConnected && (
+                                {item.type === 'country' ? (
+                                    <img
+                                        src={CountryUtils.getFlagUrl(item.data.code)}
+                                        alt={item.data.code}
+                                        style={{ width: '32px', height: '22px', borderRadius: '4px', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.1)' }}
+                                        onError={(e) => {
+                                            e.target.style.display = 'none';
+                                            const span = document.createElement('span');
+                                            span.style.fontSize = '24px';
+                                            span.innerText = CountryUtils.getEmojiFlag(item.data.code);
+                                            e.target.parentNode.insertBefore(span, e.target);
+                                        }}
+                                    />
+                                ) : (
+                                    <div style={{
+                                        width: '32px', height: '32px', borderRadius: '8px',
+                                        background: isConnected ? 'rgba(0, 200, 83, 0.1)' : 'rgba(255,255,255,0.05)',
+                                        display: 'flex', justifyContent: 'center', alignItems: 'center'
+                                    }}>
+                                        {item.type === 'city' ?
+                                            <PlaceRounded style={{ fontSize: 18, color: isConnected ? 'var(--notification-success)' : 'white' }} /> :
+                                            <FlashOnRounded style={{ fontSize: 18, color: isConnected ? 'var(--notification-success)' : 'var(--brand-color)' }} />
+                                        }
+                                    </div>
+                                )}
+                                {isConnected && item.type === 'country' && (
                                     <motion.div
                                         initial={{ scale: 0 }}
                                         animate={{ scale: 1 }}
@@ -306,51 +330,57 @@ export default function CountriesScreen() {
                                 )}
                             </div>
                             <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                                <span style={{ fontSize: '17px', fontWeight: '700', color: isConnected ? 'var(--notification-success)' : 'white' }}>{name}</span>
-                                {getMatchHint(name) && (
-                                    <span style={{ fontSize: '12px', color: 'var(--brand-color)', fontWeight: '600', marginTop: '2px' }}>
-                                        {getMatchHint(name)}
+                                <span style={{ fontSize: '17px', fontWeight: '700', color: isConnected ? 'var(--notification-success)' : 'white' }}>{item.name}</span>
+                                {item.type !== 'country' && (
+                                    <span style={{ fontSize: '12px', color: 'var(--text-weak)', fontWeight: '600', marginTop: '2px' }}>
+                                        {item.countryName}{item.cityName ? `, ${item.cityName}` : ''}
                                     </span>
                                 )}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginRight: '12px' }}>
                                 <PublicRounded style={{
                                     fontSize: 14,
-                                    color: data.avgLoad >= 70 ? 'var(--notification-error)' : data.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                    color: load >= 70 ? 'var(--notification-error)' : load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
                                     opacity: 0.9
                                 }} />
                                 <span style={{
                                     fontSize: '13px',
                                     fontWeight: 'bold',
-                                    color: data.avgLoad >= 70 ? 'var(--notification-error)' : data.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                    color: load >= 70 ? 'var(--notification-error)' : load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
                                     minWidth: '35px',
                                     textAlign: 'right'
                                 }}>
-                                    {data.avgLoad}%
+                                    {load}%
                                 </span>
                             </div>
-                            <motion.button
-                                whileHover={{ scale: 1.1, color: 'white' }}
-                                className="more-btn"
-                                style={{ background: 'none', border: 'none', color: 'var(--text-weak)', cursor: 'pointer' }}
-                                onClick={(e) => handleCountryMore(name, e)}
-                            >
-                                <MoreVertRounded style={{ fontSize: 20 }} />
-                            </motion.button>
+                            {item.type !== 'server' && (
+                                <motion.button
+                                    whileHover={{ scale: 1.1, color: 'white' }}
+                                    className="more-btn"
+                                    style={{ background: 'none', border: 'none', color: 'var(--text-weak)', cursor: 'pointer' }}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (item.type === 'country') handleCountryMore(item.name, e);
+                                        else handleCityMore(item.name, e);
+                                    }}
+                                >
+                                    <MoreVertRounded style={{ fontSize: 20 }} />
+                                </motion.button>
+                            )}
                         </div>
 
                         {/* Android-style bottom progress bar */}
                         <div style={{ width: '100%', height: '3px', background: 'rgba(255,255,255,0.05)', position: 'absolute', bottom: 0, left: 0 }}>
                             <motion.div
                                 initial={{ width: 0 }}
-                                animate={{ width: `${data.avgLoad}%` }}
+                                animate={{ width: `${load}%` }}
                                 transition={{ duration: 1, ease: "easeOut" }}
                                 style={{
                                     height: '100%',
-                                    background: data.avgLoad >= 70 ? 'var(--notification-error)' :
-                                                data.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
-                                    boxShadow: data.avgLoad >= 70 ? '0 0 10px var(--notification-error)' :
-                                               data.avgLoad >= 50 ? '0 0 8px var(--notification-warning)' : 'none'
+                                    background: load >= 70 ? 'var(--notification-error)' :
+                                                load >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                    boxShadow: load >= 70 ? '0 0 10px var(--notification-error)' :
+                                               load >= 50 ? '0 0 8px var(--notification-warning)' : 'none'
                                 }}
                             />
                         </div>
