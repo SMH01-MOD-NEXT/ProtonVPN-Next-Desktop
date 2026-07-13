@@ -15,6 +15,8 @@ RESOURCES  := electron/resources
 #        Just make sure npm run build has been done in frontend/ first.
 # ─────────────────────────────────────────────────────────────────────────────
 dev:
+	@echo "Cleaning frontend cache and old builds..."
+	rm -rf frontend/dist electron/frontend/dist frontend/node_modules/.vite
 	@echo "Building Vite frontend..."
 	cd frontend && npm install && npm run build
 	@echo "Starting Electron in dev mode..."
@@ -28,6 +30,8 @@ dev:
 #   4. Package with electron-builder
 # ─────────────────────────────────────────────────────────────────────────────
 build-linux:
+	@echo "=== Step 0: Cleaning previous builds ==="
+	$(MAKE) clean
 	@echo "=== Step 1: Building CLI binary from ProtonVPN-Next-CLI ==="
 	$(MAKE) -C $(CLI_REPO) build-linux-bin
 
@@ -67,6 +71,8 @@ build-linux-debug:
 #   4. Package with electron-builder
 # ─────────────────────────────────────────────────────────────────────────────
 build-windows:
+	@echo "=== Step 0: Cleaning previous builds ==="
+	$(MAKE) clean
 	@echo "=== Step 1: Building CLI binary for Windows (via Docker) ==="
 	$(MAKE) -C $(CLI_REPO) build-windows-docker
 

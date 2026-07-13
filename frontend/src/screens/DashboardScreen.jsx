@@ -165,7 +165,34 @@ export default function DashboardScreen() {
               </motion.button>
             </motion.div>
 
-            {/* 2. Traffic Statistics Slider */}
+            {/* 2. Recent Connections */}
+            <motion.div variants={itemVariants} className="liquid-glass" style={{
+              padding: '20px', flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0
+            }}>
+              <h3 className="section-label" style={{ marginBottom: '16px', fontSize: '12px', opacity: 0.6 }}>
+                {t('title_recent_connections')}
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', overflowY: 'auto', flex: 1 }} className="custom-scrollbar">
+                {recentServers.slice(0, 10).map((server) => (
+                  <motion.div
+                    key={server.id} whileTap={{ scale: 0.98 }} onClick={() => connectTo(server.id)}
+                    className="setting-row" style={{ borderRadius: '14px', padding: '10px', background: 'rgba(255,255,255,0.02)', cursor: 'pointer' }}
+                  >
+                    <div style={{ width: '28px', height: '20px', marginRight: '12px' }}>
+                      <img src={CountryUtils.getFlagUrl(server.country)} style={{ width: '100%', height: '100%', borderRadius: '4px', objectFit: 'cover' }} alt="" />
+                    </div>
+                    <div className="setting-text">
+                      <span className="setting-title" style={{ fontSize: '14px' }}>{server.name}</span>
+                      <span className="setting-desc" style={{ fontSize: '12px', opacity: 0.5 }}>{server.city}</span>
+                    </div>
+                    <ChevronRight size={16} color="rgba(255,255,255,0.2)" />
+                  </motion.div>
+                ))}
+                {recentServers.length === 0 && <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-weak)', fontSize: '13px' }}>{t('no_recents_yet')}</div>}
+              </div>
+            </motion.div>
+
+            {/* 3. Traffic Statistics Slider */}
             <motion.div
               variants={itemVariants}
               className="liquid-glass"
@@ -251,7 +278,7 @@ export default function DashboardScreen() {
                           marginTop: '4px', background: 'rgba(109, 74, 255, 0.08)', padding: '8px 12px', borderRadius: '12px',
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid rgba(109, 74, 255, 0.2)'
                         }}>
-                          <span style={{ fontSize: '10px', color: 'var(--brand-color)', fontWeight: '900', letterSpacing: '0.5px' }}>LIVE CONNECTION</span>
+                          <span style={{ fontSize: '10px', color: 'var(--brand-color)', fontWeight: '900', letterSpacing: '0.5px' }}>{t('label_live_connection')}</span>
                           <div style={{ display: 'flex', gap: '12px', fontFamily: 'monospace', fontSize: '11px', fontWeight: 'bold', color: 'white' }}>
                             <span style={{ color: 'var(--brand-color)' }}>↓{FormatUtils.formatBytes(vpnStatus?.traffic?.speed_rx || 0)}/s</span>
                             <span style={{ color: 'var(--notification-success)' }}>↑{FormatUtils.formatBytes(vpnStatus?.traffic?.speed_tx || 0)}/s</span>
@@ -303,33 +330,6 @@ export default function DashboardScreen() {
               )}
             </motion.div>
 
-            {/* 3. Recent Connections */}
-            <motion.div variants={itemVariants} className="liquid-glass" style={{
-              padding: '20px', flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0
-            }}>
-              <h3 className="section-label" style={{ marginBottom: '16px', fontSize: '12px', opacity: 0.6 }}>
-                {t('title_recent_connections')}
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', overflowY: 'auto', flex: 1 }} className="custom-scrollbar">
-                {recentServers.slice(0, 10).map((server) => (
-                  <motion.div
-                    key={server.id} whileTap={{ scale: 0.98 }} onClick={() => connectTo(server.id)}
-                    className="setting-row" style={{ borderRadius: '14px', padding: '10px', background: 'rgba(255,255,255,0.02)', cursor: 'pointer' }}
-                  >
-                    <div style={{ width: '28px', height: '20px', marginRight: '12px' }}>
-                      <img src={CountryUtils.getFlagUrl(server.country)} style={{ width: '100%', height: '100%', borderRadius: '4px', objectFit: 'cover' }} alt="" />
-                    </div>
-                    <div className="setting-text">
-                      <span className="setting-title" style={{ fontSize: '14px' }}>{server.name}</span>
-                      <span className="setting-desc" style={{ fontSize: '12px', opacity: 0.5 }}>{server.city}</span>
-                    </div>
-                    <ChevronRight size={16} color="rgba(255,255,255,0.2)" />
-                  </motion.div>
-                ))}
-                {recentServers.length === 0 && <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-weak)', fontSize: '13px' }}>{t('no_recents_yet')}</div>}
-              </div>
-            </motion.div>
-
           </div>
 
           {/* RIGHT COLUMN: Map */}
@@ -361,7 +361,7 @@ export default function DashboardScreen() {
                       <MapPin size={16} color={vpnActive ? "var(--notification-success)" : "var(--brand-color)"} />
                       <span style={{ fontWeight: 'bold', fontSize: '14px', color: 'white' }}>{vpnActive && connectedServer ? connectedServer.name : t('unknown_location')}</span>
                     </div>
-                    <span style={{ fontSize: '10px', fontWeight: '800', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', marginTop: '4px' }}>IP Address</span>
+                    <span style={{ fontSize: '10px', fontWeight: '800', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', marginTop: '4px' }}>{t('label_ip_address')}</span>
                     <span style={{ fontSize: '13px', fontFamily: 'monospace', color: vpnActive ? 'var(--notification-success)' : 'white' }}>{vpnStatus.real_ip || status?.real_ip || '...'}</span>
                   </motion.div>
                 )}
@@ -437,40 +437,64 @@ function UsageRow({ label, seconds }) {
 }
 
 function SimpleChart({ data, color, height = 40 }) {
-  if (!data || data.length === 0) return <div style={{ height: `${height}px`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '9px', opacity: 0.3, background: 'rgba(255,255,255,0.02)', borderRadius: '6px' }}>No activity</div>;
+  if (!data || data.length === 0) return <div style={{ height: `${height}px`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '9px', opacity: 0.3, background: 'rgba(255,255,255,0.02)', borderRadius: '6px' }}>{t('label_no_activity')}</div>;
+
   const points = data.map(d => (d.rx_bytes || 0) + (d.tx_bytes || 0));
-  const max = Math.max(...points, 1024); // At least 1KB scale
+  const max = Math.max(...points, 1024);
   const width = 100;
   const chartHeight = height;
+  const safeId = color.replace(/[^a-zA-Z0-9]/g, '');
 
-  const pathData = points.map((p, i) => {
-    const x = (i / Math.max(points.length - 1, 1)) * width;
-    const y = chartHeight - (p / max) * chartHeight;
-    return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
-  }).join(' ');
+  const coords = points.map((p, i) => ({
+    x: (i / Math.max(points.length - 1, 1)) * width,
+    y: chartHeight - (p / max) * chartHeight
+  }));
+
+  // Cubic Bezier curve smoothing algorithm
+  const getPath = (isArea = false) => {
+    if (coords.length < 2) return "";
+    let d = `M ${coords[0].x} ${coords[0].y}`;
+
+    for (let i = 0; i < coords.length - 1; i++) {
+      const p1 = coords[i];
+      const p2 = coords[i + 1];
+      // Control points for smoothness
+      const cp1x = p1.x + (p2.x - p1.x) / 2.5;
+      const cp2x = p2.x - (p2.x - p1.x) / 2.5;
+      d += ` C ${cp1x} ${p1.y}, ${cp2x} ${p2.y}, ${p2.x} ${p2.y}`;
+    }
+
+    if (isArea) {
+      d += ` L ${width} ${chartHeight} L 0 ${chartHeight} Z`;
+    }
+    return d;
+  };
+
+  const pathData = getPath(false);
+  const areaData = getPath(true);
 
   return (
     <div style={{ width: '100%', height: `${height}px`, marginTop: '4px', position: 'relative' }}>
       <svg viewBox={`0 0 ${width} ${chartHeight}`} preserveAspectRatio="none" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
         <defs>
-          <linearGradient id={`grad-${color}`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <linearGradient id={`grad-${safeId}`} x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" style={{ stopColor: color, stopOpacity: 0.3 }} />
             <stop offset="100%" style={{ stopColor: color, stopOpacity: 0 }} />
           </linearGradient>
         </defs>
         <path
-          d={`${pathData} L ${width} ${chartHeight} L 0 ${chartHeight} Z`}
-          fill={`url(#grad-${color})`}
-          style={{ transition: 'd 0.3s ease' }}
+          d={areaData}
+          fill={`url(#grad-${safeId})`}
+          style={{ transition: 'd 0.4s ease' }}
         />
         <path
           d={pathData}
           fill="none"
           stroke={color}
-          strokeWidth="2"
+          strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{ transition: 'd 0.3s ease' }}
+          style={{ transition: 'd 0.4s ease' }}
         />
       </svg>
     </div>

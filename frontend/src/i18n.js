@@ -155,6 +155,9 @@ const translations = {
         "label_month": "Month",
         "label_year": "Year",
         "label_today": "Today",
+        "label_live_connection": "LIVE CONNECTION",
+        "label_ip_address": "IP Address",
+        "label_no_activity": "No activity",
         "desc_fastest_server": "Automatically connect to the lowest load server",
         "desc_recent_connections": "Connect to your last used location"
     },
@@ -314,6 +317,9 @@ const translations = {
         "label_month": "Месяц",
         "label_year": "Год",
         "label_today": "Сегодня",
+        "label_live_connection": "ПРЯМОЕ СОЕДИНЕНИЕ",
+        "label_ip_address": "IP-АДРЕС",
+        "label_no_activity": "Нет активности",
         "desc_fastest_server": "Автоматическое подключение к серверу с наименьшей нагрузкой",
         "desc_recent_connections": "Подключиться к последней использованной локации"
     },
