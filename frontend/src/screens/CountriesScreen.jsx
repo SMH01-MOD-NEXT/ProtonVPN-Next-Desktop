@@ -423,14 +423,17 @@ export default function CountriesScreen() {
                             </button>
 
                             {/* Android-style bottom progress bar for cities */}
-                            <div style={{ width: '100%', height: '2px', background: 'rgba(255,255,255,0.03)', position: 'absolute', bottom: 0, left: 0 }}>
+                            <div style={{ width: '100%', height: '3px', background: 'rgba(255,255,255,0.05)', position: 'absolute', bottom: 0, left: 0 }}>
                                 <motion.div
                                     initial={{ width: 0 }}
                                     animate={{ width: `${city.avgLoad}%` }}
+                                    transition={{ duration: 1, ease: "easeOut" }}
                                     style={{
                                         height: '100%',
                                         background: city.avgLoad >= 70 ? 'var(--notification-error)' :
-                                                    city.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'
+                                                    city.avgLoad >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                        boxShadow: city.avgLoad >= 70 ? '0 0 10px var(--notification-error)' :
+                                                   city.avgLoad >= 50 ? '0 0 8px var(--notification-warning)' : 'none'
                                     }}
                                 />
                             </div>
@@ -502,14 +505,17 @@ export default function CountriesScreen() {
                                 </div>
 
                                 {/* Android-style bottom progress bar for servers */}
-                                <div style={{ width: '100%', height: '2px', background: 'rgba(255,255,255,0.03)', position: 'absolute', bottom: 0, left: 0 }}>
+                                <div style={{ width: '100%', height: '3px', background: 'rgba(255,255,255,0.05)', position: 'absolute', bottom: 0, left: 0 }}>
                                     <motion.div
                                         initial={{ width: 0 }}
                                         animate={{ width: `${server.load || 0}%` }}
+                                        transition={{ duration: 1, ease: "easeOut" }}
                                         style={{
                                             height: '100%',
                                             background: (server.load || 0) >= 70 ? 'var(--notification-error)' :
-                                                        (server.load || 0) >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)'
+                                                        (server.load || 0) >= 50 ? 'var(--notification-warning)' : 'var(--notification-success)',
+                                            boxShadow: (server.load || 0) >= 70 ? '0 0 10px var(--notification-error)' :
+                                                       (server.load || 0) >= 50 ? '0 0 8px var(--notification-warning)' : 'none'
                                         }}
                                     />
                                 </div>
