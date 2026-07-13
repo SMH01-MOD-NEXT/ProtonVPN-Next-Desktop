@@ -24,13 +24,16 @@ export const DataProvider = ({ children }) => {
     const refreshStatus = useCallback(async () => {
         try {
             const data = await Api.get('/api/status');
-            setStatus(data);
-            if (data && data.vpn_state) {
-                setVpnStatus(prev => ({ ...prev, ...data }));
+            if (data && !data.error) {
+                setStatus(data);
+                if (data.vpn_state) {
+                    setVpnStatus(prev => ({ ...prev, ...data }));
+                }
             }
             return data;
         } catch (err) {
-            console.error("Failed to fetch status:", err);
+            console.error("Failed to fetch status (keeping current state):", err);
+            // Don't clear status here to avoid sudden logout redirect
             return null;
         }
     }, []);

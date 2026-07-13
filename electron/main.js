@@ -2,7 +2,7 @@ const { app, BrowserWindow, dialog } = require('electron');
 const { spawn, execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
-const Sentry = require("@sentry/electron");
+const Sentry = require("@sentry/electron/main");
 
 Sentry.init({
   dsn: "https://0646aa17da012266be0906b7de849477@o4511097624199168.ingest.de.sentry.io/4511723927044176",

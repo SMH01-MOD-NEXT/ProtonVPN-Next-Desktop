@@ -1,8 +1,11 @@
 {
   "name": "electron",
   "version": "1.0.0",
-  "description": "",
+  "description": "ProtonVPN-Next Desktop GUI",
   "main": "main.js",
+  "dependencies": {
+    "@sentry/electron": "^5.1.0"
+  },
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --linux AppImage",
@@ -18,9 +21,6 @@
       "main.js",
       "frontend/dist/**/*"
     ],
-    "dependencies": {
-      "@sentry/electron": "^5.1.0"
-    },
     "extraResources": [
       {
         "from": "resources",
