@@ -332,6 +332,10 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => {
   app.isQuitting = true;
   if (backendProcess) {
+    // On Windows, kill the entire process tree (including grandchildren spawned via UAC)
+    if (IS_WIN) {
+      try { execSync(`taskkill /F /T /PID ${backendProcess.pid}`, { stdio: 'ignore' }); } catch (_) {}
+    }
     backendProcess.kill();
   }
 });
