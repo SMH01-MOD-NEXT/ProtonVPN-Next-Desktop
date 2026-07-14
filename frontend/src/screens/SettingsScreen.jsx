@@ -92,15 +92,15 @@ export default function SettingsScreen() {
     <div onClick={onClick} className="liquid-glass" style={{
         flex: 1, aspectRatio: '1', cursor: 'pointer', padding: '16px',
         alignItems: 'center', justifyContent: 'center',
-        background: isActive ? 'rgba(109, 74, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-        border: isActive ? '1px solid rgba(109, 74, 255, 0.3)' : '1px solid rgba(255, 255, 255, 0.05)',
+        background: isActive ? 'color-mix(in srgb, var(--brand-color) 12%, transparent)' : 'var(--bg-surface)',
+        border: isActive ? '1px solid color-mix(in srgb, var(--brand-color) 30%, transparent)' : '1px solid rgba(255, 255, 255, 0.05)',
     }}>
       <div style={{
         width: '48px', height: '48px', borderRadius: '50%',
-        background: isActive ? 'rgba(109, 74, 255, 0.15)' : 'rgba(255,255,255,0.05)',
+        background: isActive ? 'color-mix(in srgb, var(--brand-color) 15%, transparent)' : 'rgba(255,255,255,0.05)',
         display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '12px'
       }}>
-        <Icon color={isActive ? 'var(--brand-color)' : 'var(--text-weak)'} size={24} />
+        <Icon style={{ color: isActive ? 'var(--brand-color)' : 'var(--text-weak)' }} size={24} />
       </div>
       <span style={{ fontSize: '14px', fontWeight: 'bold', textAlign: 'center', color: 'var(--text-color)', marginBottom: '4px' }}>{title}</span>
       <span style={{ fontSize: '12px', color: 'var(--text-weak)', textAlign: 'center' }}>{subtitle}</span>
