@@ -12,13 +12,19 @@ export const CountryUtils = {
   getCountryName: (countryCode, locale = 'en-US') => {
     if (!countryCode) return '';
     const baseCode = countryCode.split('-')[0].toUpperCase();
-    // Normalize locale for Intl: ru_RU -> ru-RU
-    const normalizedLocale = locale.replace('_', '-');
+    
     try {
-      const displayNames = new Intl.DisplayNames([normalizedLocale], { type: 'region' });
+      const validLocale = (locale && typeof locale === 'string' && locale.trim() !== '') ? locale.replace('_', '-') : navigator.language || 'en-US';
+      const displayNames = new Intl.DisplayNames([validLocale], { type: 'region' });
       return displayNames.of(baseCode) || baseCode;
     } catch (e) {
-      return baseCode;
+      // If the provided locale is completely invalid, fallback to English
+      try {
+        const fallback = new Intl.DisplayNames(['en-US'], { type: 'region' });
+        return fallback.of(baseCode) || baseCode;
+      } catch (e2) {
+        return baseCode;
+      }
     }
   },
 
