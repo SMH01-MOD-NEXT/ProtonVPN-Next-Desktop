@@ -40,13 +40,12 @@ export default function NavigationBar({ visible: globalVisible }) {
           display: 'flex',
           justifyContent: 'space-around',
           alignItems: 'center',
-          background: 'rgba(26, 26, 26, 0.6)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          background: 'var(--bg-surface)',
+          backdropFilter: 'blur(24px)',
+          WebkitBackdropFilter: 'blur(24px)',
           padding: '8px 16px',
           borderRadius: '40px',
-          border: '1px solid rgba(255, 255, 255, 0.05)',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+          border: '1px solid var(--border-alpha, rgba(255, 255, 255, 0.08))',
           gap: '8px',
           pointerEvents: 'auto',
         }}
@@ -79,7 +78,7 @@ export default function NavigationBar({ visible: globalVisible }) {
                   style={{
                     position: 'absolute',
                     top: 0, left: 0, right: 0, bottom: 0,
-                    background: 'rgba(109, 74, 255, 0.15)',
+                    background: 'color-mix(in srgb, var(--brand-color) 15%, transparent)',
                     borderRadius: '50%',
                     zIndex: -1
                   }}

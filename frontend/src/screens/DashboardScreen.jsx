@@ -231,8 +231,7 @@ export default function DashboardScreen() {
               }}
               style={{
                 padding: '16px', position: 'relative', overflow: 'hidden', flexShrink: 0,
-                height: '240px', display: 'flex', flexDirection: 'column',
-                background: 'rgba(20, 20, 25, 0.7)', border: '1px solid rgba(255,255,255,0.1)'
+                height: '240px', display: 'flex', flexDirection: 'column'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', zIndex: 10 }}>
@@ -389,13 +388,13 @@ export default function DashboardScreen() {
               />
 
               <motion.div
+                className="liquid-glass"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 style={{
-                  position: 'absolute', bottom: '20px', right: '20px', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(12px)',
-                  padding: '16px 20px', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.08)',
+                  position: 'absolute', bottom: '20px', right: '20px',
+                  padding: '16px 20px',
                   display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '200px',
-                  boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>

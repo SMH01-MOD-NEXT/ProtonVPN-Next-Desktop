@@ -170,26 +170,7 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
                 })()}
             </motion.svg>
 
-            <div style={{
-                position: 'absolute',
-                bottom: '16px',
-                left: '16px',
-                pointerEvents: 'none',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '4px'
-            }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <div style={{
-                        width: '8px', height: '8px', borderRadius: '50%',
-                        background: isConnected ? 'var(--notification-success)' : 'var(--brand-color)',
-                        boxShadow: isConnected ? '0 0 10px var(--notification-success)' : 'none'
-                    }} />
-                    <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', fontWeight: '800', letterSpacing: '1px' }}>
-                        {isConnected ? 'Secure Connection' : (isConnecting ? 'Establishing Tunnel...' : 'Global Infrastructure')}
-                    </span>
-                </div>
-            </div>
+
         </div>
     );
 }
