@@ -15,6 +15,8 @@ import ObfuscationScreen from './screens/ObfuscationScreen';
 import StatusScreen from './screens/StatusScreen';
 import PortSelectionScreen from './screens/PortSelectionScreen';
 import CrashScreen from './screens/CrashScreen';
+import CertSettingsScreen from './screens/CertSettingsScreen';
+import SplitTunnelingScreen from './screens/SplitTunnelingScreen';
 import { DataProvider, useData } from './context/DataContext';
 import { Api } from './utils/Api';
 import SudoModal from './components/SudoModal';
@@ -57,6 +59,8 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/obfuscation" element={loggedIn ? <ObfuscationScreen /> : <Navigate to="/" />} />
               <Route path="/settings/status" element={loggedIn ? <StatusScreen /> : <Navigate to="/" />} />
               <Route path="/settings/port" element={loggedIn ? <PortSelectionScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/split" element={loggedIn ? <SplitTunnelingScreen /> : <Navigate to="/" />} />
             </Routes>
           </motion.div>
         </AnimatePresence>

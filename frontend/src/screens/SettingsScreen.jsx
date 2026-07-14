@@ -49,35 +49,19 @@ export default function SettingsScreen() {
     traffic_stats_enabled: 'true'
   });
   
-  const [splitConfig, setSplitConfig] = useState({ exclude_lan: false, split_items: [] });
   const [showThemeSheet, setShowThemeSheet] = useState(false);
   const [showBypassSheet, setShowBypassSheet] = useState(false);
-  const [showSplitOverlay, setShowSplitOverlay] = useState(false);
 
   const vpnActive = vpnStatus.vpn_state === 'CONNECTED';
   const bypassStrategy = status?.bypass || '0';
 
   useEffect(() => {
-    if (showSplitOverlay && window.setNavVisible) {
-        window.setNavVisible(false);
-    } else if (!showSplitOverlay && window.setNavVisible) {
-        window.setNavVisible(true);
-    }
-  }, [showSplitOverlay]);
-
-  useEffect(() => {
     Api.get('/api/settings').then(data => { if (data.success) setSettings(data.settings); });
-    Api.get('/api/settings/split').then(data => { if (data) setSplitConfig(data); });
   }, []);
 
   const updateSetting = (key, value) => {
     setSettings(prev => ({ ...prev, [key]: value }));
     Api.post('/api/settings', { [key]: value });
-  };
-
-  const saveSplitConfig = (newConfig) => {
-    setSplitConfig(newConfig);
-    Api.post('/api/settings/split', newConfig);
   };
 
   const updateBypass = async (strategy) => {
@@ -125,7 +109,7 @@ export default function SettingsScreen() {
                     subtitle={settings.split_tunnel_enabled === 'true' ? 'On' : 'Off'}
                     icon={AltRouteRounded}
                     isActive={settings.split_tunnel_enabled === 'true'}
-                    onClick={() => setShowSplitOverlay(true)}
+                    onClick={() => navigate('/settings/split')}
                 />
                 <FeatureTile
                     title={t('protocol_title')}
@@ -235,6 +219,15 @@ export default function SettingsScreen() {
                         <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
                     </div>
                     <div className="divider"></div>
+                    <div className="setting-row" onClick={() => navigate('/settings/cert')}>
+                        <div className="setting-icon"><SecurityRounded /></div>
+                        <div className="setting-text">
+                            <span className="setting-title">{t('settings_cert_management')}</span>
+                            <span className="setting-desc">{t('settings_cert_management_desc')}</span>
+                        </div>
+                        <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
+                    </div>
+                    <div className="divider"></div>
                     <div className="setting-row" onClick={() => setShowThemeSheet(true)}>
                     <div className="setting-icon"><PaletteRounded /></div>
                     <div className="setting-text">
@@ -266,60 +259,6 @@ export default function SettingsScreen() {
         </div>
       </BottomSheet>
 
-      {/* Split Tunneling Overlay */}
-      <div className={`full-screen-overlay ${showSplitOverlay ? 'active' : ''}`}>
-        <div className="nav-header">
-          <button className="nav-back-btn" onClick={() => setShowSplitOverlay(false)}><CloseRounded /></button>
-          <span className="nav-title">{t('settings_split_tunneling')}</span>
-        </div>
-        <div className="screen-content">
-          <div className="content-inner">
-            <div className="liquid-glass" style={{ marginTop: '24px' }}>
-                <div className="setting-row" onClick={() => updateSetting('split_tunnel_enabled', settings.split_tunnel_enabled === 'true' ? 'false' : 'true')}>
-                    <div className="setting-icon"><AltRouteRounded /></div>
-                    <div className="setting-text"><span className="setting-title">{t('settings_st_enable')}</span><span className="setting-desc">{t('settings_st_enable_desc')}</span></div>
-                    <div className="toggle-switch"><input type="checkbox" checked={settings.split_tunnel_enabled === 'true'} readOnly /><span className="toggle-slider"></span></div>
-                </div>
-            </div>
-
-            {settings.split_tunnel_enabled === 'true' && (
-                <>
-                    <h3 className="section-label">{t('settings_excluded_items')}</h3>
-                    <div className="liquid-glass">
-                        {splitConfig.split_items.map((item, idx) => (
-                            <div key={idx} style={{ display: 'flex', alignItems: 'center', padding: '16px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                <div className="setting-icon" style={{ width: '32px', height: '32px' }}>
-                                    {item.type === 'app' ? <SettingsRounded style={{ fontSize: 16 }}/> : <PublicRounded style={{ fontSize: 16 }}/>}
-                                </div>
-                                <div className="setting-text">
-                                    <span className="setting-title" style={{ fontSize: '14px' }}>{item.value}</span>
-                                    <span className="setting-desc" style={{ fontSize: '12px' }}>{item.type.toUpperCase()}</span>
-                                </div>
-                                <button style={{ background: 'transparent', border: 'none', color: '#f44336', cursor: 'pointer' }}
-                                        onClick={() => {
-                                            const newItems = splitConfig.split_items.filter((_, i) => i !== idx);
-                                            saveSplitConfig({ ...splitConfig, split_items: newItems });
-                                        }}><DeleteRounded style={{ fontSize: 18 }}/></button>
-                            </div>
-                        ))}
-                        <div style={{ padding: '16px', display: 'flex', gap: '8px' }}>
-                            <button className="btn btn-outline" style={{ fontSize: '14px', height: '40px' }}
-                                    onClick={() => {
-                                        const val = prompt(t('prompt_enter_app'));
-                                        if (val) saveSplitConfig({ ...splitConfig, split_items: [...splitConfig.split_items, { type: 'app', value: val }] });
-                                    }}><AddRounded style={{ fontSize: 16, marginRight: '8px' }}/> {t('btn_add_app')}</button>
-                            <button className="btn btn-outline" style={{ fontSize: '14px', height: '40px' }}
-                                    onClick={() => {
-                                        const val = prompt(t('prompt_enter_ip'));
-                                        if (val) saveSplitConfig({ ...splitConfig, split_items: [...splitConfig.split_items, { type: 'ip', value: val }] });
-                                    }}><AddRounded style={{ fontSize: 16, marginRight: '8px' }}/> {t('btn_add_ip')}</button>
-                        </div>
-                    </div>
-                </>
-            )}
-          </div>
-        </div>
-      </div>
 
       {/* Theme Sheet */}
       <BottomSheet isOpen={showThemeSheet} onClose={() => setShowThemeSheet(false)} title={t('settings_select_theme')}>

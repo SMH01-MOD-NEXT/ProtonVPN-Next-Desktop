@@ -18,3 +18,4 @@ electron/resources/
 
 # Backend dir is intentionally empty (CLI logic lives in ProtonVPN-Next-CLI)
 backend/
+gen_svg.js
