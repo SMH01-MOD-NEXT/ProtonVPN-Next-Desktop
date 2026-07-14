@@ -4,6 +4,7 @@ import CloseRounded from '@mui/icons-material/CloseRounded';
 import AdminPanelSettingsRounded from '@mui/icons-material/AdminPanelSettingsRounded';
 import ContentCopyRounded from '@mui/icons-material/ContentCopyRounded';
 import CheckRounded from '@mui/icons-material/CheckRounded';
+import { t } from '../i18n.js';
 
 export default function SudoModal({ isOpen, onResolve, onCancel }) {
   const [password, setPassword] = useState('');
@@ -62,10 +63,12 @@ export default function SudoModal({ isOpen, onResolve, onCancel }) {
               border: '1px solid rgba(255,255,255,0.1)',
               boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
               zIndex: 9999,
-              overflow: 'hidden'
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column'
             }}
           >
-            <div style={{ padding: '24px' }}>
+            <div style={{ padding: '24px', overflowY: 'auto' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <div style={{ 
@@ -75,7 +78,7 @@ export default function SudoModal({ isOpen, onResolve, onCancel }) {
                   }}>
                     <AdminPanelSettingsRounded style={{ color: 'var(--brand-color)' }} />
                   </div>
-                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold' }}>Authentication Required</h3>
+                  <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold' }}>{t('sudo_modal_title')}</h3>
                 </div>
                 <button 
                   onClick={onCancel}
@@ -86,14 +89,14 @@ export default function SudoModal({ isOpen, onResolve, onCancel }) {
               </div>
 
               <p style={{ color: 'var(--text-weak)', fontSize: '14px', marginBottom: '20px', lineHeight: '1.5' }}>
-                To connect to the VPN, elevated privileges are required. Please enter your `sudo` password.
+                {t('sudo_modal_desc')}
               </p>
 
               <form onSubmit={handleSubmit}>
                 <input
                   ref={inputRef}
                   type="password"
-                  placeholder="Password"
+                  placeholder={t('sudo_modal_password_hint')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   style={{
@@ -121,7 +124,7 @@ export default function SudoModal({ isOpen, onResolve, onCancel }) {
                     marginBottom: '24px'
                   }}
                 >
-                  Authenticate
+                  {t('sudo_modal_btn')}
                 </motion.button>
               </form>
 
@@ -130,10 +133,10 @@ export default function SudoModal({ isOpen, onResolve, onCancel }) {
                 padding: '16px', border: '1px dashed rgba(255,255,255,0.1)' 
               }}>
                 <h4 style={{ margin: '0 0 8px 0', fontSize: '13px', color: 'var(--text-weak)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Enable Passwordless Mode
+                  {t('sudo_modal_passwordless_title')}
                 </h4>
                 <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', margin: '0 0 12px 0', lineHeight: '1.4' }}>
-                  Tired of entering your password? Run this command in your terminal to allow passwordless connections:
+                  {t('sudo_modal_passwordless_desc')}
                 </p>
                 <div style={{ 
                   display: 'flex', alignItems: 'center', gap: '8px',

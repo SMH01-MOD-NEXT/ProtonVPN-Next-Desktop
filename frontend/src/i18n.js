@@ -160,7 +160,13 @@ const translations = {
         "label_ip_address": "IP Address",
         "label_no_activity": "No activity",
         "desc_fastest_server": "Automatically connect to the lowest load server",
-        "desc_recent_connections": "Connect to your last used location"
+        "desc_recent_connections": "Connect to your last used location",
+        "sudo_modal_title": "Authentication Required",
+        "sudo_modal_desc": "To connect to the VPN, elevated privileges are required. Please enter your `sudo` or `doas` password. For NixOS, ensure the wrapper script is configured.",
+        "sudo_modal_password_hint": "Password",
+        "sudo_modal_btn": "Authenticate",
+        "sudo_modal_passwordless_title": "Enable Passwordless Mode",
+        "sudo_modal_passwordless_desc": "Tired of entering your password? Run this command in your terminal to allow passwordless connections:"
     },
     "ru": {
         "welcome_title": "Добро пожаловать в Proton VPN-Next",
@@ -323,7 +329,13 @@ const translations = {
         "label_ip_address": "IP-АДРЕС",
         "label_no_activity": "Нет активности",
         "desc_fastest_server": "Автоматическое подключение к серверу с наименьшей нагрузкой",
-        "desc_recent_connections": "Подключиться к последней использованной локации"
+        "desc_recent_connections": "Подключиться к последней использованной локации",
+        "sudo_modal_title": "Требуется авторизация",
+        "sudo_modal_desc": "Для подключения к VPN требуются повышенные привилегии. Введите пароль от `sudo` или `doas`. Для пользователей NixOS: убедитесь, что настроен wrapper скрипт.",
+        "sudo_modal_password_hint": "Пароль",
+        "sudo_modal_btn": "Авторизоваться",
+        "sudo_modal_passwordless_title": "Включить режим без пароля",
+        "sudo_modal_passwordless_desc": "Надоело вводить пароль каждый раз? Выполните эту команду в терминале, чтобы разрешить подключение без пароля:"
     },
     "be": {
         "welcome_title": "Вітаем у Proton VPN-Next",
