@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import NumbersRounded from '@mui/icons-material/NumbersRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import SaveRounded from '@mui/icons-material/SaveRounded';
+import MorphedLoader from '../components/MorphedLoader';
 import RefreshRounded from '@mui/icons-material/RefreshRounded';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
@@ -41,7 +42,7 @@ export default function PortSelectionScreen() {
   const isChanged = currentPort !== initialPort;
 
   if (loading) {
-    return <div className="loader-container"><div className="loader"></div></div>;
+    return <div className="loader-container" style={{ display: 'flex', justifyContent: 'center', marginTop: '40px' }}><MorphedLoader size={32} /></div>;
   }
 
   return (

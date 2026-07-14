@@ -5,6 +5,7 @@ import ShieldRounded from '@mui/icons-material/ShieldRounded';
 import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
 import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
 import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
+import MorphedLoader from '../components/MorphedLoader';
 
 export default function LoginScreen({ onLoginSuccess }) {
   const navigate = useNavigate();
@@ -124,7 +125,7 @@ export default function LoginScreen({ onLoginSuccess }) {
           </div>
           
           <button type="submit" className="btn btn-primary" disabled={status === 'running' || !totpCode}>
-            {status === 'running' ? <span className="loader"></span> : t('btn_verify')}
+            {status === 'running' ? <MorphedLoader size={24} color="white" /> : t('btn_verify')}
           </button>
         </form>
 
@@ -177,7 +178,7 @@ export default function LoginScreen({ onLoginSuccess }) {
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={status === 'running' || status === 'fetching_servers' || status === 'generating_cert' || !username || !password}>
-          {status === 'running' ? <span className="loader"></span> : 
+          {status === 'running' ? <MorphedLoader size={24} color="white" /> :
            status === 'fetching_servers' ? t('status_fetching_servers') :
            status === 'generating_cert' ? t('status_generating_keys') : t('btn_login')}
         </button>

@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DnsRounded from '@mui/icons-material/DnsRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
+import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
+import MorphedLoader from '../components/MorphedLoader';
 import SaveRounded from '@mui/icons-material/SaveRounded';
 import RefreshRounded from '@mui/icons-material/RefreshRounded';
 import CloseRounded from '@mui/icons-material/CloseRounded';
@@ -56,7 +58,7 @@ export default function DnsSettingsScreen() {
   const isChanged = (mode === 'predefined' ? currentDns : customDnsInput.trim()) !== initialDns;
 
   if (loading) {
-    return <div className="loader-container"><div className="loader"></div></div>;
+    return <div className="loader-container" style={{ display: 'flex', justifyContent: 'center', marginTop: '40px' }}><MorphedLoader size={32} /></div>;
   }
 
   return (

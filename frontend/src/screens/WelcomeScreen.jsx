@@ -8,6 +8,7 @@ import CloudSyncRounded from '@mui/icons-material/CloudSyncRounded';
 import { Api } from '../utils/Api';
 import { useData } from '../context/DataContext';
 import BottomSheet from '../components/BottomSheet';
+import MorphedLoader from '../components/MorphedLoader';
 
 export default function WelcomeScreen({ onLoginSuccess }) {
   const navigate = useNavigate();
@@ -89,7 +90,7 @@ export default function WelcomeScreen({ onLoginSuccess }) {
             {t('btn_login')}
           </button>
           <button className="btn btn-outline" onClick={handleGuestLogin} disabled={loadingGuest}>
-            {loadingGuest ? <span className="loader"></span> : null}
+            {loadingGuest ? <MorphedLoader size={24} /> : null}
             {t('btn_continue_guest')}
           </button>
       </div>

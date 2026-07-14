@@ -1,3 +1,4 @@
+import MorphedLoader from '../components/MorphedLoader';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProtonLockFilled from '../components/icons/ProtonLockFilled';
@@ -12,6 +13,8 @@ import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
 import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
 import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import BarChartRounded from '@mui/icons-material/BarChartRounded';
+import LockRounded from '@mui/icons-material/LockRounded';
+import LockOpenRounded from '@mui/icons-material/LockOpenRounded';
 import { motion, AnimatePresence } from 'framer-motion';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
@@ -188,7 +191,7 @@ export default function DashboardScreen() {
                   border: vpnActive ? '1px solid rgba(244, 67, 54, 0.2)' : 'none'
                 }}
               >
-                {isConnecting ? <span className="loader" style={{ width: '24px', height: '24px' }} /> :
+                {isConnecting ? <MorphedLoader size={24} /> :
                  (vpnActive ? t('btn_disconnect') : t('btn_quick_connect'))}
               </motion.button>
             </motion.div>

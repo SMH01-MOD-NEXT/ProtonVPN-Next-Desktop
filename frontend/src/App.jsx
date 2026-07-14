@@ -6,6 +6,7 @@ import LoginScreen from './screens/LoginScreen';
 import DashboardScreen from './screens/DashboardScreen';
 import CountriesScreen from './screens/CountriesScreen';
 import NavigationBar from './components/NavigationBar';
+import MorphedLoader from './components/MorphedLoader';
 import { ThemeProvider } from './components/ThemeProvider';
 import SettingsScreen from './screens/SettingsScreen';
 import DnsSettingsScreen from './screens/DnsSettingsScreen';
@@ -99,8 +100,8 @@ function AppContent() {
 
   if (isLoading || !status) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#0d0d0d', color: 'white' }}>
-        <div className="loader"></div>
+      <div style={{ width: '100vw', height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <MorphedLoader size={48} />
       </div>
     );
   }
