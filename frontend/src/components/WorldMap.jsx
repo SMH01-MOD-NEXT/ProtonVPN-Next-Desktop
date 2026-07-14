@@ -99,7 +99,7 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
     }, [targetCode]);
 
     return (
-        <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden', background: '#0a0a0c' }}>
+        <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden', background: 'var(--bg-color)', transition: 'background 0.5s ease' }}>
             <motion.svg
                 width="100%"
                 height="100%"

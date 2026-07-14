@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ShieldRounded from '@mui/icons-material/ShieldRounded';
+import ProtonLockFilled from '../components/icons/ProtonLockFilled';
+import ProtonLockOpenFilled from '../components/icons/ProtonLockOpenFilled';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import FlashOnRounded from '@mui/icons-material/FlashOnRounded';
@@ -96,6 +97,8 @@ export default function DashboardScreen() {
   const summary = stats.summary || {};
   const charts = stats.charts || {};
 
+  const targetColor = vpnActive ? 'var(--notification-success)' : (isConnecting ? 'var(--brand-color)' : 'var(--notification-error)');
+
   return (
     <div className="screen-container" style={{ overflow: 'hidden' }}>
       <motion.div
@@ -108,7 +111,9 @@ export default function DashboardScreen() {
           height: '100vh',
           boxSizing: 'border-box',
           display: 'flex',
-          flexDirection: 'column'
+          flexDirection: 'column',
+          background: `linear-gradient(to bottom, color-mix(in srgb, ${targetColor} 30%, transparent), transparent 600px)`,
+          transition: 'background 0.5s ease'
         }}
       >
         <div style={{
@@ -364,7 +369,11 @@ export default function DashboardScreen() {
                 display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(12px)',
                 padding: '10px 24px', borderRadius: '30px', border: '1px solid rgba(255,255,255,0.1)'
               }}>
-                <ShieldRounded style={{ fontSize: 20, color: vpnActive ? "var(--notification-success)" : (isConnecting ? "var(--brand-color)" : "var(--notification-error)") }} />
+                {vpnActive ? (
+                  <ProtonLockFilled style={{ width: 24, height: 24, color: "var(--notification-success)" }} />
+                ) : (
+                  <ProtonLockOpenFilled style={{ width: 24, height: 24, color: isConnecting ? "var(--brand-color)" : "var(--notification-error)" }} />
+                )}
                 <span style={{ fontSize: '15px', fontWeight: '800', color: 'white', textTransform: 'uppercase', letterSpacing: '1px' }}>
                   {vpnStatus.vpn_state === 'CONNECTING' ? t('status_connecting') :
                    vpnStatus.vpn_state === 'DISCONNECTING' ? t('status_disconnecting') :
