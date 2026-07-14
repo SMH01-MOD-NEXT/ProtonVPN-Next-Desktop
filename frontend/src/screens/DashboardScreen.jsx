@@ -394,7 +394,7 @@ export default function DashboardScreen() {
                 style={{
                   position: 'absolute', bottom: '20px', right: '20px',
                   padding: '16px 20px',
-                  display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '200px',
+                  display: 'flex', flexDirection: 'column', gap: '2px', minWidth: '200px', width: 'auto'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
