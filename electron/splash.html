@@ -56,19 +56,19 @@
       pointer-events: none;
       z-index: 1;
     }
-    /* Spray paint mist/glow behind the logo */
+    /* Glow behind the logo */
     .spray-glow {
       position: absolute;
       width: 180px;
       height: 180px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(108,92,231,0.4) 0%, rgba(0,206,201,0.15) 50%, rgba(0,0,0,0) 70%);
+      background: radial-gradient(circle, rgba(255,20,147,0.3) 0%, rgba(138,43,226,0.15) 50%, rgba(0,0,0,0) 70%);
       filter: blur(20px);
       top: 110px;
       left: 150px;
       opacity: 0;
       z-index: 2;
-      animation: spray-fade 1.2s 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: spray-fade 0.8s 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
     .logo-container {
       width: 320px;
@@ -85,7 +85,7 @@
       width: 100%;
       height: 100%;
     }
-    /* Hand-drawn/graffiti outline animation */
+    /* Smooth outline animation */
     .outline-sketch {
       stroke: #ffffff;
       stroke-width: 4;
@@ -94,9 +94,8 @@
       fill: none;
       stroke-dasharray: 1200;
       stroke-dashoffset: 1200;
-      filter: url(#graffiti-rough);
       opacity: 0.85;
-      animation: draw-sketch 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: draw-sketch 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
     .outline-sketch-accent {
       stroke: var(--accent-cyan);
@@ -106,58 +105,40 @@
       fill: none;
       stroke-dasharray: 600;
       stroke-dashoffset: 600;
-      filter: url(#graffiti-rough);
       opacity: 0;
-      animation: draw-sketch 1.0s 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: draw-sketch 0.6s 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
     /* Neon filled main body */
     .logo-fill {
       fill: url(#logo-grad);
-      filter: url(#graffiti-rough);
       opacity: 0;
       transform: scale(0.95);
       transform-origin: center;
-      animation: fill-neon 1.2s 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
-                 neon-glow 2.5s 2.4s ease-in-out infinite alternate;
+      animation: fill-neon 0.6s 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                 neon-glow 2.0s 1.1s ease-in-out infinite alternate;
     }
     /* Shadow offset path */
     .logo-shadow {
       fill: rgba(0, 0, 0, 0.35);
-      filter: url(#graffiti-rough) blur(4px);
+      filter: blur(4px);
       opacity: 0;
       transform: translate(6px, 8px) scale(0.95);
       transform-origin: center;
-      animation: fade-in 1.0s 1.3s ease-out forwards;
+      animation: fade-in 0.6s 0.5s ease-out forwards;
     }
-    /* Drips falling from the bottom points of the logo */
-    .drip-path {
-      fill: var(--accent-cyan);
-      filter: url(#graffiti-rough);
-      transform: scaleY(0);
-      transform-origin: top;
-      opacity: 0.9;
-    }
-    .drip-1 {
-      animation: drip-fall 1.5s 1.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    }
-    .drip-2 {
-      fill: var(--brand-color);
-      animation: drip-fall 1.8s 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    }
-    /* Paint splatters appearing around */
+    /* Splatters appearing around */
     .splatter {
       position: absolute;
       border-radius: 50%;
       background: var(--brand-color);
       opacity: 0;
-      filter: url(#graffiti-rough);
       pointer-events: none;
       z-index: 2;
     }
-    .s1 { width: 8px; height: 8px; left: 110px; top: 180px; animation: splash 0.3s 1.3s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
-    .s2 { width: 5px; height: 5px; left: 340px; top: 140px; background: var(--accent-cyan); animation: splash 0.2s 1.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
-    .s3 { width: 12px; height: 12px; left: 290px; top: 290px; background: var(--accent-yellow); animation: splash 0.4s 1.7s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
-    .s4 { width: 6px; height: 6px; left: 160px; top: 270px; animation: splash 0.3s 1.4s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+    .s1 { width: 8px; height: 8px; left: 110px; top: 180px; animation: splash 0.3s 0.6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+    .s2 { width: 5px; height: 5px; left: 340px; top: 140px; background: var(--accent-cyan); animation: splash 0.2s 0.7s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+    .s3 { width: 12px; height: 12px; left: 290px; top: 290px; background: var(--accent-yellow); animation: splash 0.4s 0.9s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+    .s4 { width: 6px; height: 6px; left: 160px; top: 270px; animation: splash 0.3s 0.7s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
     /* Glitch text container */
     .text-container {
       position: absolute;
@@ -179,7 +160,7 @@
       text-shadow: 0.05em 0 0 rgba(255, 0, 0, 0.75),
                   -0.025em -0.05em 0 rgba(0, 255, 0, 0.75),
                   0.025em 0.05em 0 rgba(0, 0, 255, 0.75);
-      animation: glitch-anim 500ms infinite, text-fade-in 0.5s 2.0s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: glitch-anim 500ms infinite, text-fade-in 0.5s 1.0s cubic-bezier(0.16, 1, 0.3, 1) both;
       opacity: 0;
     }
     .glitch::before,
@@ -205,15 +186,16 @@
       color: var(--brand-color);
       opacity: 0.75;
     }
-    /* Subtle subtext */
-    .subtext {
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 4px;
-      color: rgba(255, 255, 255, 0.4);
+    /* Stage Subtext */
+    .stage-text {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 14px;
+      color: rgba(255, 255, 255, 0.6);
       text-transform: uppercase;
       opacity: 0;
-      animation: fade-in 0.8s 2.5s ease-out forwards;
+      margin-left: 14px;
+      animation: fade-in 0.6s 1.3s ease-out forwards;
     }
     /* Keyframes */
     @keyframes card-appear {
@@ -229,8 +211,8 @@
       100% { opacity: 1; transform: scale(1) rotate(0); }
     }
     @keyframes neon-glow {
-      0% { filter: url(#graffiti-rough) drop-shadow(0 0 2px rgba(108,92,231,0.6)); }
-      100% { filter: url(#graffiti-rough) drop-shadow(0 0 18px rgba(0,206,201,0.95)) drop-shadow(0 0 30px rgba(108,92,231,0.5)); }
+      0% { filter: drop-shadow(0 0 4px rgba(255,20,147,0.6)); }
+      100% { filter: drop-shadow(0 0 18px rgba(138,43,226,0.95)) drop-shadow(0 0 30px rgba(0,68,255,0.5)); }
     }
     @keyframes drip-fall {
       0% { transform: scaleY(0); }
@@ -290,9 +272,9 @@
       75% { clip-path: polygon(0 85%, 100% 85%, 100% 89%, 0 89%); }
       100% { clip-path: polygon(0 30%, 100% 30%, 100% 35%, 0 35%); }
     }
-    /* Grungy app-shake triggered during the fill splash */
+    /* App-shake triggered during the fill splash */
     .card-shake {
-      animation: card-shake-anim 0.3s 1.2s cubic-bezier(.36,.07,.19,.97) both;
+      animation: card-shake-anim 0.3s 0.5s cubic-bezier(.36,.07,.19,.97) both;
     }
     @keyframes card-shake-anim {
       10%, 90% { transform: translate3d(-1px, 0, 0) rotate(-0.5deg); }
@@ -314,11 +296,17 @@
   <div class="logo-container">
     <svg viewBox="0 0 552 552" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <!-- Neon Linear Gradient for filled paper airplane logo -->
-        <linearGradient id="logo-grad" x1="150" y1="120" x2="400" y2="450" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#a8a5ff" />     <!-- Bright Violet -->
-          <stop offset="50%" stop-color="#6C5CE7" />    <!-- Purple -->
-          <stop offset="100%" stop-color="#00CEC9" />   <!-- Cyan -->
+        <!-- Animated dark pink, blue, purple gradient -->
+        <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FF1493">
+            <animate attributeName="stop-color" values="#FF1493; #8A2BE2; #0044FF; #FF1493" dur="5s" repeatCount="indefinite" />
+          </stop>
+          <stop offset="50%" stop-color="#8A2BE2">
+            <animate attributeName="stop-color" values="#8A2BE2; #0044FF; #FF1493; #8A2BE2" dur="5s" repeatCount="indefinite" />
+          </stop>
+          <stop offset="100%" stop-color="#0044FF">
+            <animate attributeName="stop-color" values="#0044FF; #FF1493; #8A2BE2; #0044FF" dur="5s" repeatCount="indefinite" />
+          </stop>
         </linearGradient>
         <!-- SVG Turbulence Filter to make the shapes look shaky, marker-like, and spray-painted -->
         <filter id="graffiti-rough" x="-20%" y="-20%" width="140%" height="140%">
@@ -341,18 +329,14 @@
 
         <!-- inner fold outline sketch -->
         <path class="outline-sketch-accent" d="M263.756,379.083 L251.447,397.584 C246.46,405.081 235.301,404.619 230.95,396.736 L252.06,430 C267.797,443.184 292.949,440.825 305.254,422.073 L443.94,210.726 C458.647,188.313 444.575,158.264 417.942,155.21 L145.351,123.951 C116.289,120.619 95.596,151.503 109.732,177.113 L342.83,205.909 C357.619,207.62 365.421,224.313 357.247,236.756 L263.756,379.083Z" />
-        <!-- Drips -->
-        <!-- Drip 1 from bottom-left point (243, 420) -->
-        <path class="drip-path drip-1" d="M 240,419 Q 242,425 242,455 A 3,3 0 0,1 236,455 Q 236,425 238,419 Z" />
-        <!-- Drip 2 from bottom-right fold point (305, 422) -->
-        <path class="drip-path drip-2" d="M 302,422 Q 304,427 304,468 A 4,4 0 0,1 296,468 Q 296,427 298,422 Z" />
+        <!-- Drips removed -->
       </g>
     </svg>
   </div>
   <!-- Glitch text "ALPHA 2" -->
   <div class="text-container">
     <div class="glitch" data-text="ALPHA 2">ALPHA 2</div>
-    <div class="subtext">Proton VPN client</div>
+    <div class="stage-text">STAGE 2</div>
   </div>
 </div>
 </body>
