@@ -2,6 +2,9 @@ const { app, BrowserWindow, dialog } = require('electron');
 const { spawn, execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
+
+const API_TOKEN = crypto.randomUUID();
 const Sentry = require("@sentry/electron/main");
 
 Sentry.init({
@@ -197,7 +200,7 @@ function buildSpawnArgs(cliPath) {
 
 function startBackend(cliPath) {
   const { bin, args } = buildSpawnArgs(cliPath);
-  const apiArgs = [...args, 'api-server', '--gui'];
+  const apiArgs = [...args, 'api-server', '--gui', `--api-token=${API_TOKEN}`];
 
   // Enable debug logging in dev mode
   if (!app.isPackaged) {
@@ -320,7 +323,7 @@ function createWindow() {
   // Give the CLI API server a moment to bind before loading the frontend
   setTimeout(() => {
     if (mainWindow) {
-        mainWindow.loadFile(indexPath).catch(err => {
+        mainWindow.loadFile(indexPath, { query: { token: API_TOKEN } }).catch(err => {
             logMain(`Failed to load index.html: ${err.message}`);
         });
     }

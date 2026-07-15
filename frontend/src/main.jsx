@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { API_TOKEN } from './utils/Api';
 import * as Sentry from "@sentry/electron/renderer";
 
 Sentry.init({
@@ -20,7 +21,7 @@ Sentry.init({
 
 // Expose triggerCaptcha globally for DevTools
 window.triggerCaptcha = () => {
-  fetch('http://127.0.0.1:34115/api/trigger-captcha', { method: 'POST' })
+  fetch('http://127.0.0.1:34115/api/trigger-captcha', { method: 'POST', headers: { 'Authorization': 'Bearer ' + API_TOKEN } })
     .then(res => res.json())
     .then(data => console.log('Captcha triggered:', data))
     .catch(err => console.error('Failed to trigger captcha:', err));

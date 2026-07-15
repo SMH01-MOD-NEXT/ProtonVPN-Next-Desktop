@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { API_TOKEN } from '../utils/Api';
 import { t } from '../i18n.js';
 import ShieldRounded from '@mui/icons-material/ShieldRounded';
 import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
@@ -18,7 +19,7 @@ export default function LoginScreen({ onLoginSuccess }) {
 
   const pollStatus = async () => {
     try {
-      const res = await fetch('http://localhost:34115/api/login/status');
+      const res = await fetch('http://localhost:34115/api/login/status', { headers: { 'Authorization': 'Bearer ' + API_TOKEN } });
       const data = await res.json();
       
       if (data.status === 'error') {
@@ -27,11 +28,11 @@ export default function LoginScreen({ onLoginSuccess }) {
       } else if (data.status === 'success') {
         setStatus('fetching_servers');
         try {
-          await fetch('http://localhost:34115/api/servers/fetch', { method: 'POST' });
+          await fetch('http://localhost:34115/api/servers/fetch', { method: 'POST', headers: { 'Authorization': 'Bearer ' + API_TOKEN } });
           setStatus('generating_cert');
-          await fetch('http://localhost:34115/api/cert/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+          await fetch('http://localhost:34115/api/cert/register', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_TOKEN }, body: JSON.stringify({}) });
           // Fetch locale as well just to prime it
-          await fetch('http://localhost:34115/api/locale');
+          await fetch('http://localhost:34115/api/locale', { headers: { 'Authorization': 'Bearer ' + API_TOKEN } });
           await new Promise(r => setTimeout(r, 500));
           onLoginSuccess();
         } catch (e) {
@@ -57,7 +58,7 @@ export default function LoginScreen({ onLoginSuccess }) {
     try {
       const res = await fetch('http://localhost:34115/api/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_TOKEN },
         body: JSON.stringify({ username, password })
       });
       const data = await res.json();
@@ -81,7 +82,7 @@ export default function LoginScreen({ onLoginSuccess }) {
     try {
       const res = await fetch('http://localhost:34115/api/login/2fa', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_TOKEN },
         body: JSON.stringify({ code: totpCode })
       });
       const data = await res.json();

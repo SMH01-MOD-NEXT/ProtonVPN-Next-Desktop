@@ -2,6 +2,11 @@
  * Shared API utility for fetching and logging CLI responses.
  */
 
+export const API_TOKEN = new URLSearchParams(window.location.search).get('token') || sessionStorage.getItem('api-token') || '';
+if (new URLSearchParams(window.location.search).get('token')) {
+    sessionStorage.setItem('api-token', API_TOKEN);
+}
+
 export const Api = {
     onSudoRequired: null,
 
@@ -9,7 +14,10 @@ export const Api = {
         try {
             const doFetch = (payload) => fetch(`http://localhost:34115${endpoint}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${API_TOKEN}`
+                },
                 body: JSON.stringify(payload),
             });
 
@@ -48,7 +56,9 @@ export const Api = {
 
     get: async (endpoint) => {
         try {
-            const res = await fetch(`http://localhost:34115${endpoint}`);
+            const res = await fetch(`http://localhost:34115${endpoint}`, {
+                headers: { 'Authorization': `Bearer ${API_TOKEN}` }
+            });
             return await res.json();
         } catch (err) {
             console.error(`[API Error] ${endpoint}:`, err);
@@ -60,7 +70,10 @@ export const Api = {
         try {
             const res = await fetch(`http://localhost:34115${endpoint}`, {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${API_TOKEN}`
+                },
                 body: JSON.stringify(data),
             });
             return await res.json();

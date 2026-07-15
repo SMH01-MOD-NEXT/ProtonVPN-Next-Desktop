@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { Api } from '../utils/Api';
+import { Api, API_TOKEN } from '../utils/Api';
 
 const DataContext = createContext();
 
@@ -121,7 +121,7 @@ export const DataProvider = ({ children }) => {
     useEffect(() => {
         if (!status?.logged_in || error) return;
 
-        const eventSource = new EventSource('http://localhost:34115/api/events');
+        const eventSource = new EventSource('http://localhost:34115/api/events?token=' + API_TOKEN);
 
         eventSource.onmessage = (event) => {
             try {

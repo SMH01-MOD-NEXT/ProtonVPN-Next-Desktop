@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { themes } from '../theme/themes';
+import { API_TOKEN } from '../utils/Api';
 
 const ThemeContext = createContext();
 
@@ -12,7 +13,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     // Attempt to load from API
-    fetch('http://localhost:34115/api/settings')
+    fetch('http://localhost:34115/api/settings', { headers: { 'Authorization': 'Bearer ' + API_TOKEN } })
       .then(res => res.json())
       .then(data => {
         if (data.success && data.settings.gui_theme) {
@@ -33,7 +34,7 @@ export function ThemeProvider({ children }) {
       localStorage.setItem('pvpn_theme', themeName);
       fetch('http://localhost:34115/api/settings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_TOKEN },
         body: JSON.stringify({ gui_theme: themeName })
       }).catch(console.error);
     }
