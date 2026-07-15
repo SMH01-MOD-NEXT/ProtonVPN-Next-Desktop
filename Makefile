@@ -79,6 +79,8 @@ build-windows:
 	@echo "=== Step 2: Preparing Electron resources ==="
 	mkdir -p $(RESOURCES)
 	cp $(CLI_DIST_W) $(RESOURCES)/pvpn-next.exe
+	rm -rf $(RESOURCES)/pvpn-next
+	cp -r $(CLI_REPO)/dist/pvpn-next $(RESOURCES)/pvpn-next
 	cp $(CLI_REPO)/icon.ico electron/icon.ico
 	rm -rf electron/frontend
 	mkdir -p electron/frontend

@@ -96,6 +96,10 @@ function autoResolveCLI() {
 
   // 2. Bundled binary (production)
   if (app.isPackaged) {
+    const bundledDir = path.join(process.resourcesPath, 'pvpn-next', IS_WIN ? 'pvpn-next-windows.exe' : 'pvpn-next');
+    logMain(`Checking bundled directory path: ${bundledDir}`);
+    if (fs.existsSync(bundledDir)) return bundledDir;
+
     const bundled = path.join(process.resourcesPath, CLI_NAME);
     logMain(`Checking bundled path: ${bundled}`);
     if (fs.existsSync(bundled)) return bundled;
@@ -105,6 +109,12 @@ function autoResolveCLI() {
   const siblingBin = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', CLI_NAME);
   logMain(`Checking submodule path: ${siblingBin}`);
   if (fs.existsSync(siblingBin)) return siblingBin;
+
+  // Check the onedir folder in submodule dist
+  const onedirBinName = IS_WIN ? 'pvpn-next-windows.exe' : 'pvpn-next';
+  const onedirBin = path.join(__dirname, '..', 'ProtonVPN-Next-CLI', 'dist', 'pvpn-next', onedirBinName);
+  logMain(`Checking onedir dist path: ${onedirBin}`);
+  if (fs.existsSync(onedirBin)) return onedirBin;
 
   // Also check the dist/ folder in the submodule (where PyInstaller builds it)
   const distBinName = IS_WIN ? 'pvpn-next-windows.exe' : 'pvpn-next-linux';
