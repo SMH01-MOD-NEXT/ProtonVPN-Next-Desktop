@@ -15,6 +15,7 @@ export default function CertSettingsScreen() {
         issued: '...',
         expires: '...'
     });
+    const [extendedCert, setExtendedCert] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState(null);
 
@@ -35,11 +36,19 @@ export default function CertSettingsScreen() {
 
     const fetchCertInfo = async () => {
         try {
-            const data = await Api.get('/api/cert/info');
-            if (data.success && data.cert) {
-                setCertData(data.cert);
+            const [certDataRes, settingsData] = await Promise.all([
+                Api.get('/api/cert/info'),
+                Api.get('/api/settings')
+            ]);
+            
+            if (certDataRes.success && certDataRes.cert) {
+                setCertData(certDataRes.cert);
             } else {
-                setErrorMsg(data.error || 'Failed to load certificate info');
+                setErrorMsg(certDataRes.error || 'Failed to load certificate info');
+            }
+            
+            if (settingsData.success) {
+                setExtendedCert(settingsData.settings.extended_cert === 'true');
             }
         } catch (err) {
             setErrorMsg(err.toString());
@@ -99,6 +108,27 @@ export default function CertSettingsScreen() {
                     {/* Settings Card */}
                     <div className="liquid-glass" style={{ padding: '0', overflow: 'hidden' }}>
                         
+                        <div className="setting-row" onClick={async () => {
+                            const newVal = !extendedCert;
+                            setExtendedCert(newVal);
+                            await Api.post('/api/settings', { extended_cert: newVal ? 'true' : 'false' });
+                            handleRefreshCert();
+                        }}>
+                            <div className="setting-icon">
+                                <SecurityRounded />
+                            </div>
+                            <div className="setting-text">
+                                <span className="setting-title">{t('settings_extended_cert')}</span>
+                                <span className="setting-desc">{extendedCert ? t('settings_extended_cert_enabled') : t('settings_extended_cert_disabled')}</span>
+                            </div>
+                            <div className="toggle-switch">
+                                <input type="checkbox" checked={extendedCert} readOnly />
+                                <span className="toggle-slider"></span>
+                            </div>
+                        </div>
+
+                        <div className="divider"></div>
+
                         <div style={{ padding: '24px 16px' }}>
                             <div style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-weak)', marginBottom: '16px', letterSpacing: '0.5px' }}>
                                 {t('settings_cert_current_header')}
