@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --brand-color: #6C5CE7; /* Neon Purple */
+      --accent-cyan: #00CEC9;  /* Neon Cyan */
+      --accent-yellow: #FFEAA7; /* Neon Yellow/Gold */
+      --bg-dark: #08080C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: transparent;
+      color: #fff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Grungy, textured dark vignette backdrop */
+    .splash-card {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(16,16,24,0.95) 0%, rgba(8,8,12,0.99) 70%, rgba(4,4,6,1) 100%);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 40px rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      animation: card-appear 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Subtle brick/wall texture overlay */
+    .texture-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.07;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 0),
+                        radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 0);
+      background-size: 8px 8px;
+      background-position: 0 0, 4px 4px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Spray paint mist/glow behind the logo */
+    .spray-glow {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(108,92,231,0.4) 0%, rgba(0,206,201,0.15) 50%, rgba(0,0,0,0) 70%);
+      filter: blur(20px);
+      top: 110px;
+      left: 150px;
+      opacity: 0;
+      z-index: 2;
+      animation: spray-fade 1.2s 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .logo-container {
+      width: 320px;
+      height: 320px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+      transform: translateY(-10px);
+    }
+
+    /* Logo drawing SVGs */
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Hand-drawn/graffiti outline animation */
+    .outline-sketch {
+      stroke: #ffffff;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 1200;
+      stroke-dashoffset: 1200;
+      filter: url(#graffiti-rough);
+      opacity: 0.85;
+      animation: draw-sketch 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .outline-sketch-accent {
+      stroke: var(--accent-cyan);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      filter: url(#graffiti-rough);
+      opacity: 0;
+      animation: draw-sketch 1.0s 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    /* Neon filled main body */
+    .logo-fill {
+      fill: url(#logo-grad);
+      filter: url(#graffiti-rough);
+      opacity: 0;
+      transform: scale(0.95);
+      transform-origin: center;
+      animation: fill-neon 1.2s 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                 neon-glow 2.5s 2.4s ease-in-out infinite alternate;
+    }
+
+    /* Shadow offset path */
+    .logo-shadow {
+      fill: rgba(0, 0, 0, 0.35);
+      filter: url(#graffiti-rough) blur(4px);
+      opacity: 0;
+      transform: translate(6px, 8px) scale(0.95);
+      transform-origin: center;
+      animation: fade-in 1.0s 1.3s ease-out forwards;
+    }
+
+    /* Drips falling from the bottom points of the logo */
+    .drip-path {
+      fill: var(--accent-cyan);
+      filter: url(#graffiti-rough);
+      transform: scaleY(0);
+      transform-origin: top;
+      opacity: 0.9;
+    }
+
+    .drip-1 {
+      animation: drip-fall 1.5s 1.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    .drip-2 {
+      fill: var(--brand-color);
+      animation: drip-fall 1.8s 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    /* Paint splatters appearing around */
+    .splatter {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--brand-color);
+      opacity: 0;
+      filter: url(#graffiti-rough);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .s1 { width: 8px; height: 8px; left: 110px; top: 180px; animation: splash 0.3s 1.3s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+    .s2 { width: 5px; height: 5px; left: 340px; top: 140px; background: var(--accent-cyan); animation: splash 0.2s 1.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+    .s3 { width: 12px; height: 12px; left: 290px; top: 290px; background: var(--accent-yellow); animation: splash 0.4s 1.7s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+    .s4 { width: 6px; height: 6px; left: 160px; top: 270px; animation: splash 0.3s 1.4s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+
+    /* Glitch text container */
+    .text-container {
+      position: absolute;
+      bottom: 60px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Cyberpunk Glitch Text */
+    .glitch {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #ffffff;
+      text-transform: uppercase;
+      position: relative;
+      text-shadow: 0.05em 0 0 rgba(255, 0, 0, 0.75),
+                  -0.025em -0.05em 0 rgba(0, 255, 0, 0.75),
+                  0.025em 0.05em 0 rgba(0, 0, 255, 0.75);
+      animation: glitch-anim 500ms infinite, text-fade-in 0.5s 2.0s cubic-bezier(0.16, 1, 0.3, 1) both;
+      opacity: 0;
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .glitch::before {
+      animation: glitch-anim-2 650ms infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+      transform: translate(-0.04em, -0.03em);
+      color: var(--accent-cyan);
+      opacity: 0.75;
+    }
+
+    .glitch::after {
+      animation: glitch-anim-3 400ms infinite;
+      clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+      transform: translate(0.04em, 0.03em);
+      color: var(--brand-color);
+      opacity: 0.75;
+    }
+
+    /* Subtle subtext */
+    .subtext {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      color: rgba(255, 255, 255, 0.4);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fade-in 0.8s 2.5s ease-out forwards;
+    }
+
+    /* Keyframes */
+    @keyframes card-appear {
+      0% { opacity: 0; transform: scale(0.92); filter: blur(5px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+
+    @keyframes draw-sketch {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes fill-neon {
+      0% { opacity: 0; transform: scale(0.9) rotate(-3deg); }
+      70% { opacity: 0.9; }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    @keyframes neon-glow {
+      0% { filter: url(#graffiti-rough) drop-shadow(0 0 2px rgba(108,92,231,0.6)); }
+      100% { filter: url(#graffiti-rough) drop-shadow(0 0 18px rgba(0,206,201,0.95)) drop-shadow(0 0 30px rgba(108,92,231,0.5)); }
+    }
+
+    @keyframes drip-fall {
+      0% { transform: scaleY(0); }
+      100% { transform: scaleY(1); }
+    }
+
+    @keyframes splash {
+      0% { transform: scale(0) translate(0, 0); opacity: 0; }
+      50% { opacity: 0.9; }
+      100% { transform: scale(1) translate(0, 8px); opacity: 0.7; }
+    }
+
+    @keyframes spray-fade {
+      to { opacity: 1; }
+    }
+
+    @keyframes fade-in {
+      to { opacity: 1; }
+    }
+
+    @keyframes text-fade-in {
+      0% { opacity: 0; transform: translateY(10px) scale(0.95); filter: blur(2px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    /* High fidelity text glitch animation */
+    @keyframes glitch-anim {
+      0% {
+        text-shadow: 0.05em 0 0 rgba(255,0,0,0.75), -0.025em -0.05em 0 rgba(0,255,0,0.75), 0.025em 0.05em 0 rgba(0,0,255,0.75);
+      }
+      14% {
+        text-shadow: 0.05em 0 0 rgba(255,0,0,0.75), -0.025em -0.05em 0 rgba(0,255,0,0.75), 0.025em 0.05em 0 rgba(0,0,255,0.75);
+      }
+      15% {
+        text-shadow: -0.05em -0.025em 0 rgba(255,0,0,0.75), 0.025em 0.025em 0 rgba(0,255,0,0.75), -0.05em -0.05em 0 rgba(0,0,255,0.75);
+      }
+      49% {
+        text-shadow: -0.05em -0.025em 0 rgba(255,0,0,0.75), 0.025em 0.025em 0 rgba(0,255,0,0.75), -0.05em -0.05em 0 rgba(0,0,255,0.75);
+      }
+      50% {
+        text-shadow: 0.025em 0.05em 0 rgba(255,0,0,0.75), 0.05em 0 0 rgba(0,255,0,0.75), 0 -0.05em 0 rgba(0,0,255,0.75);
+      }
+      99% {
+        text-shadow: 0.025em 0.05em 0 rgba(255,0,0,0.75), 0.05em 0 0 rgba(0,255,0,0.75), 0 -0.05em 0 rgba(0,0,255,0.75);
+      }
+      100% {
+        text-shadow: -0.025em 0 0 rgba(255,0,0,0.75), -0.025em -0.025em 0 rgba(0,255,0,0.75), -0.025em -0.05em 0 rgba(0,0,255,0.75);
+      }
+    }
+
+    @keyframes glitch-anim-2 {
+      0% { clip-path: polygon(0 15%, 100% 15%, 100% 30%, 0 30%); }
+      20% { clip-path: polygon(0 40%, 100% 40%, 100% 42%, 0 42%); }
+      40% { clip-path: polygon(0 5%, 100% 5%, 100% 12%, 0 12%); }
+      60% { clip-path: polygon(0 60%, 100% 60%, 100% 75%, 0 75%); }
+      80% { clip-path: polygon(0 25%, 100% 25%, 100% 28%, 0 28%); }
+      100% { clip-path: polygon(0 80%, 100% 80%, 100% 95%, 0 95%); }
+    }
+
+    @keyframes glitch-anim-3 {
+      0% { clip-path: polygon(0 70%, 100% 70%, 100% 85%, 0 85%); }
+      25% { clip-path: polygon(0 10%, 100% 10%, 100% 18%, 0 18%); }
+      50% { clip-path: polygon(0 45%, 100% 45%, 100% 50%, 0 50%); }
+      75% { clip-path: polygon(0 85%, 100% 85%, 100% 89%, 0 89%); }
+      100% { clip-path: polygon(0 30%, 100% 30%, 100% 35%, 0 35%); }
+    }
+
+    /* Grungy app-shake triggered during the fill splash */
+    .card-shake {
+      animation: card-shake-anim 0.3s 1.2s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes card-shake-anim {
+      10%, 90% { transform: translate3d(-1px, 0, 0) rotate(-0.5deg); }
+      20%, 80% { transform: translate3d(2px, -1px, 0) rotate(0.5deg); }
+      30%, 50%, 70% { transform: translate3d(-3px, 1px, 0) rotate(-1deg); }
+      40%, 60% { transform: translate3d(3px, -1px, 0) rotate(1deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="splash-card card-shake">
+    <div class="texture-overlay"></div>
+    <div class="spray-glow"></div>
+
+    <!-- Splatters -->
+    <div class="splatter s1"></div>
+    <div class="splatter s2"></div>
+    <div class="splatter s3"></div>
+    <div class="splatter s4"></div>
+
+    <div class="logo-container">
+      <svg viewBox="0 0 552 552" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Neon Linear Gradient for filled paper airplane logo -->
+          <linearGradient id="logo-grad" x1="150" y1="120" x2="400" y2="450" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#a8a5ff" />     <!-- Bright Violet -->
+            <stop offset="50%" stop-color="#6C5CE7" />    <!-- Purple -->
+            <stop offset="100%" stop-color="#00CEC9" />   <!-- Cyan -->
+          </linearGradient>
+
+          <!-- SVG Turbulence Filter to make the shapes look shaky, marker-like, and spray-painted -->
+          <filter id="graffiti-rough" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+            <feMerge>
+              <feMergeNode in="displaced" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <g transform="translate(69, 69) scale(0.75)">
+          <!-- shadow -->
+          <path class="logo-shadow" d="M243.637,419.72 L109.732,177.114 C95.596,151.503 116.289,120.62 145.351,123.952 L417.942,155.21 C444.575,158.264 458.647,188.314 443.94,210.727 L305.254,422.075 C290.38,444.741 256.738,443.455 243.637,419.72 Z" />
+
+          <!-- primary color-gradient fill -->
+          <path class="logo-fill" d="M243.637,419.72 L109.732,177.114 C95.596,151.503 116.289,120.62 145.351,123.952 L417.942,155.21 C444.575,158.264 458.647,188.314 443.94,210.727 L305.254,422.075 C290.38,444.741 256.738,443.455 243.637,419.72 Z" />
+
+          <!-- fold accent -->
+          <path class="logo-fill" d="M263.756,379.083 L251.447,397.584 C246.46,405.081 235.301,404.619 230.95,396.736 L252.06,430 C267.797,443.184 292.949,440.825 305.254,422.073 L443.94,210.726 C458.647,188.313 444.575,158.264 417.942,155.21 L145.351,123.951 C116.289,120.619 95.596,151.503 109.732,177.113 L342.83,205.909 C357.619,207.62 365.421,224.313 357.247,236.756 L263.756,379.083Z" style="fill: rgba(0, 0, 0, 0.15);" />
+
+          <!-- thin outline sketch (draws itself first) -->
+          <path class="outline-sketch" d="M243.637,419.72 L109.732,177.114 C95.596,151.503 116.289,120.62 145.351,123.952 L417.942,155.21 C444.575,158.264 458.647,188.314 443.94,210.727 L305.254,422.075 C290.38,444.741 256.738,443.455 243.637,419.72 Z" />
+          
+          <!-- inner fold outline sketch -->
+          <path class="outline-sketch-accent" d="M263.756,379.083 L251.447,397.584 C246.46,405.081 235.301,404.619 230.95,396.736 L252.06,430 C267.797,443.184 292.949,440.825 305.254,422.073 L443.94,210.726 C458.647,188.313 444.575,158.264 417.942,155.21 L145.351,123.951 C116.289,120.619 95.596,151.503 109.732,177.113 L342.83,205.909 C357.619,207.62 365.421,224.313 357.247,236.756 L263.756,379.083Z" />
+
+          <!-- Drips -->
+          <!-- Drip 1 from bottom-left point (243, 420) -->
+          <path class="drip-path drip-1" d="M 240,419 Q 242,425 242,455 A 3,3 0 0,1 236,455 Q 236,425 238,419 Z" />
+          <!-- Drip 2 from bottom-right fold point (305, 422) -->
+          <path class="drip-path drip-2" d="M 302,422 Q 304,427 304,468 A 4,4 0 0,1 296,468 Q 296,427 298,422 Z" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Glitch text "ALPHA 2" -->
+    <div class="text-container">
+      <div class="glitch" data-text="ALPHA 2">ALPHA 2</div>
+      <div class="subtext">Proton VPN client</div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -242,6 +242,32 @@ function startBackend(cliPath) {
   }
 }
 
+let splashWindow = null;
+
+function createSplashWindow() {
+  logMain('Creating splash window...');
+  splashWindow = new BrowserWindow({
+    width: 480,
+    height: 480,
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    resizable: false,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true
+    }
+  });
+
+  splashWindow.loadFile(path.join(__dirname, 'splash.html')).catch(err => {
+    logMain(`Failed to load splash.html: ${err.message}`);
+  });
+
+  splashWindow.on('closed', () => {
+    splashWindow = null;
+  });
+}
+
 function createWindow() {
   logMain('Creating main window...');
   mainWindow = new BrowserWindow({
@@ -255,7 +281,8 @@ function createWindow() {
     },
     autoHideMenuBar: true,
     title: 'ProtonVPN-Next',
-    backgroundColor: '#0d0d0d'
+    backgroundColor: '#0d0d0d',
+    show: false // Hidden by default, shown after splash screen finishes
   });
 
   mainWindow.setMenu(null);
@@ -306,23 +333,41 @@ function createWindow() {
 
 app.whenReady().then(async () => {
   logMain('App Ready event fired.');
+
+  // Show the splash screen immediately
+  createSplashWindow();
+
   let cliPath = autoResolveCLI();
 
   if (!cliPath) {
     logMain('CLI not found automatically. Prompting user...');
-    // Auto-search failed — ask the user to point us to the binary
+    if (splashWindow) splashWindow.hide();
     cliPath = await promptForCLIPath();
     if (!cliPath) {
       logMain('User cancelled CLI path prompt. Quitting.');
       return;
     }
+    if (splashWindow) splashWindow.show();
   }
 
   try {
     startBackend(cliPath);
     createWindow();
+
+    // Schedule transition to main window after the splash animation settles (4.2 seconds)
+    setTimeout(() => {
+      if (splashWindow) {
+        splashWindow.close();
+      }
+      if (mainWindow) {
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    }, 4200);
+
   } catch (err) {
     logMain(`Startup error: ${err.message}`);
+    if (splashWindow) splashWindow.close();
     dialog.showErrorBox('Startup Error', err.message);
   }
 
