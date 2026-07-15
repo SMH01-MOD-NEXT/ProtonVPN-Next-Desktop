@@ -72,26 +72,26 @@ export default function StatusScreen() {
             <StatusRow icon={PublicRounded} label={t('status_detected_location')} value={`${displayStatus?.country_code || '...'} (IP) / ${displayStatus?.timezone_country_code || '...'} (TZ)`} />
           </div>
 
-          {displayStatus?.stats && (
+          {displayStatus?.stats?.summary && (
             <>
               <h2 className="section-label" style={{ paddingLeft: '8px' }}>{t('label_traffic')}</h2>
               <div className="liquid-glass" style={{ width: '100%', marginBottom: '24px' }}>
                 <StatusRow
                   icon={BarChartRounded}
                   label={t('label_usage_today')}
-                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.today.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.today.tx)}`}
+                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.summary.today.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.summary.today.tx)}`}
                 />
                 <div className="divider"></div>
                 <StatusRow
                   icon={BarChartRounded}
                   label={t('label_usage_month')}
-                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.month.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.month.tx)}`}
+                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.summary.month.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.summary.month.tx)}`}
                 />
                 <div className="divider"></div>
                 <StatusRow
                   icon={BarChartRounded}
                   label={t('label_usage_year')}
-                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.year.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.year.tx)}`}
+                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.summary.year.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.summary.year.tx)}`}
                 />
               </div>
             </>
