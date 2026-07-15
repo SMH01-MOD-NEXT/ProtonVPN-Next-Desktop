@@ -15,6 +15,7 @@ export default function SplitTunnelingScreen() {
     const { status } = useData();
     const [settings, setSettings] = useState({ split_tunnel_enabled: 'false' });
     const [splitConfig, setSplitConfig] = useState({ exclude_lan: false, split_items: [] });
+    const [promptState, setPromptState] = useState({ visible: false, type: null, value: '' });
 
     useEffect(() => {
         if (window.setNavVisible) window.setNavVisible(false);
@@ -34,6 +35,16 @@ export default function SplitTunnelingScreen() {
     const saveSplitConfig = (newConfig) => {
         setSplitConfig(newConfig);
         Api.post('/api/settings/split', newConfig);
+    };
+
+    const handlePromptSubmit = () => {
+        if (promptState.value.trim()) {
+            saveSplitConfig({
+                ...splitConfig,
+                split_items: [...splitConfig.split_items, { type: promptState.type, value: promptState.value.trim() }]
+            });
+        }
+        setPromptState({ visible: false, type: null, value: '' });
     };
 
     const isWindows = status?.os === 'win32' || navigator.userAgent.toLowerCase().includes('windows');
@@ -119,19 +130,13 @@ export default function SplitTunnelingScreen() {
                         <div style={{ display: 'flex', gap: '12px', marginTop: '16px' }}>
                             {!isWindows && (
                                 <button className="btn" style={{ flex: 1, padding: '12px', fontSize: '14px', background: 'color-mix(in srgb, var(--brand-color) 20%, transparent)', color: 'var(--brand-color)' }}
-                                    onClick={() => {
-                                        const val = prompt(t('prompt_enter_app'));
-                                        if (val) saveSplitConfig({ ...splitConfig, split_items: [...splitConfig.split_items, { type: 'app', value: val }] });
-                                    }}>
+                                    onClick={() => setPromptState({ visible: true, type: 'app', value: '' })}>
                                     <AddRounded style={{ fontSize: 18, marginRight: '4px', verticalAlign: 'middle' }}/>
                                     {t('btn_add_app')}
                                 </button>
                             )}
                             <button className="btn" style={{ flex: 1, padding: '12px', fontSize: '14px', background: 'color-mix(in srgb, var(--brand-color) 20%, transparent)', color: 'var(--brand-color)' }}
-                                onClick={() => {
-                                    const val = prompt(t('prompt_enter_ip'));
-                                    if (val) saveSplitConfig({ ...splitConfig, split_items: [...splitConfig.split_items, { type: 'ip', value: val }] });
-                                }}>
+                                    onClick={() => setPromptState({ visible: true, type: 'ip', value: '' })}>
                                 <AddRounded style={{ fontSize: 18, marginRight: '4px', verticalAlign: 'middle' }}/>
                                 {t('btn_add_ip')}
                             </button>
@@ -139,6 +144,37 @@ export default function SplitTunnelingScreen() {
                     </div>
                 </div>
             </div>
+
+            {promptState.visible && (
+                <div className="full-screen-overlay active" style={{ zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }}>
+                    <div className="liquid-glass" style={{ width: '90%', maxWidth: '400px', padding: '24px' }}>
+                        <h3 style={{ margin: '0 0 16px 0', fontSize: '18px' }}>
+                            {promptState.type === 'app' ? t('prompt_enter_app') : t('prompt_enter_ip')}
+                        </h3>
+                        <input 
+                            type="text" 
+                            autoFocus
+                            value={promptState.value} 
+                            onChange={(e) => setPromptState({ ...promptState, value: e.target.value })}
+                            onKeyDown={(e) => e.key === 'Enter' && handlePromptSubmit()}
+                            style={{ 
+                                width: '100%', padding: '12px', background: 'rgba(255,255,255,0.1)', 
+                                border: '1px solid rgba(255,255,255,0.2)', color: 'white', 
+                                borderRadius: '8px', marginBottom: '16px', fontSize: '14px',
+                                outline: 'none'
+                            }}
+                        />
+                        <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+                            <button className="btn" style={{ background: 'transparent', color: 'var(--text-weak)' }} onClick={() => setPromptState({ visible: false, type: null, value: '' })}>
+                                Cancel
+                            </button>
+                            <button className="btn" style={{ background: 'var(--brand-color)', color: 'white' }} onClick={handlePromptSubmit}>
+                                Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
