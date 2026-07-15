@@ -17,6 +17,9 @@ import PortSelectionScreen from './screens/PortSelectionScreen';
 import CrashScreen from './screens/CrashScreen';
 import CertSettingsScreen from './screens/CertSettingsScreen';
 import SplitTunnelingScreen from './screens/SplitTunnelingScreen';
+import SplitTunnelingAppsScreen from './screens/SplitTunnelingAppsScreen';
+import SplitTunnelingIpsScreen from './screens/SplitTunnelingIpsScreen';
+import SplitTunnelingDomainsScreen from './screens/SplitTunnelingDomainsScreen';
 import { DataProvider, useData } from './context/DataContext';
 import { Api } from './utils/Api';
 import SudoModal from './components/SudoModal';
@@ -61,6 +64,9 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/port" element={loggedIn ? <PortSelectionScreen /> : <Navigate to="/" />} />
               <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/split" element={loggedIn ? <SplitTunnelingScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/split/apps" element={loggedIn ? <SplitTunnelingAppsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/split/ips" element={loggedIn ? <SplitTunnelingIpsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/split/domains" element={loggedIn ? <SplitTunnelingDomainsScreen /> : <Navigate to="/" />} />
             </Routes>
           </motion.div>
         </AnimatePresence>

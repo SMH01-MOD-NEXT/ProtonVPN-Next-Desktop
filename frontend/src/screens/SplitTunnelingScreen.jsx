@@ -1,21 +1,63 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AltRouteRounded from '@mui/icons-material/AltRouteRounded';
-import SettingsRounded from '@mui/icons-material/SettingsRounded';
+import AppsRounded from '@mui/icons-material/AppsRounded';
+import DnsRounded from '@mui/icons-material/DnsRounded';
 import PublicRounded from '@mui/icons-material/PublicRounded';
-import DeleteRounded from '@mui/icons-material/DeleteRounded';
-import AddRounded from '@mui/icons-material/AddRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
+import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
+import RadioButtonCheckedRounded from '@mui/icons-material/RadioButtonCheckedRounded';
+import RadioButtonUncheckedRounded from '@mui/icons-material/RadioButtonUncheckedRounded';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 import { useData } from '../context/DataContext';
 
+function SettingRowWithIcon({ icon: IconComponent, title, subtitle, onClick }) {
+    return (
+        <div className="setting-row" onClick={onClick} style={{ cursor: 'pointer', padding: '16px' }}>
+            <div className="setting-icon" style={{ 
+                width: '36px', height: '36px', 
+                background: 'color-mix(in srgb, var(--brand-color) 15%, transparent)',
+                color: 'var(--brand-color)',
+                borderRadius: '50%',
+                display: 'flex', alignItems: 'center', justifyContent: 'center'
+            }}>
+                <IconComponent style={{ fontSize: 20 }} />
+            </div>
+            <div className="setting-text" style={{ flex: 1, marginLeft: '16px' }}>
+                <span className="setting-title" style={{ fontSize: '15px' }}>{title}</span>
+                <span className="setting-desc" style={{ fontSize: '13px' }}>{subtitle}</span>
+            </div>
+            <ChevronRightRounded style={{ color: 'var(--icon-weak)', fontSize: 24 }} />
+        </div>
+    );
+}
+
+function SplitTunnelingModeRow({ title, description, isSelected, onClick }) {
+    return (
+        <div 
+            onClick={onClick}
+            style={{ 
+                display: 'flex', alignItems: 'center', padding: '12px 16px', 
+                cursor: 'pointer', width: '100%' 
+            }}
+        >
+            <div style={{ flex: 1 }}>
+                <div style={{ fontSize: '15px', color: 'var(--text-norm)', fontWeight: 500 }}>{title}</div>
+                <div style={{ fontSize: '13px', color: 'var(--text-weak)', marginTop: '2px' }}>{description}</div>
+            </div>
+            <div style={{ color: isSelected ? 'var(--brand-color)' : 'var(--icon-weak)' }}>
+                {isSelected ? <RadioButtonCheckedRounded /> : <RadioButtonUncheckedRounded />}
+            </div>
+        </div>
+    );
+}
+
 export default function SplitTunnelingScreen() {
     const navigate = useNavigate();
     const { status } = useData();
-    const [settings, setSettings] = useState({ split_tunnel_enabled: 'false' });
-    const [splitConfig, setSplitConfig] = useState({ exclude_lan: false, split_items: [] });
-    const [promptState, setPromptState] = useState({ visible: false, type: null, value: '' });
+    const [settings, setSettings] = useState({ split_tunneling: 'false' });
+    const [splitConfig, setSplitConfig] = useState({ mode: 'exclude', split_items: [] });
 
     useEffect(() => {
         if (window.setNavVisible) window.setNavVisible(false);
@@ -24,7 +66,12 @@ export default function SplitTunnelingScreen() {
 
     useEffect(() => {
         Api.get('/api/settings').then(data => { if (data.success) setSettings(data.settings); });
-        Api.get('/api/settings/split').then(data => { if (data) setSplitConfig(data); });
+        Api.get('/api/settings/split').then(data => { 
+            if (data) {
+                // Handle backwards compatibility if mode is missing
+                setSplitConfig({ mode: data.mode || 'exclude', split_items: data.split_items || [] });
+            }
+        });
     }, []);
 
     const updateSetting = (key, value) => {
@@ -32,27 +79,23 @@ export default function SplitTunnelingScreen() {
         Api.post('/api/settings', { [key]: value });
     };
 
-    const saveSplitConfig = (newConfig) => {
+    const setMode = (mode) => {
+        const newConfig = { ...splitConfig, mode };
         setSplitConfig(newConfig);
         Api.post('/api/settings/split', newConfig);
     };
 
-    const handlePromptSubmit = () => {
-        if (promptState.value.trim()) {
-            saveSplitConfig({
-                ...splitConfig,
-                split_items: [...splitConfig.split_items, { type: promptState.type, value: promptState.value.trim() }]
-            });
-        }
-        setPromptState({ visible: false, type: null, value: '' });
-    };
-
     const isWindows = status?.os === 'win32' || navigator.userAgent.toLowerCase().includes('windows');
-    const isEnabled = settings.split_tunnel_enabled === 'true';
+    const isEnabled = settings.split_tunneling === 'true';
+    const isExcludeMode = splitConfig.mode === 'exclude';
+
+    const appsCount = splitConfig.split_items.filter(i => i.type === 'app').length;
+    const ipsCount = splitConfig.split_items.filter(i => i.type === 'ip').length;
+    const domainsCount = splitConfig.split_items.filter(i => i.type === 'domain').length;
 
     return (
-        <div className="screen-container">
-            <div className="nav-header">
+        <div className="screen-container" style={{ background: 'linear-gradient(180deg, rgba(var(--brand-rgb), 0.25) 0%, rgba(var(--bg-norm-rgb), 0.1) 50%, var(--bg-norm) 100%)' }}>
+            <div className="nav-header" style={{ background: 'transparent' }}>
                 <button className="nav-back-btn" onClick={() => navigate(-1)}>
                     <ChevronLeftRounded />
                 </button>
@@ -60,121 +103,104 @@ export default function SplitTunnelingScreen() {
             </div>
 
             <div className="screen-content" style={{ paddingBottom: '32px' }}>
-                <div style={{ maxWidth: '600px', margin: '0 auto', paddingTop: '24px' }}>
+                <div style={{ maxWidth: '600px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     
-                    <div className="liquid-glass">
-                        <div className="setting-row" onClick={() => updateSetting('split_tunnel_enabled', isEnabled ? 'false' : 'true')}>
+                    {/* Header Icon */}
+                    <div style={{ padding: '32px 0' }}>
+                        <div style={{ 
+                            width: '120px', height: '120px', borderRadius: '50%',
+                            background: 'color-mix(in srgb, var(--brand-color) 15%, transparent)',
+                            display: 'flex', justifyContent: 'center', alignItems: 'center'
+                        }}>
+                            <AltRouteRounded style={{ fontSize: '64px', color: 'var(--brand-color)' }} />
+                        </div>
+                    </div>
+
+                    <h2 style={{ margin: '0', fontSize: '24px', fontWeight: 'bold', color: 'var(--text-norm)', textAlign: 'center' }}>
+                        {t('settings_split_tunneling')}
+                    </h2>
+                    
+                    <p style={{ margin: '12px 32px 32px 32px', fontSize: '14px', color: 'var(--text-weak)', textAlign: 'center', lineHeight: '1.5' }}>
+                        {t('settings_split_tunneling_desc')}
+                    </p>
+
+                    <div className="liquid-glass" style={{ width: '100%', padding: '4px 0', borderRadius: '16px' }}>
+                        {/* Master Toggle */}
+                        <div className="setting-row" onClick={() => updateSetting('split_tunneling', isEnabled ? 'false' : 'true')} style={{ padding: '16px', cursor: 'pointer' }}>
                             <div className="setting-icon">
                                 <AltRouteRounded />
                             </div>
                             <div className="setting-text">
-                                <span className="setting-title">{t('settings_st_enable')}</span>
-                                <span className="setting-desc">{t('settings_st_enable_desc')}</span>
+                                <span className="setting-title">{t('settings_split_tunneling')}</span>
+                                <span className="setting-desc">
+                                    {isEnabled ? t('st_enabled_subtitle') : t('st_disabled_subtitle')}
+                                </span>
                             </div>
                             <div className="toggle-switch">
                                 <input type="checkbox" checked={isEnabled} readOnly />
                                 <span className="toggle-slider"></span>
                             </div>
                         </div>
-                    </div>
 
-                    <div style={{ 
-                        transition: 'opacity 0.3s ease, max-height 0.3s ease',
-                        opacity: isEnabled ? 1 : 0.5,
-                        pointerEvents: isEnabled ? 'auto' : 'none',
-                        marginTop: '32px'
-                    }}>
-                        <h3 className="section-label">{t('settings_excluded_items')}</h3>
-                        
-                        <div className="liquid-glass" style={{ padding: '0', overflow: 'hidden' }}>
-                            {splitConfig.split_items.length === 0 ? (
-                                <div style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--text-weak)' }}>
-                                    No items excluded yet.
-                                </div>
-                            ) : (
-                                splitConfig.split_items.map((item, idx) => (
-                                    <div key={idx} style={{ 
-                                        display: 'flex', alignItems: 'center', padding: '16px', 
-                                        borderBottom: idx < splitConfig.split_items.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none' 
-                                    }}>
-                                        <div className="setting-icon" style={{ width: '40px', height: '40px', marginRight: '16px' }}>
-                                            {item.type === 'app' ? <SettingsRounded /> : <PublicRounded />}
-                                        </div>
-                                        <div className="setting-text" style={{ flex: 1 }}>
-                                            <span className="setting-title" style={{ fontSize: '15px' }}>{item.value}</span>
-                                            <span className="setting-desc" style={{ fontSize: '12px', marginTop: '2px' }}>
-                                                {item.type === 'app' ? 'Application' : 'IP / Domain'}
-                                            </span>
-                                        </div>
-                                        <button 
-                                            style={{ 
-                                                background: 'rgba(244, 67, 54, 0.1)', border: 'none', 
-                                                color: '#f44336', cursor: 'pointer',
-                                                width: '36px', height: '36px', borderRadius: '50%',
-                                                display: 'flex', justifyContent: 'center', alignItems: 'center',
-                                                transition: 'background 0.2s'
-                                            }}
-                                            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(244, 67, 54, 0.2)'}
-                                            onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(244, 67, 54, 0.1)'}
-                                            onClick={() => {
-                                                const newItems = splitConfig.split_items.filter((_, i) => i !== idx);
-                                                saveSplitConfig({ ...splitConfig, split_items: newItems });
-                                            }}>
-                                            <DeleteRounded style={{ fontSize: 20 }}/>
-                                        </button>
-                                    </div>
-                                ))
-                            )}
-                        </div>
+                        {/* Expanded Options */}
+                        <div style={{ 
+                            overflow: 'hidden',
+                            transition: 'max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                            maxHeight: isEnabled ? '800px' : '0px',
+                            opacity: isEnabled ? 1 : 0
+                        }}>
+                            <div style={{ height: '1px', background: 'rgba(255,255,255,0.05)', margin: '0 16px' }} />
+                            
+                            <div style={{ padding: '16px 24px 8px 24px', fontSize: '12px', fontWeight: 'bold', color: 'var(--text-weak)', textTransform: 'uppercase' }}>
+                                {t('settings_st_mode')}
+                            </div>
 
-                        <div style={{ display: 'flex', gap: '12px', marginTop: '16px' }}>
+                            <SplitTunnelingModeRow 
+                                title={t('st_mode_exclude')}
+                                description={t('st_mode_exclude_desc')}
+                                isSelected={isExcludeMode}
+                                onClick={() => setMode('exclude')}
+                            />
+                            <SplitTunnelingModeRow 
+                                title={t('st_mode_include')}
+                                description={t('st_mode_include_desc')}
+                                isSelected={!isExcludeMode}
+                                onClick={() => setMode('include')}
+                            />
+
+                            <div style={{ height: '1px', background: 'rgba(255,255,255,0.05)', margin: '8px 16px' }} />
+
                             {!isWindows && (
-                                <button className="btn" style={{ flex: 1, padding: '12px', fontSize: '14px', background: 'color-mix(in srgb, var(--brand-color) 20%, transparent)', color: 'var(--brand-color)' }}
-                                    onClick={() => setPromptState({ visible: true, type: 'app', value: '' })}>
-                                    <AddRounded style={{ fontSize: 18, marginRight: '4px', verticalAlign: 'middle' }}/>
-                                    {t('btn_add_app')}
-                                </button>
+                                <>
+                                    <SettingRowWithIcon 
+                                        icon={AppsRounded}
+                                        title={isExcludeMode ? t('settings_excluded_apps') : t('settings_included_apps')}
+                                        subtitle={t('st_apps_selected').replace('{0}', appsCount)}
+                                        onClick={() => navigate('/settings/split/apps')}
+                                    />
+                                    <div style={{ height: '1px', background: 'rgba(255,255,255,0.05)', margin: '0 16px' }} />
+                                </>
                             )}
-                            <button className="btn" style={{ flex: 1, padding: '12px', fontSize: '14px', background: 'color-mix(in srgb, var(--brand-color) 20%, transparent)', color: 'var(--brand-color)' }}
-                                    onClick={() => setPromptState({ visible: true, type: 'ip', value: '' })}>
-                                <AddRounded style={{ fontSize: 18, marginRight: '4px', verticalAlign: 'middle' }}/>
-                                {t('btn_add_ip')}
-                            </button>
+
+                            <SettingRowWithIcon 
+                                icon={DnsRounded}
+                                title={isExcludeMode ? t('settings_excluded_ips') : t('settings_included_ips')}
+                                subtitle={t('st_ips_selected').replace('{0}', ipsCount)}
+                                onClick={() => navigate('/settings/split/ips')}
+                            />
+
+                            <div style={{ height: '1px', background: 'rgba(255,255,255,0.05)', margin: '0 16px' }} />
+
+                            <SettingRowWithIcon 
+                                icon={PublicRounded}
+                                title={isExcludeMode ? t('settings_excluded_domains') : t('settings_included_domains')}
+                                subtitle={t('st_domains_selected').replace('{0}', domainsCount)}
+                                onClick={() => navigate('/settings/split/domains')}
+                            />
                         </div>
                     </div>
                 </div>
             </div>
-
-            {promptState.visible && (
-                <div className="full-screen-overlay active" style={{ zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }}>
-                    <div className="liquid-glass" style={{ width: '90%', maxWidth: '400px', padding: '24px' }}>
-                        <h3 style={{ margin: '0 0 16px 0', fontSize: '18px' }}>
-                            {promptState.type === 'app' ? t('prompt_enter_app') : t('prompt_enter_ip')}
-                        </h3>
-                        <input 
-                            type="text" 
-                            autoFocus
-                            value={promptState.value} 
-                            onChange={(e) => setPromptState({ ...promptState, value: e.target.value })}
-                            onKeyDown={(e) => e.key === 'Enter' && handlePromptSubmit()}
-                            style={{ 
-                                width: '100%', padding: '12px', background: 'rgba(255,255,255,0.1)', 
-                                border: '1px solid rgba(255,255,255,0.2)', color: 'white', 
-                                borderRadius: '8px', marginBottom: '16px', fontSize: '14px',
-                                outline: 'none'
-                            }}
-                        />
-                        <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
-                            <button className="btn" style={{ background: 'transparent', color: 'var(--text-weak)' }} onClick={() => setPromptState({ visible: false, type: null, value: '' })}>
-                                Cancel
-                            </button>
-                            <button className="btn" style={{ background: 'var(--brand-color)', color: 'white' }} onClick={handlePromptSubmit}>
-                                Add
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }
