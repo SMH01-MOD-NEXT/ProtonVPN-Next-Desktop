@@ -34,7 +34,8 @@
     ],
     "linux": {
       "target": "AppImage",
-      "icon": "icon.png"
+      "icon": "icon.png",
+      "syncDesktopName": true
     },
     "win": {
       "icon": "icon.ico",
@@ -60,5 +61,6 @@
   "devDependencies": {
     "electron": "^43.1.0",
     "electron-builder": "^26.15.3"
-  }
+  },
+  "desktopName": "ru.protonmod.next.desktop"
 }
