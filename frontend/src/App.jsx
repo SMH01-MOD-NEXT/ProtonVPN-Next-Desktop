@@ -5,6 +5,7 @@ import WelcomeScreen from './screens/WelcomeScreen';
 import LoginScreen from './screens/LoginScreen';
 import DashboardScreen from './screens/DashboardScreen';
 import CountriesScreen from './screens/CountriesScreen';
+import ProfilesScreen from './screens/ProfilesScreen';
 import NavigationBar from './components/NavigationBar';
 import MorphedLoader from './components/MorphedLoader';
 import { ThemeProvider } from './components/ThemeProvider';
@@ -56,6 +57,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/login" element={<LoginScreen onLoginSuccess={onLoginSuccess} />} />
               <Route path="/dashboard" element={loggedIn ? <DashboardScreen /> : <Navigate to="/" />} />
               <Route path="/countries" element={loggedIn ? <CountriesScreen /> : <Navigate to="/" />} />
+              <Route path="/profiles" element={loggedIn ? <ProfilesScreen /> : <Navigate to="/" />} />
               <Route path="/settings" element={loggedIn ? <SettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/dns" element={loggedIn ? <DnsSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/protocol" element={loggedIn ? <ProtocolScreen /> : <Navigate to="/" />} />
