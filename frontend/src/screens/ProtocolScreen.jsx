@@ -1,9 +1,7 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SecurityRounded from '@mui/icons-material/SecurityRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import SettingsRounded from '@mui/icons-material/SettingsRounded';
-import CheckRounded from '@mui/icons-material/CheckRounded';
 import { t } from '../i18n.js';
 
 export default function ProtocolScreen() {

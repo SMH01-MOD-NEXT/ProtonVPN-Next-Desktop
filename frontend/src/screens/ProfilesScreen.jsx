@@ -19,7 +19,7 @@ import '../profiles.css';
 
 const EMPTY_PROFILE = {
   name: '', target_type: 'fastest', country: '', city: '', server_id: '',
-  protocol: 'amneziawg', port: 0, obfuscation_enabled: true,
+  port: 0, obfuscation_enabled: true,
   awg_config: 'vpn-next-default', auto_open_url: '',
 };
 
@@ -188,7 +188,7 @@ export default function ProfilesScreen() {
                       <p>{targetDescription(profile)}</p>
                     </div>
                     <div className="profile-chips">
-                      <span><SecurityRounded />{profile.protocol === 'amneziawg' ? 'AmneziaWG' : 'WireGuard'}</span>
+                      <span><SecurityRounded />AmneziaWG</span>
                       <span>{profile.port ? `:${profile.port}` : t('settings_port_auto')}</span>
                       {profile.auto_open_url && <span><LinkRounded />Connect & Go</span>}
                     </div>
@@ -221,7 +221,7 @@ export default function ProfilesScreen() {
                   <span className="profile-preview-label">{t('profile_preview')}</span>
                   <h3>{form.name || t('profile_untitled')}</h3>
                   <p>{targetDescription(form)}</p>
-                  <div className="profile-preview-meta"><span>{form.protocol === 'amneziawg' ? 'AmneziaWG' : 'WireGuard'}</span><span>{form.port || t('settings_port_auto')}</span></div>
+                  <div className="profile-preview-meta"><span>AmneziaWG</span><span>{form.port || t('settings_port_auto')}</span></div>
                 </section>
 
                 <div className="profile-editor-fields">
@@ -238,15 +238,12 @@ export default function ProfilesScreen() {
                     {form.target_type === 'server' && <label className="profile-field wide"><span>{t('profile_server')}</span><select value={form.server_id} disabled={!form.country || !form.city} onChange={e => update({ server_id: e.target.value })}><option value="">{t('profile_choose_server')}</option>{locationServers.map(server => <option key={server.id} value={server.id}>{server.name} · {server.load || 0}%</option>)}</select></label>}
                   </div>}
 
-                  <div className="profile-two-columns">
-                    <label className="profile-field"><span>{t('protocol_title')}</span><select value={form.protocol} onChange={e => update({ protocol: e.target.value, obfuscation_enabled: e.target.value === 'amneziawg' ? form.obfuscation_enabled : false })}><option value="amneziawg">AmneziaWG</option><option value="wireguard">WireGuard</option></select></label>
-                    <label className="profile-field"><span>{t('settings_port')}</span><select value={form.port} onChange={e => update({ port: Number(e.target.value) })}>{PORTS.map(port => <option key={port} value={port}>{port || t('settings_port_auto')}</option>)}</select></label>
-                  </div>
+                  <label className="profile-field"><span>{t('settings_port')}</span><select value={form.port} onChange={e => update({ port: Number(e.target.value) })}>{PORTS.map(port => <option key={port} value={port}>{port || t('settings_port_auto')}</option>)}</select></label>
 
-                  <div className={`profile-toggle-row ${form.protocol !== 'amneziawg' ? 'disabled' : ''}`} onClick={() => form.protocol === 'amneziawg' && update({ obfuscation_enabled: !form.obfuscation_enabled })}>
-                    <div className="profile-setting-icon"><SecurityRounded /></div><div><strong>{t('obfuscation_title')}</strong><span>{t('obfuscation_enable_desc')}</span></div><label className="toggle-switch"><input type="checkbox" readOnly disabled={form.protocol !== 'amneziawg'} checked={form.obfuscation_enabled} /><span className="toggle-slider" /></label>
+                  <div className="profile-toggle-row" onClick={() => update({ obfuscation_enabled: !form.obfuscation_enabled })}>
+                    <div className="profile-setting-icon"><SecurityRounded /></div><div><strong>{t('obfuscation_title')}</strong><span>{t('obfuscation_enable_desc')}</span></div><label className="toggle-switch"><input type="checkbox" readOnly checked={form.obfuscation_enabled} /><span className="toggle-slider" /></label>
                   </div>
-                  {form.protocol === 'amneziawg' && form.obfuscation_enabled && <label className="profile-field"><span>{t('obfuscation_config')}</span><select value={form.awg_config} onChange={e => update({ awg_config: e.target.value })}>{awgConfigs.map(config => <option key={config.name} value={config.name}>{config.name}</option>)}</select></label>}
+                  {form.obfuscation_enabled && <label className="profile-field"><span>{t('obfuscation_config')}</span><select value={form.awg_config} onChange={e => update({ awg_config: e.target.value })}>{awgConfigs.map(config => <option key={config.name} value={config.name}>{config.name}</option>)}</select></label>}
 
                   <label className="profile-field"><span>Connect & Go</span><div className="profile-input-with-icon"><LanguageRounded /><input type="url" value={form.auto_open_url || ''} onChange={e => update({ auto_open_url: e.target.value })} placeholder="https://example.com" /></div><small>{t('profile_connect_go_description')}</small></label>
                 </div>

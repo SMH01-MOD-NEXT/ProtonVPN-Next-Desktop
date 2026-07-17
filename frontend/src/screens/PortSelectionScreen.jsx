@@ -10,10 +10,12 @@ import { Api } from '../utils/Api';
 
 const PORT_OPTIONS = [
   { id: '0', title: 'Auto', desc: 'Let system decide (Recommended)' },
-  { id: '443', title: '443', desc: 'HTTPS traffic emulation' },
-  { id: '123', title: '123', desc: 'NTP traffic emulation' },
-  { id: '1194', title: '1194', desc: 'Common OpenVPN port' },
-  { id: '51820', title: '51820', desc: 'Standard WireGuard port' },
+  { id: '53', title: '53', desc: 'DNS-compatible port' },
+  { id: '80', title: '80', desc: 'HTTP-compatible port' },
+  { id: '123', title: '123', desc: 'NTP-compatible port' },
+  { id: '443', title: '443', desc: 'HTTPS-compatible port' },
+  { id: '500', title: '500', desc: 'IPsec-compatible port' },
+  { id: '51820', title: '51820', desc: 'Default AmneziaWG port' },
 ];
 
 export default function PortSelectionScreen() {

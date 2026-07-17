@@ -36,7 +36,7 @@ export default function SettingsScreen() {
   ];
 
   const [settings, setSettings] = useState({
-    protocol: 'wireguard',
+    protocol: 'amneziawg',
     obfuscation_enabled: 'false',
     obfuscation_config: 'vpn-next-default',
     split_tunneling: 'false',
