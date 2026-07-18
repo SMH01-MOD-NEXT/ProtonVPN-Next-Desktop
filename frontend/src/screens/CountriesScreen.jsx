@@ -191,7 +191,7 @@ export default function CountriesScreen() {
   return (
     <div className="screen-container">
       <div className="screen-content">
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '1600px', margin: '0 auto' }}>
 
           <motion.div
             initial={{ opacity: 0, y: -20 }}
@@ -252,7 +252,11 @@ export default function CountriesScreen() {
           <LayoutGroup>
             <motion.div
                 layout
-                style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+                style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                    gap: '12px'
+                }}
             >
                 <AnimatePresence>
                     {searchResults.map((item, index) => {
