@@ -410,7 +410,12 @@ export default function CountriesScreen() {
             style={{ padding: '0 8px' }}
         >
             {sheetView === 'cities' && selectedCountry && (
-                Object.values(grouped[selectedCountry].cities)
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+                    gap: '12px'
+                }}>
+                  {Object.values(grouped[selectedCountry].cities)
                   .filter(city => {
                     const query = searchQuery.toLowerCase().trim();
                     if (!query) return true;
@@ -429,7 +434,7 @@ export default function CountriesScreen() {
                             className="liquid-glass"
                             style={{
                                 flexDirection: 'row', alignItems: 'center', padding: '16px',
-                                marginBottom: '12px', cursor: 'pointer', position: 'relative', overflow: 'hidden',
+                                cursor: 'pointer', position: 'relative', overflow: 'hidden',
                                 border: isCityConnected ? '1px solid rgba(0, 200, 83, 0.3)' : '1px solid rgba(255,255,255,0.05)'
                             }}
                             onClick={() => connectToFastest(city.servers)}
@@ -489,7 +494,8 @@ export default function CountriesScreen() {
                             </div>
                         </motion.div>
                     );
-                  })
+                  })}
+                </div>
             )}
 
             {sheetView === 'servers' && selectedCountry && selectedCity && (
@@ -506,7 +512,12 @@ export default function CountriesScreen() {
                     >
                         <ChevronLeftRounded style={{ fontSize: 20 }} /> {t('back_to_cities')}
                     </motion.button>
-                    {grouped[selectedCountry].cities[selectedCity].servers
+                    <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+                        gap: '12px'
+                    }}>
+                      {grouped[selectedCountry].cities[selectedCity].servers
                       .filter(server => {
                         const query = searchQuery.toLowerCase().trim();
                         return !query || server.name.toLowerCase().includes(query);
@@ -523,7 +534,7 @@ export default function CountriesScreen() {
                                 className="liquid-glass"
                                 style={{
                                     flexDirection: 'row', alignItems: 'center', padding: '16px',
-                                    marginBottom: '12px', cursor: 'pointer', position: 'relative', overflow: 'hidden',
+                                    cursor: 'pointer', position: 'relative', overflow: 'hidden',
                                     border: isServerConnected ? '1px solid rgba(0, 200, 83, 0.3)' : '1px solid rgba(255,255,255,0.05)'
                                 }}
                                 onClick={() => connectToFastest([server])}
@@ -576,6 +587,7 @@ export default function CountriesScreen() {
                             </motion.div>
                         );
                       })}
+                    </div>
                 </>
             )}
         </motion.div>
