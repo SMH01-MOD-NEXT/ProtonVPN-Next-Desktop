@@ -7,7 +7,11 @@ __pycache__/
 .venv/
 venv/
 .env
+.env.*
+*.log
 *.db
+*.sqlite
+.DS_Store
 *.AppImage
 *.exe
 .idea/
