@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog } = require('electron');
+const { app, BrowserWindow, dialog, shell } = require('electron');
 const { spawn, execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -289,6 +289,13 @@ function createWindow() {
   });
 
   mainWindow.setMenu(null);
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
 
   const debugFlag = path.join(process.resourcesPath, 'debug.flag');
   if (!app.isPackaged || fs.existsSync(debugFlag) || process.argv.includes('--debug-gui')) {

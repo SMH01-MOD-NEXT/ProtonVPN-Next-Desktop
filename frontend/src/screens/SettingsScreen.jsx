@@ -236,6 +236,15 @@ export default function SettingsScreen() {
                     </div>
                     <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
                     </div>
+                    <div className="divider"></div>
+                    <div className="setting-row" onClick={() => navigate('/settings/about')}>
+                    <div className="setting-icon"><InfoRounded /></div>
+                    <div className="setting-text">
+                        <span className="setting-title">{t('settings_about')}</span>
+                        <span className="setting-desc">{t('about_version', __APP_VERSION__)}</span>
+                    </div>
+                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
+                    </div>
                 </div>
                 </div>
             </div>
