@@ -2,11 +2,9 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '../i18n.js';
 import globeImage from '../assets/images/vpn_welcome_globe.webp';
-import ShieldRounded from '@mui/icons-material/ShieldRounded';
-import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import CloudSyncRounded from '@mui/icons-material/CloudSyncRounded';
 import { Api } from '../utils/Api';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/dataContext';
 import BottomSheet from '../components/BottomSheet';
 import MorphedLoader from '../components/MorphedLoader';
 

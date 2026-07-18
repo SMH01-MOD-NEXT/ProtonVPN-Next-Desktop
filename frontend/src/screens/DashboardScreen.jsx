@@ -1,31 +1,26 @@
 import MorphedLoader from '../components/MorphedLoader';
 import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import ProtonLockFilled from '../components/icons/ProtonLockFilled';
 import ProtonLockOpenFilled from '../components/icons/ProtonLockOpenFilled';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import FlashOnRounded from '@mui/icons-material/FlashOnRounded';
 import PublicRounded from '@mui/icons-material/PublicRounded';
-import PlaceRounded from '@mui/icons-material/PlaceRounded';
 import AutoGraphRounded from '@mui/icons-material/AutoGraphRounded';
 import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
 import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
 import ScheduleRounded from '@mui/icons-material/ScheduleRounded';
 import BarChartRounded from '@mui/icons-material/BarChartRounded';
-import LockRounded from '@mui/icons-material/LockRounded';
-import LockOpenRounded from '@mui/icons-material/LockOpenRounded';
 import { motion, AnimatePresence } from 'framer-motion';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/dataContext';
 import WorldMap from '../components/WorldMap';
 import BottomSheet from '../components/BottomSheet';
 import { CountryUtils } from '../utils/CountryUtils';
 import { FormatUtils } from '../utils/FormatUtils';
 
 export default function DashboardScreen() {
-  const navigate = useNavigate();
   const { vpnStatus, recentServers, servers, status } = useData();
   const [localConnecting, setLocalConnecting] = useState(false);
   const [showSelector, setShowSelector] = useState(false);
@@ -67,21 +62,21 @@ export default function DashboardScreen() {
   const handleQuickConnect = async () => {
     if (isConnecting) return;
     setLocalConnecting(true);
-    try { await Api.post('/api/vpn/connect', { server: 'default' }); } catch(e) {}
+    try { await Api.post('/api/vpn/connect', { server: 'default' }); } catch (error) { console.error('Quick connect failed:', error); }
     setTimeout(() => setLocalConnecting(false), 1500);
   };
 
   const handleDisconnect = async () => {
     if (isConnecting) return;
     setLocalConnecting(true);
-    try { await Api.post('/api/vpn/disconnect', {}); } catch(e) {}
+    try { await Api.post('/api/vpn/disconnect', {}); } catch (error) { console.error('Disconnect failed:', error); }
     setTimeout(() => setLocalConnecting(false), 1500);
   };
 
   const connectTo = async (serverId) => {
     if (isConnecting) return;
     setLocalConnecting(true);
-    try { await Api.post('/api/vpn/connect', { server: serverId }); } catch(e) {}
+    try { await Api.post('/api/vpn/connect', { server: serverId }); } catch (error) { console.error('Server connection failed:', error); }
     setTimeout(() => setLocalConnecting(false), 1500);
   };
 

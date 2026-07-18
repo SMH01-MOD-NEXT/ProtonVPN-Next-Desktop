@@ -1,15 +1,6 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Api, API_TOKEN } from '../utils/Api';
-
-const DataContext = createContext();
-
-export const useData = () => {
-    const context = useContext(DataContext);
-    if (!context) {
-        throw new Error('useData must be used within a DataProvider');
-    }
-    return context;
-};
+import { DataContext } from './dataContext';
 
 export const DataProvider = ({ children }) => {
     const [status, setStatus] = useState(null);
@@ -81,7 +72,7 @@ export const DataProvider = ({ children }) => {
             if (data && data.success) {
                 setRecentServers(data.recents || []);
             }
-        } catch (err) {}
+        } catch {}
     }, []);
 
     // Full initialization
@@ -89,10 +80,8 @@ export const DataProvider = ({ children }) => {
         const init = async () => {
             // Set a timeout for the initial connection to the API
             const timeout = setTimeout(() => {
-                if (isLoading) {
-                    setError("Backend connection timed out. The API server might be stuck or failed to start.");
-                    setIsLoading(false);
-                }
+                setError("Backend connection timed out. The API server might be stuck or failed to start.");
+                setIsLoading(false);
             }, 8000);
 
             try {
@@ -108,6 +97,7 @@ export const DataProvider = ({ children }) => {
                     ]);
                 }
             } catch (err) {
+                console.error("Critical backend initialization error:", err);
                 setError("A critical error occurred while connecting to the backend.");
             } finally {
                 setIsLoading(false);
@@ -115,7 +105,7 @@ export const DataProvider = ({ children }) => {
         };
 
         init();
-    }, []);
+    }, [refreshStatus, refreshServers, refreshRecentServers]);
 
     // SSE for real-time events
     useEffect(() => {
@@ -145,7 +135,7 @@ export const DataProvider = ({ children }) => {
         };
 
         return () => eventSource.close();
-    }, [status?.logged_in, refreshStatus, refreshRecentServers]);
+    }, [status?.logged_in, error, refreshStatus, refreshRecentServers]);
 
     const value = {
         status,

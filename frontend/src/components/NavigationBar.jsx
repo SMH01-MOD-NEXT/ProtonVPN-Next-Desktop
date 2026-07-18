@@ -3,7 +3,7 @@ import HomeRounded from '@mui/icons-material/HomeRounded';
 import PublicRounded from '@mui/icons-material/PublicRounded';
 import TerminalRounded from '@mui/icons-material/TerminalRounded';
 import SettingsRounded from '@mui/icons-material/SettingsRounded';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 export default function NavigationBar({ visible: globalVisible }) {
   const location = useLocation();

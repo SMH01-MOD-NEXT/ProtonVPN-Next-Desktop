@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
@@ -13,7 +13,7 @@ import TuneRounded from '@mui/icons-material/TuneRounded';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 import BottomSheet from '../components/BottomSheet';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/dataContext';
 
 export default function ObfuscationScreen() {
   const navigate = useNavigate();
@@ -44,15 +44,7 @@ export default function ObfuscationScreen() {
   });
   const [junkLevel, setJunkLevel] = useState(0);
 
-  useEffect(() => {
-    refreshData();
-    if (window.setNavVisible) window.setNavVisible(false);
-    return () => {
-        if (window.setNavVisible) window.setNavVisible(true);
-    };
-  }, []);
-
-  const refreshData = async () => {
+  const refreshData = useCallback(async () => {
     try {
         const [settingsData, awgData] = await Promise.all([
             Api.get('/api/settings'),
@@ -67,14 +59,16 @@ export default function ObfuscationScreen() {
                 if (current.params === 'vpn-next-default') {
                     setParams({ jc: '3', jmin: '1', jmax: '3', s1: '0', s2: '0', s3: '0', s4: '0', h1: '1', h2: '2', h3: '3', h4: '4', i1: '<b 0xce...>', i2: '', i3: '', i4: '', i5: '' });
                 } else {
-                    const newParams = { ...params };
-                    current.params.split(',').forEach(part => {
-                        const pair = part.trim().split('=');
-                        if (pair.length === 2) {
-                            newParams[pair[0].toLowerCase()] = pair[1];
-                        }
+                    setParams(currentParams => {
+                        const newParams = { ...currentParams };
+                        current.params.split(',').forEach(part => {
+                            const pair = part.trim().split('=');
+                            if (pair.length === 2) {
+                                newParams[pair[0].toLowerCase()] = pair[1];
+                            }
+                        });
+                        return newParams;
                     });
-                    setParams(newParams);
                 }
             }
         }
@@ -84,7 +78,13 @@ export default function ObfuscationScreen() {
     } finally {
         setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    refreshData();
+    window.setNavVisible?.(false);
+    return () => window.setNavVisible?.(true);
+  }, [refreshData]);
 
   const updateSetting = async (key, value) => {
     setSettings(prev => ({ ...prev, [key]: value }));
@@ -110,7 +110,7 @@ export default function ObfuscationScreen() {
 
   const saveNewConfig = () => {
     if (!newConfigName) return;
-    const pStr = Object.entries(params).filter(([k,v]) => v !== '').map(([k, v]) => `${k.toUpperCase()}=${v}`).join(', ');
+    const pStr = Object.entries(params).filter(([, value]) => value !== '').map(([k, v]) => `${k.toUpperCase()}=${v}`).join(', ');
     Api.post('/api/awg', { name: newConfigName, params: pStr, junk_level: junkLevel }).then(() => {
         setShowSaveDialog(false);
         setNewConfigName('');
@@ -120,7 +120,7 @@ export default function ObfuscationScreen() {
 
   const updateCurrentProfile = (newParams, newJunkLevel) => {
     if (settings.obfuscation_config === 'vpn-next-default') return;
-    const pStr = Object.entries(newParams).filter(([k,v]) => v !== '').map(([k, v]) => `${k.toUpperCase()}=${v}`).join(', ');
+    const pStr = Object.entries(newParams).filter(([, value]) => value !== '').map(([k, v]) => `${k.toUpperCase()}=${v}`).join(', ');
     Api.post('/api/awg', {
         name: settings.obfuscation_config,
         params: pStr,

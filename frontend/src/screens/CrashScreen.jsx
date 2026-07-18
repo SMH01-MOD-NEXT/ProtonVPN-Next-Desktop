@@ -13,7 +13,7 @@ const CrashScreen = ({ error }) => {
                 .map(([file, content]) => `=== ${file} ===\n${content}\n`)
                 .join('\n');
             setLogs(logText);
-        } catch (err) {
+        } catch {
             setLogs("Could not connect to API to fetch logs.\nCheck if the backend process is running.");
         } finally {
             setIsCollecting(false);

@@ -5,7 +5,7 @@ import RefreshRounded from '@mui/icons-material/RefreshRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/dataContext';
 
 export default function CertSettingsScreen() {
     const navigate = useNavigate();

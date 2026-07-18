@@ -2,12 +2,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DnsRounded from '@mui/icons-material/DnsRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
-import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
 import MorphedLoader from '../components/MorphedLoader';
 import SaveRounded from '@mui/icons-material/SaveRounded';
 import RefreshRounded from '@mui/icons-material/RefreshRounded';
-import CloseRounded from '@mui/icons-material/CloseRounded';
-import AddRounded from '@mui/icons-material/AddRounded';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 

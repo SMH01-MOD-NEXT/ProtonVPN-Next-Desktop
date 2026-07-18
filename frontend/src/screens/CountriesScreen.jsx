@@ -11,7 +11,7 @@ import BottomSheet from '../components/BottomSheet';
 import { CountryUtils } from '../utils/CountryUtils';
 import { Api } from '../utils/Api';
 import { t } from '../i18n.js';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/dataContext';
 import { useNavigate } from 'react-router-dom';
 
 export default function CountriesScreen() {
@@ -159,20 +159,6 @@ export default function CountriesScreen() {
     setSheetView('servers');
   };
 
-  const LoadBar = ({ load }) => (
-    <div style={{ width: '40px', height: '4px', borderRadius: '2px', background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
-        <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${load}%` }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            style={{
-                height: '100%',
-                background: load > 80 ? 'var(--notification-error)' :
-                            load > 60 ? 'var(--notification-warning)' : 'var(--notification-success)'
-            }}
-        />
-    </div>
-  );
 
   const showInitialLoader = isServersLoading && servers.length === 0;
 

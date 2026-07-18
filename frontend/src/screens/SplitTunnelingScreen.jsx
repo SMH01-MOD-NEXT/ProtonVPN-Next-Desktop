@@ -10,7 +10,7 @@ import RadioButtonCheckedRounded from '@mui/icons-material/RadioButtonCheckedRou
 import RadioButtonUncheckedRounded from '@mui/icons-material/RadioButtonUncheckedRounded';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/dataContext';
 
 function SettingRowWithIcon({ icon: IconComponent, title, subtitle, onClick }) {
     return (

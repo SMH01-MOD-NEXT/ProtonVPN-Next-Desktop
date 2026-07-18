@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API_TOKEN } from '../utils/Api';
 import { t } from '../i18n.js';
@@ -45,7 +45,7 @@ export default function LoginScreen({ onLoginSuccess }) {
       } else {
         setStatus(data.status);
       }
-    } catch (e) {
+    } catch {
       setError("Failed to check login status");
       setStatus('error');
     }

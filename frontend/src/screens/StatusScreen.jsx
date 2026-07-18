@@ -7,12 +7,10 @@ import AutoGraphRounded from '@mui/icons-material/AutoGraphRounded';
 import SecurityRounded from '@mui/icons-material/SecurityRounded';
 import DnsRounded from '@mui/icons-material/DnsRounded';
 import VpnKeyRounded from '@mui/icons-material/VpnKeyRounded';
-import SouthRounded from '@mui/icons-material/SouthRounded';
-import NorthRounded from '@mui/icons-material/NorthRounded';
 import BarChartRounded from '@mui/icons-material/BarChartRounded';
 import PublicRounded from '@mui/icons-material/PublicRounded';
 import { t } from '../i18n.js';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/dataContext';
 import { FormatUtils } from '../utils/FormatUtils';
 
 export default function StatusScreen() {

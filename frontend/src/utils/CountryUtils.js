@@ -17,12 +17,12 @@ export const CountryUtils = {
       const validLocale = (locale && typeof locale === 'string' && locale.trim() !== '') ? locale.replace('_', '-') : navigator.language || 'en-US';
       const displayNames = new Intl.DisplayNames([validLocale], { type: 'region' });
       return displayNames.of(baseCode) || baseCode;
-    } catch (e) {
+    } catch {
       // If the provided locale is completely invalid, fallback to English
       try {
         const fallback = new Intl.DisplayNames(['en-US'], { type: 'region' });
         return fallback.of(baseCode) || baseCode;
-      } catch (e2) {
+      } catch {
         return baseCode;
       }
     }

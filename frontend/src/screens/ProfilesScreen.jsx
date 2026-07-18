@@ -18,7 +18,7 @@ import SecurityRounded from '@mui/icons-material/SecurityRounded';
 import SettingsRounded from '@mui/icons-material/SettingsRounded';
 import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
 import VpnKeyRounded from '@mui/icons-material/VpnKeyRounded';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/dataContext';
 import { Api } from '../utils/Api';
 import { CountryUtils } from '../utils/CountryUtils';
 import { t } from '../i18n.js';

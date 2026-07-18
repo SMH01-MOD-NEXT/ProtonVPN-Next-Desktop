@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useTheme } from '../components/ThemeProvider';
+import { useTheme } from '../components/themeContext';
 import { useNavigate } from 'react-router-dom';
 import AltRouteRounded from '@mui/icons-material/AltRouteRounded';
 import SecurityRounded from '@mui/icons-material/SecurityRounded';
@@ -13,15 +13,10 @@ import LanRounded from '@mui/icons-material/LanRounded';
 import InfoRounded from '@mui/icons-material/InfoRounded';
 import PaletteRounded from '@mui/icons-material/PaletteRounded';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
-import DeleteRounded from '@mui/icons-material/DeleteRounded';
-import AddRounded from '@mui/icons-material/AddRounded';
-import CloseRounded from '@mui/icons-material/CloseRounded';
-import PublicRounded from '@mui/icons-material/PublicRounded';
-import SettingsRounded from '@mui/icons-material/SettingsRounded';
 import BottomSheet from '../components/BottomSheet';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
-import { useData } from '../context/DataContext';
+import { useData } from '../context/dataContext';
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
