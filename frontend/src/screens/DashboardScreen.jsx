@@ -4,7 +4,6 @@ import ProtonLockFilled from '../components/icons/ProtonLockFilled';
 import ProtonLockOpenFilled from '../components/icons/ProtonLockOpenFilled';
 import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
-import FlashOnRounded from '@mui/icons-material/FlashOnRounded';
 import PublicRounded from '@mui/icons-material/PublicRounded';
 import AutoGraphRounded from '@mui/icons-material/AutoGraphRounded';
 import VisibilityRounded from '@mui/icons-material/VisibilityRounded';
@@ -156,7 +155,7 @@ export default function DashboardScreen() {
                   {vpnActive && connectedServer ? (
                     <img src={CountryUtils.getFlagUrl(connectedServer.country)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
                   ) : (
-                    vpnActive ? <PublicRounded style={{ fontSize: 20, color: "var(--notification-success)" }} /> : <FlashOnRounded style={{ fontSize: 20, color: "var(--brand-color)" }} />
+                    vpnActive ? <PublicRounded style={{ fontSize: 20, color: "var(--notification-success)" }} /> : <img src="/flags/fastest.svg" style={{ width: 30, height: 20 }} alt="" />
                   )}
                 </div>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -442,7 +441,7 @@ export default function DashboardScreen() {
                  border: strategy === 'best' ? '1px solid rgba(109, 74, 255, 0.3)' : '1px solid transparent', display: 'flex', alignItems: 'center', gap: '16px'
                }}>
                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(109, 74, 255, 0.1)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                    <FlashOnRounded style={{ fontSize: 20, color: "var(--brand-color)" }} />
+                    <img src="/flags/fastest.svg" style={{ width: 30, height: 20 }} alt="" />
                  </div>
                  <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '16px', fontWeight: 'bold' }}>{t('label_fastest_server')}</span>
