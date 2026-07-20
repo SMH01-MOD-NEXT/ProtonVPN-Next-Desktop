@@ -343,7 +343,6 @@ export default function ProfilesScreen() {
     </div>);
   } else {
     activeScreen = shell('list', <div className="screen-container profiles-screen android-profile-list-screen">
-      <div className="android-list-gradient" />
       <div className="screen-content"><main className="android-profiles-content">
         <div className="android-main-title"><h1>{t('profiles_title')}</h1><button className="android-primary-button desktop-create" onClick={() => openEditor()}><AddRounded />{t('profile_create')}</button></div>
         <AnimatePresence>{error && <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="profile-error">{error}</motion.div>}</AnimatePresence>
