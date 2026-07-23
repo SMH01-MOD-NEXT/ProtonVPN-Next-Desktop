@@ -13,10 +13,10 @@ import { t } from '../i18n.js';
 
 const LINKS = {
   github: 'https://github.com/SMH01-MIRRORS/ProtonVPN-Next-Desktop',
-  codeberg: 'https://codeberg.org/SMH01/ProtonVPN-Next-Desktop',
+  gitlab: 'https://gitlab.com/SMH01/pvpn-next-desktop',
   telegram: 'https://t.me/ProtonVPN_MOD',
   crowdin: 'https://crowdin.com/project/protonvpn-next',
-  license: 'https://codeberg.org/SMH01/ProtonVPN-Next-Desktop/src/branch/master/LICENSE',
+  license: 'https://gitlab.com/SMH01/pvpn-next-desktop/-/blob/master/LICENSE',
   privacy: 'https://github.com/SMH01-MIRRORS/ProtonVPN-Next-MIRROR/blob/protonvpn-next-dev/PRIVACY_POLICY.md',
   sentry: 'https://sentry.io/'
 };
@@ -25,10 +25,10 @@ function openExternal(url) {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-function CodebergIcon({ style }) {
+function GitLabIcon({ style }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" style={style}>
-      <path fill="currentColor" d="M12 1 3 5v14l9 4 9-4V5l-9-4Zm7 17.22-7 3.11-7-3.11V6.78l7-3.11 7 3.11v11.44ZM12 6.5 7 8.72v4.56l5 2.22 5-2.22V8.72L12 6.5Z" />
+      <path fill="currentColor" d="m22.65 14.39-1.5-4.69L12 2.13 2.85 9.7l-1.5 4.69a.84.84 0 0 0 .3.94L12 22.13l10.35-6.8a.84.84 0 0 0 .3-.94Z" />
     </svg>
   );
 }
@@ -143,7 +143,7 @@ export default function AboutScreen() {
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px' }}>
               <AboutLinkCard title={t('about_github')} icon={GitHub} url={LINKS.github} delay={0.05} />
-              <AboutLinkCard title={t('about_codeberg')} icon={CodebergIcon} url={LINKS.codeberg} delay={0.1} />
+              <AboutLinkCard title={t('about_codeberg')} icon={GitLabIcon} url={LINKS.gitlab} delay={0.1} />
               <AboutLinkCard title={t('about_telegram')} icon={Telegram} url={LINKS.telegram} delay={0.15} />
               <AboutLinkCard title={t('about_crowdin')} icon={TranslateRounded} url={LINKS.crowdin} delay={0.2} />
             </div>

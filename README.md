@@ -1,3 +1,22 @@
+> [!IMPORTANT]
+> **Project Transferred to GitLab / Проект перенесен на GitLab**
+>
+> **English:**
+> This project has moved from Codeberg to [GitLab](https://gitlab.com/SMH01/pvpn-next-desktop).
+>
+> **Reason:** We are migrating due to Codeberg's new restrictive policies regarding AI-generated content. As ProtonVPN-Next Desktop is a project 100% created and maintained by AI agents, it falls under the "Projects that are created by LLM agents in autonomous ways" and "Projects written and maintained with heavy use of LLMs" categories, which are now discouraged or prohibited on Codeberg.
+>
+> **GitLab URL:** [https://gitlab.com/SMH01/pvpn-next-desktop](https://gitlab.com/SMH01/pvpn-next-desktop)
+>
+> ---
+>
+> **Русский:**
+> Этот проект переехал с Codeberg на [GitLab](https://gitlab.com/SMH01/pvpn-next-desktop).
+>
+> **Причина:** Переезд связан с новой политикой Codeberg в отношении контента, созданного ИИ. Поскольку ProtonVPN-Next Desktop на 100% создан и поддерживается ИИ-агентами, он попадает под категории «Проекты, созданные LLM-агентами автономно» и «Проекты, написанные и поддерживаемые с активным использованием LLM», которые теперь ограничены на Codeberg.
+>
+> **Ссылка на GitLab:** [https://gitlab.com/SMH01/pvpn-next-desktop](https://gitlab.com/SMH01/pvpn-next-desktop)
+
 <div align="center">
   <img src="electron/icon.png" width="128" alt="ProtonVPN-Next Logo">
   <h1>ProtonVPN-Next Desktop</h1>
@@ -8,7 +27,7 @@
 
 **ProtonVPN-Next Desktop** is a pure UI shell designed to provide a stunning, seamless, and high-performance desktop experience. It communicates with the core `ProtonVPN-Next-CLI` via a local REST API, ensuring that the UI remains lightweight while the CLI handles all heavy lifting (VPN logic, authentication, and networking).
 
-> ⚠️ **Note**: This project contains **no VPN logic**. All core VPN features, protocols, and networking are implemented in the [`ProtonVPN-Next-CLI`](https://codeberg.org/smh01/ProtonVPN-Next-CLI) repository.
+> ⚠️ **Note**: This project contains **no VPN logic**. All core VPN features, protocols, and networking are implemented in the [`ProtonVPN-Next-CLI`](https://gitlab.com/SMH01/pvpn-next-cli) repository.
 
 ## 🛠 Tech Stack
 
@@ -25,8 +44,8 @@ You don't need to build the CLI binary to work on the UI. The app will automatic
 
 ```bash
 # Clone with submodules
-git clone --recursive https://codeberg.org/smh01/ProtonVPN-Next-Desktop.git
-cd ProtonVPN-Next-Desktop
+git clone --recursive https://gitlab.com/SMH01/pvpn-next-desktop.git
+cd pvpn-next-desktop
 
 # Start development server
 make dev
