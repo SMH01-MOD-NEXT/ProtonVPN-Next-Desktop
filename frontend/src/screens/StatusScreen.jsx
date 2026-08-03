@@ -77,19 +77,19 @@ export default function StatusScreen() {
                 <StatusRow
                   icon={BarChartRounded}
                   label={t('label_usage_today')}
-                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.summary.today.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.summary.today.tx)}`}
+                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.summary.today?.rx || 0)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.summary.today?.tx || 0)}`}
                 />
                 <div className="divider"></div>
                 <StatusRow
                   icon={BarChartRounded}
                   label={t('label_usage_month')}
-                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.summary.month.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.summary.month.tx)}`}
+                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.summary.month?.rx || 0)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.summary.month?.tx || 0)}`}
                 />
                 <div className="divider"></div>
                 <StatusRow
                   icon={BarChartRounded}
                   label={t('label_usage_year')}
-                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.summary.year.rx)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.summary.year.tx)}`}
+                  value={`↓ ${FormatUtils.formatBytes(displayStatus.stats.summary.year?.rx || 0)}  ↑ ${FormatUtils.formatBytes(displayStatus.stats.summary.year?.tx || 0)}`}
                 />
               </div>
             </>
