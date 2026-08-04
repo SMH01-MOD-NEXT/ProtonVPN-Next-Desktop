@@ -61,22 +61,46 @@ export default function DashboardScreen() {
   const handleQuickConnect = async () => {
     if (isConnecting) return;
     setLocalConnecting(true);
-    try { await Api.post('/api/vpn/connect', { server: 'default' }); } catch (error) { console.error('Quick connect failed:', error); }
-    setTimeout(() => setLocalConnecting(false), 1500);
+    try {
+      const res = await Api.post('/api/vpn/connect', { server: 'default' });
+      if (!res.success && res.error) {
+        alert(res.error);
+      }
+    } catch (error) {
+      console.error('Quick connect failed:', error);
+    } finally {
+      setLocalConnecting(false);
+    }
   };
 
   const handleDisconnect = async () => {
     if (isConnecting) return;
     setLocalConnecting(true);
-    try { await Api.post('/api/vpn/disconnect', {}); } catch (error) { console.error('Disconnect failed:', error); }
-    setTimeout(() => setLocalConnecting(false), 1500);
+    try {
+      const res = await Api.post('/api/vpn/disconnect', {});
+      if (!res.success && res.error) {
+        alert(res.error);
+      }
+    } catch (error) {
+      console.error('Disconnect failed:', error);
+    } finally {
+      setLocalConnecting(false);
+    }
   };
 
   const connectTo = async (serverId) => {
     if (isConnecting) return;
     setLocalConnecting(true);
-    try { await Api.post('/api/vpn/connect', { server: serverId }); } catch (error) { console.error('Server connection failed:', error); }
-    setTimeout(() => setLocalConnecting(false), 1500);
+    try {
+      const res = await Api.post('/api/vpn/connect', { server: serverId });
+      if (!res.success && res.error) {
+        alert(res.error);
+      }
+    } catch (error) {
+      console.error('Server connection failed:', error);
+    } finally {
+      setLocalConnecting(false);
+    }
   };
 
   const containerVariants = {
