@@ -117,7 +117,7 @@ export const DataProvider = ({ children }) => {
             try {
                 const data = JSON.parse(event.data);
                 if (data) {
-                    setVpnStatus(data);
+                    setVpnStatus(prev => ({ ...prev, ...data }));
                     // If vpn state changes to CONNECTED/DISCONNECTED, maybe refresh status/recents
                     if (data.vpn_state === 'CONNECTED' || data.vpn_state === 'DISCONNECTED') {
                         refreshStatus();
@@ -130,12 +130,19 @@ export const DataProvider = ({ children }) => {
         };
 
         eventSource.onerror = (err) => {
-            console.error("SSE Error:", err);
-            eventSource.close();
+            // EventSource reconnects automatically. Closing it here permanently
+            // froze the dashboard on the last state after a transient API restart.
+            console.error("SSE Error (reconnecting):", err);
         };
 
         return () => eventSource.close();
     }, [status?.logged_in, error, refreshStatus, refreshRecentServers]);
+
+    useEffect(() => {
+        if (!status?.logged_in || error) return;
+        const timer = setInterval(refreshStatus, 2000);
+        return () => clearInterval(timer);
+    }, [status?.logged_in, error, refreshStatus]);
 
     const value = {
         status,

@@ -20,7 +20,7 @@ import { CountryUtils } from '../utils/CountryUtils';
 import { FormatUtils } from '../utils/FormatUtils';
 
 export default function DashboardScreen() {
-  const { vpnStatus, recentServers, servers, status } = useData();
+  const { vpnStatus, recentServers, servers, status, refreshStatus } = useData();
   const [localConnecting, setLocalConnecting] = useState(false);
   const [showSelector, setShowSelector] = useState(false);
   const [statsSlide, setStatsSlide] = useState(0); // 0: Traffic, 1: Charts, 2: Usage
@@ -63,6 +63,7 @@ export default function DashboardScreen() {
     setLocalConnecting(true);
     try {
       const res = await Api.post('/api/vpn/connect', { server: 'default' });
+      await refreshStatus();
       if (!res.success && res.error) {
         alert(res.error);
       }
@@ -78,6 +79,7 @@ export default function DashboardScreen() {
     setLocalConnecting(true);
     try {
       const res = await Api.post('/api/vpn/disconnect', {});
+      await refreshStatus();
       if (!res.success && res.error) {
         alert(res.error);
       }
@@ -93,6 +95,7 @@ export default function DashboardScreen() {
     setLocalConnecting(true);
     try {
       const res = await Api.post('/api/vpn/connect', { server: serverId });
+      await refreshStatus();
       if (!res.success && res.error) {
         alert(res.error);
       }
