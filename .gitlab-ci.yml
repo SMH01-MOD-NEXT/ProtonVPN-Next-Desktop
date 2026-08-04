@@ -129,8 +129,8 @@ build:debian:
     - >-
       apt-get install -y --no-install-recommends
       build-essential debhelper devscripts dpkg-dev fakeroot golang-go make
-      python3 python3-venv python3-pip python3-cryptography python3-babel
-      ca-certificates curl git file iproute2 rpm
+      python3 python3-venv python3-pip python3-dev python3-cryptography python3-babel
+      libpython3-dev ca-certificates curl git file iproute2 rpm
     # Node 22: Debian stable ships a version older than what Vite requires.
     - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
     - apt-get install -y --no-install-recommends nodejs
@@ -191,8 +191,8 @@ build:fedora:
     - *helpers
     - >-
       dnf -y install rpm-build rpmdevtools systemd-rpm-macros golang make
-      python3 python3-pip python3-cryptography python3-babel
-      nodejs npm git iproute tar gzip findutils which
+      python3 python3-pip python3-devel python3-libs python3-cryptography python3-babel
+      nodejs npm git iproute tar gzip findutils which libxcrypt-compat
     - mkdir -p dist/fedora
   script:
     # rpmbuild wants a versioned tarball, so stage the CLI tree accordingly.
