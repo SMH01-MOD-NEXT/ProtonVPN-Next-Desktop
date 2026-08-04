@@ -1,0 +1,335 @@
+# GitLab CI/CD for ProtonVPN-Next Desktop (GUI + bundled CLI)
+#
+# Builds the CLI and the desktop app for every supported target and uploads every
+# produced binary to Telegram.
+#   linux : arch (.pacman), debian/ubuntu (.deb), fedora (.rpm), AppImage, nixos (nix build)
+#   windows: CLI .exe (onefile + onedir) and GUI NSIS installer + portable .exe
+#
+# R2 publishing and the AI changelog are intentionally not part of this pipeline yet.
+
+stages:
+  - pre-flight
+  - build
+  - deploy
+
+variables:
+  # The CLI lives in the ProtonVPN-Next-CLI submodule and is required by every build.
+  GIT_SUBMODULE_STRATEGY: recursive
+  GIT_SUBMODULE_FORCE_HTTPS: "true"
+  # Full history + tags: captions and package versions rely on `git describe`/tags.
+  GIT_DEPTH: "0"
+  GIT_FETCH_EXTRA_FLAGS: "--tags --force"
+  ELECTRON_CACHE: "${CI_PROJECT_DIR}/.cache/electron"
+  ELECTRON_BUILDER_CACHE: "${CI_PROJECT_DIR}/.cache/electron-builder"
+  npm_config_cache: "${CI_PROJECT_DIR}/.cache/npm"
+  npm_config_audit: "false"
+  npm_config_fund: "false"
+
+cache:
+  key: "${CI_JOB_NAME}-${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .cache/npm
+    - .cache/electron
+    - .cache/electron-builder
+
+# Run on the default branch, on tags, and on manual/web pipelines.
+.default-rules:
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# ---------------------------------------------------------------------------
+# Shared shell fragments
+# ---------------------------------------------------------------------------
+
+.helpers: &helpers |
+  # Build the CLI onefile binary, the Vite frontend and install electron deps.
+  # Mirrors BUILD_DESKTOP_PAYLOAD in scripts/lib/common.sh.
+  build_desktop_payload() {
+    (cd "$CI_PROJECT_DIR/ProtonVPN-Next-CLI" && make build-linux-bin)
+    mkdir -p "$CI_PROJECT_DIR/electron/resources"
+    cp "$CI_PROJECT_DIR/ProtonVPN-Next-CLI/dist/pvpn-next-linux" "$CI_PROJECT_DIR/electron/resources/pvpn-next"
+    chmod +x "$CI_PROJECT_DIR/electron/resources/pvpn-next"
+    cp "$CI_PROJECT_DIR/ProtonVPN-Next-CLI/icon.png" "$CI_PROJECT_DIR/electron/icon.png"
+    (cd "$CI_PROJECT_DIR/frontend" && npm install && npm run build)
+    rm -rf "$CI_PROJECT_DIR/electron/frontend"
+    mkdir -p "$CI_PROJECT_DIR/electron/frontend"
+    cp -r "$CI_PROJECT_DIR/frontend/dist" "$CI_PROJECT_DIR/electron/frontend/dist"
+    (cd "$CI_PROJECT_DIR/electron" && npm install)
+  }
+
+  # Standalone CLI binary shipped on its own (not only inside the GUI bundle).
+  collect_cli_binary() {
+    target="$1"
+    cp "$CI_PROJECT_DIR/ProtonVPN-Next-CLI/dist/pvpn-next-linux" \
+      "$CI_PROJECT_DIR/dist/$target/pvpn-next-cli-linux-x86_64" 2>/dev/null || true
+  }
+
+  checksums() {
+    find "$CI_PROJECT_DIR/dist" -type f ! -name '*.sha256' \
+      -exec sh -c 'sha256sum "$1" > "$1.sha256"' _ {} \;
+  }
+
+.artifacts: &artifacts
+  name: "${CI_JOB_NAME}-${CI_COMMIT_REF_SLUG}"
+  paths:
+    - dist/
+  expire_in: 1 week
+  when: always
+
+# ---------------------------------------------------------------------------
+# Pre-flight: fail fast when the Telegram secrets are missing or wrong
+# ---------------------------------------------------------------------------
+
+verify-secrets:
+  stage: pre-flight
+  image: python:3.13-slim
+  cache: {}
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  script:
+    - apt-get update -qq && apt-get install -y -qq curl > /dev/null
+    - |
+      missing=0
+      for var in TG_API_ID TG_API_HASH TG_BOT_TOKEN TG_CHAT_ID; do
+        eval "value=\${$var:-}"
+        if [ -z "$value" ]; then
+          echo "❌ $var is not set"
+          missing=1
+        else
+          echo "✅ $var is set"
+        fi
+      done
+      [ "$missing" -eq 0 ] || exit 1
+    - |
+      echo "Verifying Telegram bot token..."
+      TG_RESP=$(curl -s "https://api.telegram.org/bot${TG_BOT_TOKEN}/getMe")
+      if echo "$TG_RESP" | grep -q '"ok":true'; then
+        echo "✅ Telegram bot token verified"
+      else
+        echo "❌ Telegram bot token invalid: $TG_RESP"
+        exit 1
+      fi
+  rules: !reference [.default-rules, rules]
+
+# ---------------------------------------------------------------------------
+# Linux builds
+# ---------------------------------------------------------------------------
+
+build:debian:
+  stage: build
+  image: debian:stable
+  variables:
+    DEBIAN_FRONTEND: noninteractive
+  before_script:
+    - *helpers
+    - apt-get update -qq
+    - >-
+      apt-get install -y --no-install-recommends
+      build-essential debhelper devscripts dpkg-dev fakeroot golang-go make
+      python3 python3-venv python3-pip python3-cryptography python3-babel
+      ca-certificates curl git file iproute2 rpm
+    # Node 22: Debian stable ships a version older than what Vite requires.
+    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    - apt-get install -y --no-install-recommends nodejs
+    - mkdir -p dist/debian dist/appimage
+  script:
+    # CLI .deb (dpkg-buildpackage writes next to the source tree, so use a copy)
+    - rm -rf /tmp/cli-deb && mkdir -p /tmp/cli-deb/pvpn-next
+    - cp -r ProtonVPN-Next-CLI/. /tmp/cli-deb/pvpn-next/
+    - rm -rf /tmp/cli-deb/pvpn-next/.git /tmp/cli-deb/pvpn-next/dist /tmp/cli-deb/pvpn-next/build
+    - (cd /tmp/cli-deb/pvpn-next && dpkg-buildpackage -us -uc -b)
+    - cp /tmp/cli-deb/*.deb dist/debian/ 2>/dev/null || true
+    # Desktop .deb + AppImage
+    - build_desktop_payload
+    - collect_cli_binary debian
+    - (cd electron && npm run dist-deb)
+    - cp electron/dist/*.deb dist/debian/ 2>/dev/null || true
+    - (cd electron && npm run dist)
+    - cp electron/dist/*.AppImage dist/appimage/ 2>/dev/null || true
+    - checksums
+    - ls -lR dist
+  artifacts: *artifacts
+  rules: !reference [.default-rules, rules]
+
+build:arch:
+  stage: build
+  image: archlinux:latest
+  before_script:
+    - *helpers
+    - >-
+      pacman -Syu --noconfirm --needed base-devel git go make python python-pip
+      nodejs npm python-cryptography python-babel iproute2 fakeroot sudo
+    - mkdir -p dist/arch
+  script:
+    # makepkg refuses to run as root, so build the CLI package as a normal user.
+    - id -u builder >/dev/null 2>&1 || useradd -m builder
+    - echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+    - rm -rf /tmp/cli-pkg && mkdir -p /tmp/cli-pkg
+    - cp ProtonVPN-Next-CLI/PKGBUILD ProtonVPN-Next-CLI/pvpn-next-cli.install /tmp/cli-pkg/
+    - chown -R builder:builder /tmp/cli-pkg
+    - >-
+      su builder -c 'cd /tmp/cli-pkg && makepkg --syncdeps --noconfirm --nocheck'
+      || echo '[WARN] CLI PKGBUILD build failed (it fetches sources from git); continuing with the desktop package'
+    - cp /tmp/cli-pkg/*.pkg.tar.* dist/arch/ 2>/dev/null || true
+    - build_desktop_payload
+    - collect_cli_binary arch
+    - (cd electron && npm run dist-pacman)
+    - cp electron/dist/*.pacman dist/arch/ 2>/dev/null || true
+    - checksums
+    - ls -lR dist
+  artifacts: *artifacts
+  rules: !reference [.default-rules, rules]
+
+build:fedora:
+  stage: build
+  image: fedora:latest
+  before_script:
+    - *helpers
+    - >-
+      dnf -y install rpm-build rpmdevtools systemd-rpm-macros golang make
+      python3 python3-pip python3-cryptography python3-babel
+      nodejs npm git iproute tar gzip findutils which
+    - mkdir -p dist/fedora
+  script:
+    # rpmbuild wants a versioned tarball, so stage the CLI tree accordingly.
+    - VERSION=$(grep -m1 '^Version:' ProtonVPN-Next-CLI/packaging/pvpn-next.spec | awk '{print $2}')
+    - rpmdev-setuptree
+    - rm -rf /tmp/rpmsrc && mkdir -p "/tmp/rpmsrc/pvpn-next-$VERSION"
+    - cp -r ProtonVPN-Next-CLI/. "/tmp/rpmsrc/pvpn-next-$VERSION/"
+    - rm -rf "/tmp/rpmsrc/pvpn-next-$VERSION/.git" "/tmp/rpmsrc/pvpn-next-$VERSION/dist" "/tmp/rpmsrc/pvpn-next-$VERSION/build"
+    - tar -C /tmp/rpmsrc -czf "$HOME/rpmbuild/SOURCES/pvpn-next-$VERSION.tar.gz" "pvpn-next-$VERSION"
+    - rpmbuild -bb ProtonVPN-Next-CLI/packaging/pvpn-next.spec
+    - find "$HOME/rpmbuild/RPMS" -name '*.rpm' -exec cp {} dist/fedora/ \;
+    - build_desktop_payload
+    - collect_cli_binary fedora
+    - (cd electron && npm run dist-rpm)
+    - cp electron/dist/*.rpm dist/fedora/ 2>/dev/null || true
+    - checksums
+    - ls -lR dist
+  artifacts: *artifacts
+  rules: !reference [.default-rules, rules]
+
+# NixOS: the CLI is built from the flake, the GUI is consumed as an AppImage
+# (see build-nixos.sh), so we ship the CLI closure plus the Nix expressions.
+build:nixos:
+  stage: build
+  image: nixos/nix:latest
+  cache: {}
+  variables:
+    NIX_CONFIG: "experimental-features = nix-command flakes"
+  before_script:
+    - nix-env -iA nixpkgs.gnutar nixpkgs.gzip nixpkgs.coreutils || true
+    - mkdir -p dist/nixos
+  script:
+    - (cd ProtonVPN-Next-CLI && nix build .#default --print-build-logs --out-link "$CI_PROJECT_DIR/dist/nixos/pvpn-next-cli")
+    - tar -C dist/nixos -czhf dist/nixos/pvpn-next-cli-nixos-x86_64.tar.gz pvpn-next-cli
+    - rm -f dist/nixos/pvpn-next-cli
+    - cp build-nixos.sh dist/nixos/ 2>/dev/null || true
+    - find dist -type f ! -name '*.sha256' -exec sh -c 'sha256sum "$1" > "$1.sha256"' _ {} \;
+    - ls -lR dist
+  # The flake build depends on upstream inputs, so never block the pipeline on it.
+  allow_failure: true
+  artifacts: *artifacts
+  rules: !reference [.default-rules, rules]
+
+# ---------------------------------------------------------------------------
+# Windows builds
+# ---------------------------------------------------------------------------
+
+# The CLI is cross-compiled through Dockerfile.windows (pywine), which needs a
+# real Docker daemon, hence docker-in-docker for this job only.
+build:windows-cli:
+  stage: build
+  image: docker:28
+  services:
+    - docker:28-dind
+  cache: {}
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_HOST: "tcp://docker:2376"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "/certs/client"
+    DOCKER_BUILDKIT: "1"
+  before_script:
+    - apk add --no-cache git make bash
+    - docker info
+  script:
+    - cd ProtonVPN-Next-CLI
+    - docker build --build-arg NPROCS=$(nproc) -f Dockerfile.windows --output dist/ .
+    - cd "$CI_PROJECT_DIR"
+    - mkdir -p dist/windows
+    - cp ProtonVPN-Next-CLI/dist/pvpn-next-windows.exe dist/windows/pvpn-next-cli-windows-x86_64.exe
+    - ls -lR ProtonVPN-Next-CLI/dist
+  artifacts:
+    name: "${CI_JOB_NAME}-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - dist/
+      - ProtonVPN-Next-CLI/dist/
+    expire_in: 1 week
+    when: always
+  rules: !reference [.default-rules, rules]
+
+# electronuserland/builder:wine ships node + wine, which electron-builder needs
+# to produce the NSIS installer from Linux.
+build:windows-gui:
+  stage: build
+  image: electronuserland/builder:wine
+  needs:
+    - job: build:windows-cli
+      artifacts: true
+  script:
+    - mkdir -p dist/windows electron/resources
+    - cp ProtonVPN-Next-CLI/dist/pvpn-next-windows.exe electron/resources/pvpn-next.exe
+    - rm -rf electron/resources/pvpn-next
+    - cp -r ProtonVPN-Next-CLI/dist/pvpn-next electron/resources/pvpn-next
+    - cp ProtonVPN-Next-CLI/icon.ico electron/icon.ico
+    - (cd frontend && npm install && npm run build)
+    - rm -rf electron/frontend && mkdir -p electron/frontend
+    - cp -r frontend/dist electron/frontend/dist
+    - (cd electron && npm install && npm run dist-windows)
+    - cp electron/dist/*.exe dist/windows/ 2>/dev/null || true
+    - find dist -type f ! -name '*.sha256' -exec sh -c 'sha256sum "$1" > "$1.sha256"' _ {} \;
+    - ls -lR dist
+  artifacts: *artifacts
+  rules: !reference [.default-rules, rules]
+
+# ---------------------------------------------------------------------------
+# Deploy: push every binary to Telegram
+# ---------------------------------------------------------------------------
+
+upload-telegram:
+  stage: deploy
+  image: python:3.13-slim
+  cache: {}
+  variables:
+    GIT_SUBMODULE_STRATEGY: none
+  needs:
+    - job: build:debian
+      artifacts: true
+      optional: true
+    - job: build:arch
+      artifacts: true
+      optional: true
+    - job: build:fedora
+      artifacts: true
+      optional: true
+    - job: build:nixos
+      artifacts: true
+      optional: true
+    - job: build:windows-cli
+      artifacts: true
+      optional: true
+    - job: build:windows-gui
+      artifacts: true
+      optional: true
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git > /dev/null
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    - pip install --quiet telethon
+  script:
+    - ls -lR dist || true
+    - python scripts/upload_telegram.py
+  rules: !reference [.default-rules, rules]
