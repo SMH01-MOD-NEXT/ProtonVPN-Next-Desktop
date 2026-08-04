@@ -2,7 +2,7 @@
 #
 # Builds the CLI and the desktop app for every supported target and uploads every
 # produced binary to Telegram.
-#   linux : arch (.pacman), debian/ubuntu (.deb), fedora (.rpm), AppImage, nixos (nix build)
+#   linux : arch (.pkg.tar.*), debian/ubuntu (.deb), fedora (.rpm), AppImage, nixos (nix build)
 #   windows: CLI .exe (onefile + onedir) and GUI NSIS installer + portable .exe
 #
 # R2 publishing and the AI changelog are intentionally not part of this pipeline yet.
@@ -60,11 +60,10 @@ cache:
     (cd "$CI_PROJECT_DIR/electron" && npm install)
   }
 
-  # Standalone CLI binary shipped on its own (not only inside the GUI bundle).
-  collect_cli_binary() {
-    target="$1"
-    cp "$CI_PROJECT_DIR/ProtonVPN-Next-CLI/dist/pvpn-next-linux" \
-      "$CI_PROJECT_DIR/dist/$target/pvpn-next-cli-linux-x86_64" 2>/dev/null || true
+  # CLI version, taken from the RPM spec so every distro packages the same one.
+  cli_version() {
+    grep -m1 '^Version:' "$CI_PROJECT_DIR/ProtonVPN-Next-CLI/packaging/pvpn-next.spec" \
+      | awk '{print $2}'
   }
 
   checksums() {
@@ -144,7 +143,6 @@ build:debian:
     - cp /tmp/cli-deb/*.deb dist/debian/ 2>/dev/null || true
     # Desktop .deb + AppImage
     - build_desktop_payload
-    - collect_cli_binary debian
     - (cd electron && npm run dist-deb)
     - cp electron/dist/*.deb dist/debian/ 2>/dev/null || true
     - (cd electron && npm run dist)
@@ -169,17 +167,25 @@ build:arch:
     - id -u builder >/dev/null 2>&1 || useradd -m builder
     # Quoted: an unquoted "NOPASSWD: ALL" makes YAML parse this item as a mapping.
     - "echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder"
-    - rm -rf /tmp/cli-pkg && mkdir -p /tmp/cli-pkg
+    - rm -rf /tmp/cli-pkg && mkdir -p /tmp/cli-pkg/src/pvpn-next-cli
     - cp ProtonVPN-Next-CLI/PKGBUILD ProtonVPN-Next-CLI/pvpn-next-cli.install /tmp/cli-pkg/
+    # Package the checked-out submodule instead of cloning the sources again: the
+    # package then matches this commit and no git credentials are needed.
+    - cp -r ProtonVPN-Next-CLI/. /tmp/cli-pkg/src/pvpn-next-cli/
+    - rm -rf /tmp/cli-pkg/src/pvpn-next-cli/.git /tmp/cli-pkg/src/pvpn-next-cli/dist /tmp/cli-pkg/src/pvpn-next-cli/build
+    - sed -i "s|^source=.*|source=()|; s|^md5sums=.*|md5sums=()|; s|^pkgver=.*|pkgver=$(cli_version)|" /tmp/cli-pkg/PKGBUILD
     - chown -R builder:builder /tmp/cli-pkg
-    - >-
-      su builder -c 'cd /tmp/cli-pkg && makepkg --syncdeps --noconfirm --nocheck'
-      || echo '[WARN] CLI PKGBUILD build failed (it fetches sources from git); continuing with the desktop package'
-    - cp /tmp/cli-pkg/*.pkg.tar.* dist/arch/ 2>/dev/null || true
+    - su builder -c 'cd /tmp/cli-pkg && makepkg --syncdeps --noconfirm --nocheck --noextract'
+    - cp /tmp/cli-pkg/*.pkg.tar.* dist/arch/
     - build_desktop_payload
-    - collect_cli_binary arch
     - (cd electron && npm run dist-pacman)
-    - cp electron/dist/*.pacman dist/arch/ 2>/dev/null || true
+    # electron-builder gives fpm's pacman output a ".pacman" extension, which is
+    # not a real Arch package name; the target compresses with xz.
+    - |
+      for f in electron/dist/*.pacman; do
+        [ -e "$f" ] || continue
+        mv "$f" "dist/arch/$(basename "$f" .pacman)-1-x86_64.pkg.tar.xz"
+      done
     - checksums
     - ls -lR dist
   artifacts: *artifacts
@@ -206,7 +212,6 @@ build:fedora:
     - rpmbuild -bb ProtonVPN-Next-CLI/packaging/pvpn-next.spec
     - find "$HOME/rpmbuild/RPMS" -name '*.rpm' -exec cp {} dist/fedora/ \;
     - build_desktop_payload
-    - collect_cli_binary fedora
     - (cd electron && npm run dist-rpm)
     - cp electron/dist/*.rpm dist/fedora/ 2>/dev/null || true
     - checksums
@@ -229,7 +234,6 @@ build:nixos:
     - (cd ProtonVPN-Next-CLI && nix build .#default --print-build-logs --out-link "$CI_PROJECT_DIR/dist/nixos/pvpn-next-cli")
     - tar -C dist/nixos -czhf dist/nixos/pvpn-next-cli-nixos-x86_64.tar.gz pvpn-next-cli
     - rm -f dist/nixos/pvpn-next-cli
-    - cp build-nixos.sh dist/nixos/ 2>/dev/null || true
     - find dist -type f ! -name '*.sha256' -exec sh -c 'sha256sum "$1" > "$1.sha256"' _ {} \;
     - ls -lR dist
   # The flake build depends on upstream inputs, so never block the pipeline on it.

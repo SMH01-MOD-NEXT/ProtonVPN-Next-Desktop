@@ -3,7 +3,7 @@
 
 All artifacts are expected under ``dist/<target>/`` (see .gitlab-ci.yml):
 
-    dist/arch/*.pkg.tar.zst, *.pacman
+    dist/arch/*.pkg.tar.zst, *.pkg.tar.xz
     dist/debian/*.deb
     dist/fedora/*.rpm
     dist/appimage/*.AppImage
@@ -58,7 +58,6 @@ BINARY_SUFFIXES = (
     ".appimage",
     ".deb",
     ".rpm",
-    ".pacman",
     ".exe",
     ".zst",
     ".xz",
@@ -66,6 +65,9 @@ BINARY_SUFFIXES = (
     ".zip",
     ".msi",
 )
+
+# Build scripts and metadata sometimes end up in dist/; never ship those.
+IGNORED_SUFFIXES = (".sha256", ".sh", ".py", ".txt", ".md", ".json", ".yml", ".spec")
 
 TARGET_LABELS = {
     "arch": "Arch Linux",
@@ -93,12 +95,12 @@ def commit_summary() -> str:
 
 
 def is_binary(path: Path) -> bool:
-    if not path.is_file() or path.suffix == ".sha256":
+    if not path.is_file() or path.suffix.lower() in IGNORED_SUFFIXES:
         return False
     if path.suffix.lower() in BINARY_SUFFIXES:
         return True
-    # Extension-less PyInstaller output such as pvpn-next-cli-linux-x86_64.
-    return os.access(path, os.X_OK)
+    # Extension-less PyInstaller output such as pvpn-next-linux.
+    return path.name.startswith("pvpn-next") and os.access(path, os.X_OK)
 
 
 def collect_files() -> list[Path]:
@@ -126,10 +128,22 @@ def human_size(num_bytes: int) -> str:
     return f"{size:.1f} GiB"
 
 
+def artifact_kind(path: Path) -> str:
+    """GUI or CLI, based on the package name rather than the directory.
+
+    Desktop packages carry the electron package name ("protonvpn-next-desktop")
+    or the product name ("ProtonVPN-Next"); CLI packages are plain "pvpn-next".
+    """
+    name = path.name.lower()
+    if "protonvpn-next" in name or path.suffix.lower() == ".appimage":
+        return "GUI, portable" if "portable" in name else "GUI"
+    return "CLI"
+
+
 def build_caption(path: Path) -> str:
     target = path.parent.name if path.parent != DIST_DIR else "other"
     label = TARGET_LABELS.get(target, target)
-    kind = "CLI" if "cli" in path.name.lower() else "GUI"
+    kind = artifact_kind(path)
     checksum = read_checksum(path)
 
     lines = [
