@@ -166,7 +166,8 @@ build:arch:
   script:
     # makepkg refuses to run as root, so build the CLI package as a normal user.
     - id -u builder >/dev/null 2>&1 || useradd -m builder
-    - echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+    # Quoted: an unquoted "NOPASSWD: ALL" makes YAML parse this item as a mapping.
+    - "echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder"
     - rm -rf /tmp/cli-pkg && mkdir -p /tmp/cli-pkg
     - cp ProtonVPN-Next-CLI/PKGBUILD ProtonVPN-Next-CLI/pvpn-next-cli.install /tmp/cli-pkg/
     - chown -R builder:builder /tmp/cli-pkg
