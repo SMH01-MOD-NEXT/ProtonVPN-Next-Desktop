@@ -162,6 +162,7 @@ build:arch:
     - >-
       pacman -Syu --noconfirm --needed base-devel git go make python python-pip
       nodejs npm python-cryptography python-babel iproute2 fakeroot sudo
+      libxcrypt-compat
     - mkdir -p dist/arch
   script:
     # makepkg refuses to run as root, so build the CLI package as a normal user.
