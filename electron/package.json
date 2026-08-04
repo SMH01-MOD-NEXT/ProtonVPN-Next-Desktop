@@ -1,7 +1,9 @@
 {
-  "name": "electron",
-  "version": "1.0.0",
+  "name": "protonvpn-next-desktop",
+  "version": "1.1.0",
   "description": "ProtonVPN-Next Desktop GUI",
+  "homepage": "https://gitlab.com/SMH01/pvpn-next-desktop",
+  "author": "SMH01 <vpn-next@outlook.com>",
   "main": "main.js",
   "dependencies": {
     "@sentry/electron": "^7.15.0"
@@ -101,8 +103,7 @@
     }
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "license": "GPL-3.0-or-later",
   "devDependencies": {
     "electron": "^43.1.0",
     "electron-builder": "^26.15.3"
