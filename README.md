@@ -67,6 +67,20 @@ make build-windows
 
 *Note: The Windows build uses Docker (`pywine`) for cross-compilation from Linux.*
 
+### Linux passwordless networking service
+
+Linux builds include an optional restricted systemd broker. It accepts only validated VPN connect/disconnect requests over a protected Unix socket and replaces the old unsafe `NOPASSWD` sudo/doas recommendation.
+
+After building the standalone CLI, install it once with your preferred elevation tool:
+
+```bash
+sudo ProtonVPN-Next-CLI/dist/pvpn-next-linux install-service --user "$USER"
+# or: doas ...
+# or: run0 ...
+```
+
+Log out and back in once. Desktop and CLI will then use the broker automatically and fall back to an interactive password when it is unavailable. NixOS, Arch and Debian/Ubuntu instructions are in [`ProtonVPN-Next-CLI/docs/linux-privileged-service.md`](ProtonVPN-Next-CLI/docs/linux-privileged-service.md).
+
 ## 📜 License
 
 This project is licensed under the **GPLv3** License. See the [LICENSE](LICENSE) file for more details.
