@@ -286,11 +286,12 @@ const translations = {
         "desc_fastest_server": "Automatically connect to the lowest load server",
         "desc_recent_connections": "Connect to your last used location",
         "sudo_modal_title": "Authentication Required",
-        "sudo_modal_desc": "To connect to the VPN, elevated privileges are required. Please enter your `sudo` or `doas` password. For NixOS, ensure the wrapper script is configured.",
+        "sudo_modal_desc": "The restricted system service is unavailable. Enter your sudo or doas password to connect this time.",
         "sudo_modal_password_hint": "Password",
         "sudo_modal_btn": "Authenticate",
-        "sudo_modal_passwordless_title": "Enable Passwordless Mode",
-        "sudo_modal_passwordless_desc": "Tired of entering your password? Run this command in your terminal to allow passwordless connections:"
+        "sudo_modal_nixos_title": "NixOS system service setup",
+        "sudo_modal_nixos_desc": "Import the PVPN Next flake module, then enable the hardened service and list the users allowed to connect:",
+        "sudo_modal_nixos_apply": "Add pvpn-next.nixosModules.default to your modules list, replace your-user, run sudo nixos-rebuild switch --flake .#my-host, then log out and back in once."
     },
     "ru": {
         "settings_split_tunneling_desc": "Маршрутизировать приложения или IP вне VPN",
@@ -579,11 +580,12 @@ const translations = {
         "desc_fastest_server": "Автоматическое подключение к серверу с наименьшей нагрузкой",
         "desc_recent_connections": "Подключиться к последней использованной локации",
         "sudo_modal_title": "Требуется авторизация",
-        "sudo_modal_desc": "Для подключения к VPN требуются повышенные привилегии. Введите пароль от `sudo` или `doas`. Для пользователей NixOS: убедитесь, что настроен wrapper скрипт.",
+        "sudo_modal_desc": "Ограниченный системный сервис недоступен. Введите пароль sudo или doas, чтобы подключиться в этот раз.",
         "sudo_modal_password_hint": "Пароль",
         "sudo_modal_btn": "Авторизоваться",
-        "sudo_modal_passwordless_title": "Включить режим без пароля",
-        "sudo_modal_passwordless_desc": "Надоело вводить пароль каждый раз? Выполните эту команду в терминале, чтобы разрешить подключение без пароля:"
+        "sudo_modal_nixos_title": "Настройка системного сервиса в NixOS",
+        "sudo_modal_nixos_desc": "Подключите flake-модуль PVPN Next, затем включите защищённый сервис и перечислите пользователей, которым разрешено подключение:",
+        "sudo_modal_nixos_apply": "Добавьте pvpn-next.nixosModules.default в список modules, замените your-user, выполните sudo nixos-rebuild switch --flake .#my-host и один раз перезайдите в систему."
     },
     "be": {
         "settings_split_tunneling_desc": "Route specific apps or IPs outside VPN",
