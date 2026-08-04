@@ -179,7 +179,7 @@ export default function DashboardScreen() {
                   {vpnActive && connectedServer ? (
                     <img src={CountryUtils.getFlagUrl(connectedServer.country)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
                   ) : (
-                    vpnActive ? <PublicRounded style={{ fontSize: 20, color: "var(--notification-success)" }} /> : <img src="/flags/fastest.svg" style={{ width: 30, height: 20 }} alt="" />
+                    vpnActive ? <PublicRounded style={{ fontSize: 20, color: "var(--notification-success)" }} /> : <img src="flags/fastest.svg" style={{ width: 30, height: 20 }} alt="" />
                   )}
                 </div>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -465,7 +465,7 @@ export default function DashboardScreen() {
                  border: strategy === 'best' ? '1px solid rgba(109, 74, 255, 0.3)' : '1px solid transparent', display: 'flex', alignItems: 'center', gap: '16px'
                }}>
                  <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(109, 74, 255, 0.1)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/flags/fastest.svg" style={{ width: 30, height: 20 }} alt="" />
+                    <img src="flags/fastest.svg" style={{ width: 30, height: 20 }} alt="" />
                  </div>
                  <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '16px', fontWeight: 'bold' }}>{t('label_fastest_server')}</span>
