@@ -9,6 +9,9 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --linux AppImage",
+    "dist-deb": "electron-builder --linux deb",
+    "dist-rpm": "electron-builder --linux rpm",
+    "dist-pacman": "electron-builder --linux pacman",
     "dist-windows": "electron-builder --win"
   },
   "build": {
@@ -35,7 +38,49 @@
     "linux": {
       "target": "AppImage",
       "icon": "icon.png",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "category": "Network",
+      "maintainer": "SMH01 <vpn-next@outlook.com>",
+      "description": "ProtonVPN-Next desktop client with native AmneziaWG support"
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libsecret-1-0",
+        "iproute2"
+      ]
+    },
+    "rpm": {
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libXScrnSaver",
+        "libXtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libsecret",
+        "iproute"
+      ]
+    },
+    "pacman": {
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libxss",
+        "libxtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libsecret",
+        "iproute2"
+      ]
     },
     "win": {
       "icon": "icon.ico",

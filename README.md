@@ -67,6 +67,39 @@ make build-windows
 
 *Note: The Windows build uses Docker (`pywine`) for cross-compilation from Linux.*
 
+### Distribution packages (Docker based)
+
+The scripts in the project root build both the CLI package and the desktop package for a given distribution. Everything happens inside containers, so nothing is installed on the host. Artifacts land in `dist/<target>/`.
+
+```bash
+./build-arch.sh          # pacman packages (archlinux container)
+./build-debian.sh        # .deb packages (debian:stable, --image ubuntu:24.04 also works)
+./build-fedora.sh        # .rpm packages (fedora:latest)
+./build-nixos.sh         # CLI flake build + Nix expressions for the AppImage
+./build-all.sh           # all of the above, with a summary at the end
+./build-all.sh arch nixos # only selected targets
+```
+
+`build-arch.sh` and `build-nixos.sh` also accept `--no-docker` to build with the host toolchain instead.
+
+Each package creates the `pvpn-next` group and enables the privileged broker, so after installing add yourself once:
+
+```bash
+sudo usermod -aG pvpn-next "$USER"   # then log out and back in
+```
+
+### Connection verification (handshake)
+
+The app reports **Connected** only after the server answers an AmneziaWG handshake. If no response arrives within the timeout (5 s by default, 3–30 s configurable), the client reconnects automatically. The same watchdog covers DPI resets during a session: AmneziaWG starts a fresh handshake, and if it stays unanswered past the timeout the tunnel is rebuilt.
+
+Settings → Connection → Connection verification, or from the CLI:
+
+```bash
+pvpn-next verification show
+pvpn-next verification mode handshake   # or: disabled
+pvpn-next verification timeout 5
+```
+
 ### Linux passwordless networking service
 
 Linux builds include an optional restricted systemd broker. It accepts only validated VPN connect/disconnect requests over a protected Unix socket and replaces the old unsafe `NOPASSWD` sudo/doas recommendation.

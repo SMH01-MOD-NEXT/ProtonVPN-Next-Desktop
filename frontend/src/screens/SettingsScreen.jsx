@@ -3,6 +3,7 @@ import { useTheme } from '../components/themeContext';
 import { useNavigate } from 'react-router-dom';
 import AltRouteRounded from '@mui/icons-material/AltRouteRounded';
 import SecurityRounded from '@mui/icons-material/SecurityRounded';
+import VerifiedUserRounded from '@mui/icons-material/VerifiedUserRounded';
 import AutorenewRounded from '@mui/icons-material/AutorenewRounded';
 import CloudSyncRounded from '@mui/icons-material/CloudSyncRounded';
 import NumbersRounded from '@mui/icons-material/NumbersRounded';
@@ -137,6 +138,19 @@ export default function SettingsScreen() {
                         <span className="setting-desc" style={{ color: bypassStrategy !== '0' ? 'var(--brand-color)' : 'var(--text-weak)' }}>{currentBypassName}</span>
                     </div>
                     {!vpnActive && <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />}
+                    </div>
+                    <div className="divider"></div>
+                    <div className="setting-row" onClick={() => navigate('/settings/verification')}>
+                    <div className={`setting-icon${settings.connection_verification_mode !== 'disabled' ? ' selected' : ''}`}><VerifiedUserRounded /></div>
+                    <div className="setting-text">
+                        <span className="setting-title">{t('verification_title')}</span>
+                        <span className="setting-desc">
+                          {settings.connection_verification_mode === 'disabled'
+                            ? t('verification_mode_disabled')
+                            : `${t('verification_mode_handshake')} · ${t('verification_timeout_value', settings.handshake_timeout_seconds || '5')}`}
+                        </span>
+                    </div>
+                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
                     </div>
                     <div className="divider"></div>
                     <div className="setting-row" onClick={() => navigate('/settings/port')}>

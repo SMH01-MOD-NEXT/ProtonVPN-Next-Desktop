@@ -15,6 +15,7 @@ import ProtocolScreen from './screens/ProtocolScreen';
 import ObfuscationScreen from './screens/ObfuscationScreen';
 import StatusScreen from './screens/StatusScreen';
 import PortSelectionScreen from './screens/PortSelectionScreen';
+import VerificationScreen from './screens/VerificationScreen';
 import CrashScreen from './screens/CrashScreen';
 import CertSettingsScreen from './screens/CertSettingsScreen';
 import AboutScreen from './screens/AboutScreen';
@@ -66,6 +67,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/obfuscation" element={loggedIn ? <ObfuscationScreen /> : <Navigate to="/" />} />
               <Route path="/settings/status" element={loggedIn ? <StatusScreen /> : <Navigate to="/" />} />
               <Route path="/settings/port" element={loggedIn ? <PortSelectionScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/verification" element={loggedIn ? <VerificationScreen /> : <Navigate to="/" />} />
               <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/about" element={loggedIn ? <AboutScreen /> : <Navigate to="/" />} />
               <Route path="/settings/split" element={loggedIn ? <SplitTunnelingScreen /> : <Navigate to="/" />} />
