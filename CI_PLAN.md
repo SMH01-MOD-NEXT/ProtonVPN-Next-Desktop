@@ -16,9 +16,10 @@ based on Telethon + bot token, `GIT_DEPTH: 0`.
    - Native container builds instead of the local `build-*.sh` docker wrappers
      (GitLab already gives us a container per job, so docker-in-docker is only used for
      the Windows CLI cross-build, which requires `Dockerfile.windows`/pywine).
-   - Shared YAML anchor `.desktop-payload` = CLI onefile binary + Vite frontend +
-     `npm install` in `electron/`, mirroring `BUILD_DESKTOP_PAYLOAD` in
-     `scripts/lib/common.sh`.
+   - **Single source of truth:** every job sources `scripts/lib/common.sh` and calls the
+     same functions the local scripts call (`install_deps_*`, `build_cli_pkg_*`,
+     `build_desktop_payload`, `rename_pacman_artifacts`, `checksums`). Distro packages and
+     packaging steps are never written into `.gitlab-ci.yml`.
    - Jobs:
      - `build:arch` (`archlinux:latest`): CLI `PKGBUILD` via `makepkg` (non-root `builder`
        user) + desktop `.pacman`.
@@ -37,6 +38,26 @@ based on Telethon + bot token, `GIT_DEPTH: 0`.
        Telegram via a bot (Telethon, in-memory `StringSession`), with a commit/tag caption.
 5. [x] Add `docs/CI_SECRETS.md` documenting the required CI/CD variables.
 6. [x] Validate the YAML locally, commit with a `ci:` prefix.
+
+## Packaging fixes
+
+All of the following live in `scripts/lib/common.sh` (or in the packaging files themselves),
+so `./build-arch.sh`, `./build-debian.sh`, `./build-fedora.sh` and the pipeline install and
+run exactly the same things.
+
+- **`libcrypt.so.1`** - electron-builder packages `.deb`/`.rpm`/pacman through fpm, whose
+  bundled ruby is linked against `libcrypt.so.1`. Arch and Fedora need `libxcrypt-compat`,
+  Debian needs `libcrypt1`; without it fpm dies with "fpm process failed 127".
+- **Shared libpython** - PyInstaller needs `python3-dev` + `libpython3-dev` on Debian and
+  `python3-devel` + `python3-libs` on Fedora.
+- **CLI Arch package** - built from the checked-out submodule (`source=()`, `md5sums=()`,
+  `pkgver` taken from the RPM spec, `makepkg --noextract`) instead of cloning the sources
+  again: no git credentials are needed and the package matches the built commit.
+- **`.pacman` -> `.pkg.tar.xz`** - electron-builder's pacman output is renamed to a name
+  `pacman -U` actually accepts.
+- **Debian `debian/compat`** removed; the compat level lives in `debian/control` only.
+- **Fedora spec** installs into `%{_prefix}/lib/pvpn-next` instead of `usr/lib64`.
+- **`homepage` / `author`** set in `electron/package.json`, which fpm requires.
 
 ## Deliberately deferred
 

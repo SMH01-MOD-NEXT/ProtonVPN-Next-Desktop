@@ -16,26 +16,17 @@ require_repo
 require_docker
 prepare_out_dir fedora
 
-run_in_docker "$IMAGE" fedora "
-	dnf -y install rpm-build rpmdevtools systemd-rpm-macros golang make \
-		python3 python3-pip python3-cryptography python3-babel \
-		nodejs npm git iproute tar gzip findutils which
-
-	# rpmbuild wants a versioned tarball, so stage the CLI tree accordingly.
-	VERSION=\$(grep -m1 '^Version:' /src/ProtonVPN-Next-CLI/packaging/pvpn-next.spec | awk '{print \$2}')
-	rpmdev-setuptree
-	rm -rf /tmp/rpmsrc && mkdir -p "/tmp/rpmsrc/pvpn-next-\$VERSION"
-	cp -r /src/ProtonVPN-Next-CLI/. "/tmp/rpmsrc/pvpn-next-\$VERSION/"
-	rm -rf "/tmp/rpmsrc/pvpn-next-\$VERSION/.git" "/tmp/rpmsrc/pvpn-next-\$VERSION/dist" "/tmp/rpmsrc/pvpn-next-\$VERSION/build"
-	tar -C /tmp/rpmsrc -czf "/root/rpmbuild/SOURCES/pvpn-next-\$VERSION.tar.gz" "pvpn-next-\$VERSION"
-	rpmbuild -bb /src/ProtonVPN-Next-CLI/packaging/pvpn-next.spec
-	find /root/rpmbuild/RPMS -name '*.rpm' -exec cp {} /src/dist/fedora/ \;
-
-	$BUILD_DESKTOP_PAYLOAD
-	npm run dist-rpm
-	cp /src/electron/dist/*.rpm /src/dist/fedora/ 2>/dev/null || true
-	$FIX_OWNERSHIP
-"
+# The container sources scripts/lib/common.sh from the mount, so these are
+# literally the same steps the GitLab job runs.
+run_in_docker "$IMAGE" fedora '
+	install_deps_fedora
+	build_cli_pkg_fedora
+	build_desktop_payload
+	(cd "$REPO_ROOT/electron" && npm run dist-rpm)
+	cp "$REPO_ROOT"/electron/dist/*.rpm "$OUT_DIR/fedora/" 2>/dev/null || true
+	checksums
+	fix_ownership
+'
 
 log "Fedora build finished"
 ls -1 "$OUT_DIR/fedora" 2>/dev/null || warn "no artifacts were produced"
