@@ -102,9 +102,9 @@ export default function SettingsScreen() {
                 <div style={{ display: 'flex', gap: '16px' }}>
                 <FeatureTile
                     title={t('settings_split_tunneling')}
-                    subtitle={settings.split_tunnel_enabled === 'true' ? 'On' : 'Off'}
+                    subtitle={settings.split_tunneling === 'true' ? 'On' : 'Off'}
                     icon={AltRouteRounded}
-                    isActive={settings.split_tunnel_enabled === 'true'}
+                    isActive={settings.split_tunneling === 'true'}
                     onClick={() => navigate('/settings/split')}
                 />
                 <FeatureTile

@@ -41,6 +41,12 @@ based on Telethon + bot token, `GIT_DEPTH: 0`.
 
 ## Packaging fixes
 
+- Linux icons: `linux.icon` points at `electron/icons/`, a real icon set
+  (16-512 px, 8-bit RGBA). A single 1024x1024 source made electron-builder ship
+  only `hicolor/1024x1024/apps/`, a size the hicolor theme does not declare, so
+  desktop environments found no icon at all. The directory must stay out of
+  `build/`, which `.gitignore` excludes.
+
 All of the following live in `scripts/lib/common.sh` (or in the packaging files themselves),
 so `./build-arch.sh`, `./build-debian.sh`, `./build-fedora.sh` and the pipeline install and
 run exactly the same things.

@@ -26,6 +26,7 @@
     "files": [
       "main.js",
       "splash.html",
+      "icon.png",
       "frontend/dist/**/*"
     ],
     "extraResources": [
@@ -39,7 +40,7 @@
     ],
     "linux": {
       "target": "AppImage",
-      "icon": "icon.png",
+      "icon": "icons",
       "syncDesktopName": true,
       "category": "Network",
       "maintainer": "SMH01 <vpn-next@outlook.com>",

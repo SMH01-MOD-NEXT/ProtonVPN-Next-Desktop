@@ -245,6 +245,14 @@ function startBackend(cliPath) {
   }
 }
 
+// Linux binaries carry no embedded icon, so a window without an explicit one
+// stays blank in the task bar even when the .desktop entry is installed.
+function windowIcon() {
+  if (process.platform !== 'linux') return undefined;
+  const iconPath = path.join(__dirname, 'icon.png');
+  return fs.existsSync(iconPath) ? iconPath : undefined;
+}
+
 let splashWindow = null;
 
 function createSplashWindow() {
@@ -283,6 +291,7 @@ function createWindow() {
       contextIsolation: true
     },
     autoHideMenuBar: true,
+    icon: windowIcon(),
     title: 'ProtonVPN-Next',
     backgroundColor: '#0d0d0d',
     show: false // Hidden by default, shown after splash screen finishes
