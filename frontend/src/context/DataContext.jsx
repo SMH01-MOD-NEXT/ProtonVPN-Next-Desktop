@@ -78,7 +78,10 @@ export const DataProvider = ({ children }) => {
     // Full initialization
     useEffect(() => {
         const init = async () => {
-            // Set a timeout for the initial connection to the API
+            // Reaching the local backend is the only thing allowed to gate the
+            // first paint. Server lists and the public IP arrive afterwards and
+            // render as placeholders, so a slow or hostile network can never
+            // leave the window stuck on the loader.
             const timeout = setTimeout(() => {
                 setError("Backend connection timed out. The API server might be stuck or failed to start.");
                 setIsLoading(false);
@@ -86,20 +89,20 @@ export const DataProvider = ({ children }) => {
 
             try {
                 const initialStatus = await refreshStatus();
-                clearTimeout(timeout);
 
-                if (!initialStatus) {
+                if (!initialStatus || initialStatus.error) {
                     setError("Could not communicate with the VPN backend.");
                 } else if (initialStatus.logged_in) {
-                    await Promise.all([
-                        refreshServers(),
-                        refreshRecentServers()
-                    ]);
+                    // Deliberately not awaited: the dashboard is usable while
+                    // these are still in flight.
+                    refreshServers();
+                    refreshRecentServers();
                 }
             } catch (err) {
                 console.error("Critical backend initialization error:", err);
                 setError("A critical error occurred while connecting to the backend.");
             } finally {
+                clearTimeout(timeout);
                 setIsLoading(false);
             }
         };

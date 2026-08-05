@@ -452,7 +452,11 @@ export default function DashboardScreen() {
                     marginTop: '2px'
                   }}
                 >
-                  {(vpnActive && !vpnStatus.real_ip) ? '...' : (vpnStatus.real_ip || status?.real_ip || '...')}
+                  {/* Masked until a provider answers, mirroring the Android client:
+                      never block on the lookup, never show the previous address. */}
+                  {(vpnActive && !vpnStatus.real_ip)
+                    ? t('label_ip_unknown')
+                    : (vpnStatus.real_ip || status?.real_ip || t('label_ip_unknown'))}
                 </span>
               </motion.div>
             </div>

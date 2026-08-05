@@ -65,7 +65,7 @@ export default function StatusScreen() {
             <div className="divider"></div>
             <StatusRow icon={VpnKeyRounded} label={t('status_session_uid')} value={displayStatus?.uid} />
             <div className="divider"></div>
-            <StatusRow icon={InfoRounded} label={t('status_real_ip')} value={displayStatus?.real_ip || t('status_not_connected_desc')} />
+            <StatusRow icon={InfoRounded} label={t('status_real_ip')} value={displayStatus?.real_ip || t('label_ip_unknown')} />
             <div className="divider"></div>
             <StatusRow icon={PublicRounded} label={t('status_detected_location')} value={`${displayStatus?.country_code || '...'} (IP) / ${displayStatus?.timezone_country_code || '...'} (TZ)`} />
           </div>
