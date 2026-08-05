@@ -17,6 +17,9 @@ venv/
 .idea/
 .vscode/
 
+# electron-builder downloads (NSIS, 7zip, electron) cached for Docker builds
+.cache/
+
 # CLI binaries copied from ProtonVPN-Next-CLI repo during build
 electron/resources/
 

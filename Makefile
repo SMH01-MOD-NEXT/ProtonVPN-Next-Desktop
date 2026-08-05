@@ -9,6 +9,16 @@ CLI_DIST   := $(CLI_REPO)/dist/pvpn-next-linux
 CLI_DIST_W := $(CLI_REPO)/dist/pvpn-next-windows.exe
 RESOURCES  := electron/resources
 
+# Same image the CI pipeline uses for build:windows-gui. Packaging for Windows
+# needs wine (electron-builder signs elevate.exe and runs NSIS through it), so
+# the step runs in Docker instead of requiring wine on the host.
+WIN_BUILDER := electronuserland/builder:wine
+
+# The container writes as root, so the build output is handed back to the
+# invoking user afterwards.
+HOST_UID := $(shell id -u)
+HOST_GID := $(shell id -g)
+
 # ─────────────────────────────────────────────────────────────────────────────
 # dev  — run in development mode (no build needed)
 #        Electron will auto-locate the CLI from the sibling repo.
@@ -68,7 +78,7 @@ build-linux-debug:
 #   1. Build CLI for Windows from the sibling repo (via Docker)
 #   2. Copy pvpn-next.exe into electron/resources/
 #   3. Build Vite frontend
-#   4. Package with electron-builder
+#   4. Package with electron-builder inside the wine builder image (via Docker)
 # ─────────────────────────────────────────────────────────────────────────────
 build-windows:
 	@echo "=== Step 0: Cleaning previous builds ==="
@@ -89,8 +99,17 @@ build-windows:
 	cd frontend && npm install && npm run build
 	cp -r frontend/dist electron/frontend/dist
 
-	@echo "=== Step 4: Packaging Electron for Windows (NSIS + Portable) ==="
-	cd electron && npm install && npm run dist-windows
+	@echo "=== Step 4: Packaging Electron for Windows (NSIS + Portable, via Docker) ==="
+	mkdir -p .cache/electron .cache/electron-builder
+	docker run --rm \
+		-v "$(CURDIR)":/project \
+		-v "$(CURDIR)/.cache/electron":/root/.cache/electron \
+		-v "$(CURDIR)/.cache/electron-builder":/root/.cache/electron-builder \
+		-w /project/electron \
+		$(WIN_BUILDER) \
+		bash -c "npm install && npm run dist-windows"
+	-docker run --rm -v "$(CURDIR)":/project -w /project alpine \
+		chown -R $(HOST_UID):$(HOST_GID) electron/dist electron/node_modules .cache 2>/dev/null
 
 	@echo "=== Done! Windows binaries are in electron/dist/ ==="
 
