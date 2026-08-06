@@ -3,8 +3,21 @@ const { spawn, execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const net = require('net');
 
 const API_TOKEN = crypto.randomUUID();
+
+/**
+ * Port the CLI's API server listens on.
+ *
+ * A development run uses a different one from an installed build on purpose.
+ * Both used to bind 34115: whichever started second lost the bind, its window
+ * then talked to the *other* instance's backend, and since the token is a fresh
+ * UUID per launch (above), every one of its requests came back 401 while the
+ * first instance carried on happily. Separate ports let the two coexist, which
+ * is exactly what someone testing a change against the installed build wants.
+ */
+const API_PORT = Number(process.env.PVPN_API_PORT) || (app.isPackaged ? 34115 : 34125)
 const Sentry = require("@sentry/electron/main");
 
 Sentry.init({
@@ -54,6 +67,50 @@ process.on('uncaughtException', (err) => {
 
 let backendProcess = null;
 let mainWindow = null;
+
+/**
+ * One installed copy at a time.
+ *
+ * A second launch of the same build used to spawn a second backend, which died
+ * on the already-taken port and left its window polling a backend that did not
+ * know its token. Raising the window that already exists is what the user meant
+ * by launching it again anyway.
+ *
+ * Development runs are exempt: they use their own port (see API_PORT), so they
+ * are meant to run beside an installed build rather than replace it.
+ */
+if (app.isPackaged && !app.requestSingleInstanceLock()) {
+  logMain('Another instance already holds the lock. Quitting.');
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  });
+}
+
+/**
+ * Whether something already answers on a port.
+ *
+ * Used to tell "the backend is not running yet" apart from "another copy of
+ * this app owns the port", so the second case can say so instead of starting a
+ * backend that is guaranteed to die on bind.
+ */
+function portInUse(port) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host: '127.0.0.1', port });
+    const answer = (inUse) => {
+      socket.destroy();
+      resolve(inUse);
+    };
+    socket.setTimeout(500);
+    socket.once('connect', () => answer(true));
+    socket.once('timeout', () => answer(false));
+    socket.once('error', () => answer(false));
+  });
+}
 
 const CLI_PATH_STORE = path.join(app.getPath('userData'), 'cli_path.json');
 const IS_WIN = process.platform === 'win32';
@@ -200,7 +257,7 @@ function buildSpawnArgs(cliPath) {
 
 function startBackend(cliPath) {
   const { bin, args } = buildSpawnArgs(cliPath);
-  const apiArgs = [...args, 'api-server', '--gui', `--api-token=${API_TOKEN}`];
+  const apiArgs = [...args, 'api-server', '--gui', `--api-token=${API_TOKEN}`, `--port=${API_PORT}`];
 
   // Enable debug logging in dev mode
   if (!app.isPackaged) {
@@ -339,7 +396,7 @@ function createWindow() {
   // Give the CLI API server a moment to bind before loading the frontend
   setTimeout(() => {
     if (mainWindow) {
-        mainWindow.loadFile(indexPath, { query: { token: API_TOKEN } }).catch(err => {
+        mainWindow.loadFile(indexPath, { query: { token: API_TOKEN, port: String(API_PORT) } }).catch(err => {
             logMain(`Failed to load index.html: ${err.message}`);
         });
     }
@@ -367,6 +424,21 @@ app.whenReady().then(async () => {
       return;
     }
     if (splashWindow) splashWindow.show();
+  }
+
+  // Someone else owns the port: starting a backend here would only produce a
+  // process that dies on bind and a window that 401s against a stranger.
+  if (await portInUse(API_PORT)) {
+    logMain(`Port ${API_PORT} is already in use. Refusing to start a second backend.`);
+    if (splashWindow) splashWindow.close();
+    dialog.showErrorBox(
+      'ProtonVPN-Next is already running',
+      `Something is already listening on port ${API_PORT}.\n\n` +
+      'This is normally another copy of ProtonVPN-Next. Close it and try again, ' +
+      'or set PVPN_API_PORT to a free port to run both side by side.'
+    );
+    app.quit();
+    return;
   }
 
   try {

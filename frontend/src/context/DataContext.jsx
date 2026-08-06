@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Api, API_TOKEN } from '../utils/Api';
+import { Api, API_TOKEN, API_BASE } from '../utils/Api';
 import { DataContext } from './dataContext';
 
 export const DataProvider = ({ children }) => {
@@ -10,6 +10,9 @@ export const DataProvider = ({ children }) => {
     const [isLoading, setIsLoading] = useState(true);
     const [isServersLoading, setIsServersLoading] = useState(false);
     const [error, setError] = useState(null);
+    // Whether the event stream is currently carrying updates. While it is, the
+    // dashboard needs no polling at all; see the two effects below.
+    const [streamLive, setStreamLive] = useState(false);
 
     // Initial Status Check
     const refreshStatus = useCallback(async () => {
@@ -114,7 +117,9 @@ export const DataProvider = ({ children }) => {
     useEffect(() => {
         if (!status?.logged_in || error) return;
 
-        const eventSource = new EventSource('http://localhost:34115/api/events?token=' + API_TOKEN);
+        const eventSource = new EventSource(`${API_BASE}/api/events?token=${API_TOKEN}`);
+
+        eventSource.onopen = () => setStreamLive(true);
 
         eventSource.onmessage = (event) => {
             try {
@@ -135,17 +140,48 @@ export const DataProvider = ({ children }) => {
         eventSource.onerror = (err) => {
             // EventSource reconnects automatically. Closing it here permanently
             // froze the dashboard on the last state after a transient API restart.
+            // Marking the stream as down brings the slow poll below back until
+            // it reconnects, so the dashboard keeps updating meanwhile.
+            setStreamLive(false);
             console.error("SSE Error (reconnecting):", err);
         };
 
-        return () => eventSource.close();
+        return () => {
+            setStreamLive(false);
+            eventSource.close();
+        };
     }, [status?.logged_in, error, refreshStatus, refreshRecentServers]);
 
+    /**
+     * Fallback poll, for when the event stream is not carrying updates.
+     *
+     * This used to run unconditionally every two seconds, alongside a perfectly
+     * healthy stream: three or four requests a second for a state that changes
+     * a few times an hour, which buried anything useful in the backend log. The
+     * stream is the source of truth now, and the poll only covers the gap while
+     * it is down -- slowly, because a state change during that gap arrives with
+     * the reconnect anyway.
+     */
     useEffect(() => {
-        if (!status?.logged_in || error) return;
-        const timer = setInterval(refreshStatus, 2000);
+        if (!status?.logged_in || error || streamLive) return;
+        const timer = setInterval(refreshStatus, 20000);
         return () => clearInterval(timer);
-    }, [status?.logged_in, error, refreshStatus]);
+    }, [status?.logged_in, error, streamLive, refreshStatus]);
+
+    /**
+     * A refused token cannot be renewed from here: it is fixed for the lifetime
+     * of the window. Left alone, the poll simply retried forever -- the endless
+     * run of 401s in the log. Stopping and saying so is the only useful answer.
+     */
+    useEffect(() => {
+        Api.onUnauthorized = () => {
+            setError(
+                "The backend rejected this window's access token. " +
+                "Another copy of ProtonVPN-Next is probably running: close it and start this one again."
+            );
+        };
+        return () => { Api.onUnauthorized = null; };
+    }, []);
 
     const value = {
         status,
