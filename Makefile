@@ -109,7 +109,7 @@ build-windows:
 		$(WIN_BUILDER) \
 		bash -c "npm install && npm run dist-windows"
 	-docker run --rm -v "$(CURDIR)":/project -w /project alpine \
-		chown -R $(HOST_UID):$(HOST_GID) electron/dist electron/node_modules .cache 2>/dev/null
+		chown -R $(HOST_UID):$(HOST_GID) /project 2>/dev/null
 
 	@echo "=== Done! Windows binaries are in electron/dist/ ==="
 

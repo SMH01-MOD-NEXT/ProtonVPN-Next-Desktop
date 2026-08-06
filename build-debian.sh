@@ -29,7 +29,6 @@ run_in_docker "$IMAGE" debian '
 	(cd "$REPO_ROOT/electron" && npm run dist)
 	cp "$REPO_ROOT"/electron/dist/*.AppImage "$OUT_DIR/appimage/" 2>/dev/null || true
 	checksums
-	fix_ownership
 '
 
 log "Debian build finished"

@@ -25,7 +25,6 @@ run_in_docker "$IMAGE" fedora '
 	(cd "$REPO_ROOT/electron" && npm run dist-rpm)
 	cp "$REPO_ROOT"/electron/dist/*.rpm "$OUT_DIR/fedora/" 2>/dev/null || true
 	checksums
-	fix_ownership
 '
 
 log "Fedora build finished"

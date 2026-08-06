@@ -57,6 +57,7 @@ run_in_docker() {
 		-e ELECTRON_BUILDER_CACHE=/tmp/electron-builder-cache \
 		"$image" \
 		bash -euo pipefail -c ". /src/scripts/lib/common.sh
+trap fix_ownership EXIT
 $script"
 	log "Artifacts: $OUT_DIR/$target"
 }
@@ -181,10 +182,18 @@ checksums() {
 		-exec sh -c 'sha256sum "$1" > "$1.sha256"' _ {} \;
 }
 
-# Containers write as root, so hand the output back to the invoking user.
+# Containers write as root, so hand the whole checkout back to the invoking
+# user.
+#
+# This used to name the handful of directories a build was expected to touch,
+# which was wrong in both directions: a step that wrote somewhere else (the
+# frontend build populates electron/frontend/dist, the CLI Makefile drops an
+# engine binary in ProtonVPN-Next-CLI/engine) left root-owned files behind, and
+# those files then made an ordinary `make dev` fail on `rm -rf` with "Permission
+# denied" until the user rebuilt as root, which spread the problem further. The
+# mount point is the checkout, so the checkout is what has to be handed back;
+# guessing which subdirectories matter is what caused the bug.
 fix_ownership() {
 	[ -n "${HOST_UID:-}" ] || return 0
-	chown -R "$HOST_UID:${HOST_GID:-$HOST_UID}" \
-		"$OUT_DIR" "$REPO_ROOT/electron/dist" "$REPO_ROOT/electron/node_modules" \
-		"$REPO_ROOT/frontend/node_modules" "$CLI_REPO/dist" "$CLI_REPO/build" 2>/dev/null || true
+	chown -R "$HOST_UID:${HOST_GID:-$HOST_UID}" "$REPO_ROOT" 2>/dev/null || true
 }

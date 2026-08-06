@@ -25,8 +25,10 @@ if [ "$USE_DOCKER" -eq 1 ]; then
 	log "Building the CLI flake inside nixos/nix"
 	docker run --rm -v "$REPO_ROOT:/src" -w /src nixos/nix:latest \
 		bash -euo pipefail -c "$NIX_STEPS" || warn "nix build failed; check the flake output above"
+	# The nix container writes as root, and not only into dist/: hand the whole
+	# mount back, or the next `make dev` cannot delete what it left behind.
 	docker run --rm -v "$REPO_ROOT:/src" -w /src alpine \
-		chown -R "$(id -u):$(id -g)" /src/dist >/dev/null 2>&1 || true
+		chown -R "$(id -u):$(id -g)" /src >/dev/null 2>&1 || true
 else
 	command -v nix >/dev/null 2>&1 || die "nix not found; drop --no-docker to build in a container"
 	log "Building the CLI flake with the host nix"

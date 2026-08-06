@@ -26,7 +26,6 @@ if [ "$USE_DOCKER" -eq 1 ]; then
 		(cd "$REPO_ROOT/electron" && npm run dist-pacman)
 		rename_pacman_artifacts
 		checksums
-		fix_ownership
 	'
 else
 	command -v makepkg >/dev/null 2>&1 || die "makepkg not found; install base-devel or use the docker mode"
