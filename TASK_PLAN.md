@@ -27,7 +27,8 @@ Scope: UI only (Electron + React). No VPN logic changes.
 - [x] Quick connect bottom sheet (fastest / recent / server)
 
 ## Phase 4 — Other screens (phone + tablet)
-- [ ] Countries
+- [x] Countries: `CountriesListContent` (brand gradient, 12dp list, 140dp bottom padding), country / city / server glass cards (radius 20, alpha 0.2/0.4, no ripple), `LoadIndicator` + flat `LoadProgressBar` (<40 / <70 thresholds), `NavigationHeader` / `MainHeader`, Cities <-> Servers bottom sheet (slide spring MediumLow + fade 300, SizeTransform)
+  - Not ported (no backend): Tor connection mode, WARP card, custom configs, availability badges, load display mode setting (always ALL). Desktop search field dropped; header action slot refreshes loads.
 - [ ] Profiles
 - [ ] Settings + sub-screens
 - [ ] Welcome / Login
@@ -37,5 +38,5 @@ Scope: UI only (Electron + React). No VPN logic changes.
 - [x] CLI unit tests: `python3 -m unittest` (77 OK)
 - [x] NixOS build/test deps in `/etc/nixos/pvpn-next-dev.nix` (applied by user via `nixos-rebuild switch`)
 - [x] App smoke test: `npm start` -> splash, backend on 34125, main window
-- [/] Visual check of phone and tablet breakpoints (Dashboard OK: 412x915 single column + bottom bar, 1280x800 two columns + tablet bar; re-check each Phase 4 screen)
+- [/] Visual check of phone and tablet breakpoints (Dashboard OK: 412x915 single column + bottom bar, 1280x800 two columns + tablet bar; Countries OK: list, cities sheet, servers sheet; re-check each Phase 4 screen)
 - [/] Atomic Conventional Commits
