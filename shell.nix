@@ -9,6 +9,7 @@ let
     flask
     flask-cors
     sentry-sdk
+    setuptools
   ]);
 in
 pkgs.mkShell {
