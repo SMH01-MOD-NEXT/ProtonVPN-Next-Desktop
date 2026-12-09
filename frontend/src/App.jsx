@@ -17,7 +17,7 @@ import { SettingsPortScreen, SettingsProtocolScreen } from './screens/settings/G
 import ThemeSelectionScreen from './screens/settings/ThemeSelectionScreen';
 import ObfuscationScreen from './screens/ObfuscationScreen';
 import StatusScreen from './screens/StatusScreen';
-import VerificationScreen from './screens/VerificationScreen';
+import ConnectionVerificationSettingsScreen from './screens/settings/ConnectionVerificationSettingsScreen';
 import CrashScreen from './screens/CrashScreen';
 import CertSettingsScreen from './screens/settings/CertSettingsScreen';
 import AboutAppScreen from './screens/settings/AboutAppScreen';
@@ -72,7 +72,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/status" element={loggedIn ? <StatusScreen /> : <Navigate to="/" />} />
               <Route path="/settings/port" element={loggedIn ? <SettingsPortScreen /> : <Navigate to="/" />} />
               <Route path="/settings/theme" element={loggedIn ? <ThemeSelectionScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/verification" element={loggedIn ? <VerificationScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/verification" element={loggedIn ? <ConnectionVerificationSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/about" element={loggedIn ? <AboutAppScreen /> : <Navigate to="/" />} />
               <Route path="/settings/licenses" element={loggedIn ? <LicensesScreen /> : <Navigate to="/" />} />
