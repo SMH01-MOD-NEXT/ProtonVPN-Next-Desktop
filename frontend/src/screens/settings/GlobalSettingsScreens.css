@@ -1,0 +1,47 @@
+/* ProtocolScreen.kt: Box(contentModifier.padding(horizontal = 16).liquidGlass(20, alpha 0.4)) { Column { ProtocolItemRow } }. */
+.pn-protocol-settings {
+  box-sizing: border-box;
+  padding: 0 16px;
+}
+
+.pn-protocol-settings__card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ProtocolItemRow: fillMaxWidth().clickable().padding(16); weight(1) text, IconButton(padding(end = 8)), RadioButton. */
+.pn-protocol-row {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  outline: none;
+}
+
+.pn-protocol-row__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pn-protocol-row__title {
+  color: var(--pn-text-norm);
+  font-weight: 700;
+}
+
+.pn-protocol-row__desc {
+  margin-top: 4px;
+  color: var(--pn-text-weak);
+}
+
+/* M3 IconButton: 40dp state layer inside a 48dp minimumInteractiveComponentSize. */
+.pn-protocol-row__action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-right: 8px;
+}

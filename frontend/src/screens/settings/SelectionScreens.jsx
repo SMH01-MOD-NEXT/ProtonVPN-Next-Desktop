@@ -18,7 +18,7 @@ const PROTOCOLS = ['AmneziaWG'];
 
 // Scaffold(backgroundNorm) + verticalGradient(brandNorm 25%, backgroundNorm 10%, backgroundNorm),
 // scrolling Column (statusBarsPadding, bottom 16) centred on tablets with widthIn(max = 600).
-function SelectionScaffold({ title, icon, description, onBack, children }) {
+export function SelectionScaffold({ title, icon, description, onBack, children }) {
   const isTablet = useIsTablet();
   return (
     <div className={'pn-selection-screen' + (isTablet ? ' pn-selection-screen--tablet' : '')}>
