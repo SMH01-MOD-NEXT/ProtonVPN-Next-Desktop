@@ -2,14 +2,28 @@ import FlagIcon from './FlagIcon';
 import MorphedLoader from './MorphedLoader';
 import Ripple from './Ripple';
 import ProtonIcon from './icons/ProtonIcon';
+import { LoadIndicator, LoadProgressBar } from './LoadIndicator';
 import { LIQUID_GLASS_CLASS, liquidGlass } from '../theme/liquidGlass';
+import { ServerLoadDisplayMode } from '../utils/serverLoad';
 import { serverLocationTitle } from '../utils/serverDisplay';
 import './ServerCard.css';
 
-// Port of ServerCard from ServerComponents.kt (flag, location and server name on a glass card).
-export default function ServerCard({ server, isConnected = false, isConnecting = false, alpha, onClick, locale }) {
+// Port of ServerCard from ServerComponents.kt: flag (or the connecting indicator), location and
+// server name on a glass card, the LoadIndicator while not connecting and the LoadProgressBar
+// underneath. Custom servers ("custom:" ids) have no load.
+export default function ServerCard({
+  server,
+  isConnected = false,
+  isConnecting = false,
+  alpha,
+  onClick,
+  locale,
+  loadDisplayMode = ServerLoadDisplayMode.ALL,
+}) {
   const clickable = Boolean(onClick);
   const Tag = clickable ? 'button' : 'div';
+  const isCustom = String(server?.id ?? '').startsWith('custom:');
+  const hasLoad = server != null && server.load != null && !isCustom;
   return (
     <Tag
       type={clickable ? 'button' : undefined}
@@ -36,7 +50,9 @@ export default function ServerCard({ server, isConnected = false, isConnecting =
           </span>
           <span className="pn-body-medium pn-ellipsis" style={{ color: 'var(--pn-text-weak)' }}>{server?.name}</span>
         </span>
+        {hasLoad && !isConnecting && <LoadIndicator load={server.load} displayMode={loadDisplayMode} />}
       </span>
+      {hasLoad && <LoadProgressBar load={server.load} displayMode={loadDisplayMode} />}
       {clickable && <Ripple disabled={isConnecting} />}
     </Tag>
   );
