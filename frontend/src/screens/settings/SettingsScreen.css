@@ -1,0 +1,78 @@
+/* Port of SettingsScreen.kt: Scaffold(backgroundNorm) + verticalGradient(brandNorm 25%, backgroundNorm 10%, backgroundNorm). */
+.pn-settings {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  background:
+    linear-gradient(to bottom, rgba(var(--pn-brand-norm-rgb), 0.25), rgba(var(--pn-background-norm-rgb), 0.1), var(--pn-background-norm)),
+    var(--pn-background-norm);
+  color: var(--pn-text-norm);
+}
+
+/* LazyColumn: contentPadding(start = 16, end = 16, top = 0, bottom = 120 phone / 140 tablet). */
+.pn-settings__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 16px 120px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-settings__list::-webkit-scrollbar {
+  display: none;
+}
+
+.pn-settings--tablet .pn-settings__list {
+  padding-bottom: 140px;
+}
+
+/* FeatureCategory: Row(fillMaxWidth, padding(bottom = 12)); phone spacedBy(12) with weight(1) tiles,
+   tablet Arrangement.Start with 160dp tiles and a 16dp spacer. */
+.pn-settings__features {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 12px;
+}
+
+.pn-settings__features > .pn-feature-tile {
+  flex: 1 1 0;
+}
+
+.pn-settings__features--tablet {
+  gap: 16px;
+}
+
+.pn-settings__features--tablet > .pn-feature-tile {
+  flex: 0 0 160px;
+  width: 160px;
+  height: 160px;
+}
+
+/* Tablet: Row(widthIn(max = 1000), fillMaxWidth, spacedBy(32)) centred, two weight(1) columns. */
+.pn-settings__columns {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: 32px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.pn-settings__column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}

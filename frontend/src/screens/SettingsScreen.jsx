@@ -1,294 +1,267 @@
-import { useState, useEffect } from 'react';
-import { useTheme } from '../components/themeContext';
+/* global __APP_VERSION__ */
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AltRouteRounded from '@mui/icons-material/AltRouteRounded';
-import SecurityRounded from '@mui/icons-material/SecurityRounded';
-import VerifiedUserRounded from '@mui/icons-material/VerifiedUserRounded';
-import AutorenewRounded from '@mui/icons-material/AutorenewRounded';
-import CloudSyncRounded from '@mui/icons-material/CloudSyncRounded';
-import NumbersRounded from '@mui/icons-material/NumbersRounded';
-import BarChartRounded from '@mui/icons-material/BarChartRounded';
-import DnsRounded from '@mui/icons-material/DnsRounded';
-import GppMaybeRounded from '@mui/icons-material/GppMaybeRounded';
-import LanRounded from '@mui/icons-material/LanRounded';
-import InfoRounded from '@mui/icons-material/InfoRounded';
-import PaletteRounded from '@mui/icons-material/PaletteRounded';
-import ChevronRightRounded from '@mui/icons-material/ChevronRightRounded';
-import BottomSheet from '../components/BottomSheet';
+import { MainHeader } from '../components/CommonHeader';
+import KillSwitchIcon from '../components/icons/KillSwitchIcon';
+import { useTheme } from '../components/themeContext';
+import { useData } from '../context/dataContext';
+import { useIsTablet } from '../context/deviceTypeContext';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
-import { useData } from '../context/dataContext';
+import { showToast } from '../utils/toast';
+import splitTunnelingOn from '../assets/images/feature_splittunneling_on.png';
+import splitTunnelingOff from '../assets/images/feature_splittunneling_off.png';
+import { FeatureTile, SettingRowWithIcon, SettingToggleRow, SettingsCategory } from './settings/SettingsComponents';
+import { RadioSelectionDialog } from './settings/SettingsDialogs';
+import './settings/SettingsScreen.css';
+
+// Port of SettingsScreen.kt. Sections without a desktop backend (NetShield, reconnect hint, IP rotation,
+// server scan, WARP, AI, OTA updates, widgets, backup, logout) are omitted; the NetShield tile slot holds
+// the Kill Switch feature, and desktop-only rows (traffic stats, CLI status) stay in their sections.
+
+const THEME_NAME_KEYS = {
+  Light: 'theme_light',
+  Dark: 'theme_dark',
+  Amoled: 'theme_amoled',
+  GoldLight: 'theme_gold_light',
+  GoldDark: 'theme_gold_dark',
+  GoldAmoled: 'theme_gold_amoled',
+  Surfshark: 'theme_surfshark',
+  Nord: 'theme_nord',
+  IPVanish: 'theme_ipvanish',
+  PureVPN: 'theme_purevpn',
+  Mullvad: 'theme_mullvad',
+  Windscribe: 'theme_windscribe',
+  Nothing: 'theme_nothing',
+};
+
+const DEFAULT_SETTINGS = {
+  split_tunneling: 'false',
+  custom_dns: '',
+  kill_switch: 'false',
+  auto_connect: 'false',
+  allow_lan: 'false',
+  vpn_port: '0',
+  traffic_stats_enabled: 'true',
+};
+
+// AmneziaWG is the only desktop protocol; Android shows the same fixed product name.
+const PROTOCOL_NAME = 'AmneziaWG';
+
+function themeName(theme) {
+  const key = THEME_NAME_KEYS[theme];
+  return key ? t(key) : t('theme_system');
+}
+
+function onOff(enabled) {
+  return enabled ? t('settings_on') : t('settings_off');
+}
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
+  const isTablet = useIsTablet();
   const { currentTheme, setTheme, availableThemes } = useTheme();
-  const { status, vpnStatus, refreshStatus } = useData();
+  const { status, refreshStatus } = useData();
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [dialog, setDialog] = useState(null);
+  const bypassStrategy = status?.bypass || '0';
 
-  const BYPASS_STRATEGIES = [
+  useEffect(() => {
+    let active = true;
+    Api.get('/api/settings')
+      .then((data) => {
+        if (active && data?.success) setSettings((prev) => ({ ...prev, ...data.settings }));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isOn = (key) => settings[key] === 'true';
+
+  const updateSetting = async (key, value) => {
+    const previous = settings[key];
+    setSettings((prev) => ({ ...prev, [key]: value }));
+    const result = await Api.post('/api/settings', { [key]: value }).catch(() => null);
+    if (!result || result.success === false) {
+      setSettings((prev) => ({ ...prev, [key]: previous }));
+      if (result?.error) showToast(result.error);
+    }
+  };
+
+  const setFlag = (key) => (checked) => updateSetting(key, checked ? 'true' : 'false');
+
+  const selectBypass = async (strategy) => {
+    setDialog(null);
+    const result = await Api.post('/api/settings/bypass', { strategy }).catch(() => null);
+    if (result?.success === false && result.error) showToast(result.error);
+    await refreshStatus?.();
+  };
+
+  const selectTheme = (theme) => {
+    setTheme(theme);
+    setDialog(null);
+  };
+
+  const bypassOptions = [
     { id: '0', title: t('api_bypass_strategy_direct'), desc: t('api_bypass_strategy_direct_desc') },
     { id: '1', title: t('api_bypass_strategy_cloudflare'), desc: t('api_bypass_strategy_cloudflare_desc') },
     { id: '2', title: t('api_bypass_strategy_netlify'), desc: t('api_bypass_strategy_netlify_desc') },
     { id: '3', title: t('api_bypass_strategy_deno'), desc: t('api_bypass_strategy_deno_desc') },
   ];
+  const themeOptions = availableThemes.map((theme) => ({ id: theme, title: themeName(theme) }));
 
-  const [settings, setSettings] = useState({
-    protocol: 'amneziawg',
-    obfuscation_enabled: 'false',
-    obfuscation_config: 'vpn-next-default',
-    split_tunneling: 'false',
-    custom_dns: '',
-    kill_switch: 'false',
-    auto_connect: 'false',
-    spoof_country: 'false',
-    allow_lan: 'false',
-    vpn_port: '0',
-    traffic_stats_enabled: 'true'
-  });
-  
-  const [showThemeSheet, setShowThemeSheet] = useState(false);
-  const [showBypassSheet, setShowBypassSheet] = useState(false);
+  const splitTunneling = isOn('split_tunneling');
+  const killSwitch = isOn('kill_switch');
+  const port = settings.vpn_port && settings.vpn_port !== '0' ? settings.vpn_port : t('settings_port_auto');
+  const dns = (settings.custom_dns || '').trim() || t('settings_custom_dns_default');
 
-  const vpnActive = vpnStatus.vpn_state === 'CONNECTED';
-  const bypassStrategy = status?.bypass || '0';
-
-  useEffect(() => {
-    Api.get('/api/settings').then(data => { if (data.success) setSettings(data.settings); });
-  }, []);
-
-  const updateSetting = (key, value) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
-    Api.post('/api/settings', { [key]: value });
-  };
-
-  const updateBypass = async (strategy) => {
-    await Api.post('/api/settings/bypass', { strategy });
-    await refreshStatus();
-    setShowBypassSheet(false);
-  };
-
-  const currentBypassName = BYPASS_STRATEGIES.find(s => s.id === bypassStrategy)?.title || t('api_bypass_strategy_direct');
-
-  const FeatureTile = ({ title, subtitle, icon: Icon, isActive, onClick }) => (
-    <div onClick={onClick} className="liquid-glass" style={{
-        flex: 1, aspectRatio: '1', cursor: 'pointer', padding: '16px',
-        alignItems: 'center', justifyContent: 'center',
-        background: isActive ? 'color-mix(in srgb, var(--brand-color) 12%, transparent)' : 'var(--bg-surface)',
-        border: isActive ? '1px solid color-mix(in srgb, var(--brand-color) 30%, transparent)' : '1px solid rgba(255, 255, 255, 0.05)',
-    }}>
-      <div style={{
-        width: '48px', height: '48px', borderRadius: '50%',
-        background: isActive ? 'color-mix(in srgb, var(--brand-color) 15%, transparent)' : 'rgba(255,255,255,0.05)',
-        display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '12px'
-      }}>
-        <Icon style={{ color: isActive ? 'var(--brand-color)' : 'var(--text-weak)' }} size={24} />
-      </div>
-      <span style={{ fontSize: '14px', fontWeight: 'bold', textAlign: 'center', color: 'var(--text-color)', marginBottom: '4px' }}>{title}</span>
-      <span style={{ fontSize: '12px', color: 'var(--text-weak)', textAlign: 'center' }}>{subtitle}</span>
+  const features = (
+    <div className={'pn-settings__features' + (isTablet ? ' pn-settings__features--tablet' : '')}>
+      <FeatureTile
+        title={t('settings_split_tunneling')}
+        subtitle={onOff(splitTunneling)}
+        image={splitTunneling ? splitTunnelingOn : splitTunnelingOff}
+        isActive={splitTunneling}
+        onClick={() => navigate('/settings/split')}
+      />
+      <FeatureTile
+        title={t('settings_kill_switch')}
+        subtitle={onOff(killSwitch)}
+        iconNode={<KillSwitchIcon size={24} color={killSwitch ? 'var(--pn-brand-norm)' : 'var(--pn-icon-weak)'} />}
+        isActive={killSwitch}
+        onClick={() => setFlag('kill_switch')(!killSwitch)}
+      />
     </div>
   );
 
+  const connection = (
+    <SettingsCategory title={t('settings_connection')}>
+      <SettingRowWithIcon icon="Servers" title={t('settings_protocol')} subtitle={PROTOCOL_NAME} onClick={() => navigate('/settings/protocol')} />
+      <SettingToggleRow
+        icon="ArrowsRotate"
+        title={t('settings_auto_connect')}
+        subtitle={t('settings_auto_connect_desc')}
+        checked={isOn('auto_connect')}
+        onCheckedChange={setFlag('auto_connect')}
+      />
+      <SettingRowWithIcon icon="Cloud" title={t('settings_api_bypass')} subtitle={onOff(bypassStrategy !== '0')} onClick={() => setDialog('bypass')} />
+      <SettingRowWithIcon icon="ListNumbers" title={t('settings_port')} subtitle={port} onClick={() => navigate('/settings/port')} />
+      <SettingRowWithIcon
+        icon="Shield"
+        title={t('settings_cert_management')}
+        subtitle={t('settings_cert_management_desc')}
+        onClick={() => navigate('/settings/cert')}
+      />
+      <SettingToggleRow
+        icon="ChartLine"
+        title={t('label_traffic')}
+        subtitle={t('label_traffic_stats_enable')}
+        checked={isOn('traffic_stats_enabled')}
+        onCheckedChange={setFlag('traffic_stats_enabled')}
+      />
+    </SettingsCategory>
+  );
+
+  const customization = (
+    <SettingsCategory title={t('settings_customization')}>
+      <SettingRowWithIcon
+        icon="CircleHalfFilled"
+        title={t('settings_app_theme')}
+        subtitle={themeName(currentTheme)}
+        onClick={() => setDialog('theme')}
+      />
+    </SettingsCategory>
+  );
+
+  const privacy = (
+    <SettingsCategory title={t('settings_privacy')}>
+      <SettingRowWithIcon
+        icon="ShieldFilled"
+        title={t('verification_title')}
+        subtitle={t('verification_settings_subtitle')}
+        onClick={() => navigate('/settings/verification')}
+      />
+      <SettingRowWithIcon icon="Servers" title={t('settings_custom_dns')} subtitle={dns} onClick={() => navigate('/settings/dns')} />
+      <SettingToggleRow
+        iconNode={<KillSwitchIcon size={20} color="var(--pn-brand-norm)" />}
+        title={t('settings_kill_switch')}
+        subtitle={t('settings_kill_switch_desc')}
+        checked={killSwitch}
+        onCheckedChange={setFlag('kill_switch')}
+      />
+      <SettingToggleRow
+        icon="Servers"
+        title={t('settings_allow_lan')}
+        subtitle={t('settings_allow_lan_desc')}
+        checked={isOn('allow_lan')}
+        onCheckedChange={setFlag('allow_lan')}
+      />
+    </SettingsCategory>
+  );
+
+  const about = (
+    <SettingsCategory title={t('settings_about')}>
+      <SettingRowWithIcon
+        icon="InfoCircle"
+        title={t('settings_about')}
+        subtitle={t('settings_version', __APP_VERSION__)}
+        onClick={() => navigate('/settings/about')}
+      />
+      <SettingRowWithIcon
+        icon="Wrench"
+        title={t('settings_cli_status')}
+        subtitle={t('settings_cli_status_desc')}
+        onClick={() => navigate('/settings/status')}
+      />
+    </SettingsCategory>
+  );
+
   return (
-    <div className="screen-container">
-      <div className="screen-content">
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          
-          <div style={{ padding: '32px 0 16px' }}>
-            <h2 style={{ margin: '0', fontSize: '28px', fontWeight: '800' }}>{t('settings_title')}</h2>
-          </div>
-
-          <div style={{ display: 'flex', gap: '32px', flexDirection: window.innerWidth > 800 ? 'row' : 'column' }}>
-
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '32px' }}>
-                <div style={{ display: 'flex', gap: '16px' }}>
-                <FeatureTile
-                    title={t('settings_split_tunneling')}
-                    subtitle={settings.split_tunneling === 'true' ? 'On' : 'Off'}
-                    icon={AltRouteRounded}
-                    isActive={settings.split_tunneling === 'true'}
-                    onClick={() => navigate('/settings/split')}
-                />
-                <FeatureTile
-                    title={t('protocol_title')}
-                    subtitle="AmneziaWG"
-                    icon={SecurityRounded}
-                    isActive={true}
-                    onClick={() => navigate('/settings/protocol')}
-                />
-                </div>
-
-                <div>
-                <h3 className="section-label">{t('settings_connection')}</h3>
-                <div className="liquid-glass">
-                    <div className="setting-row" onClick={() => updateSetting('auto_connect', settings.auto_connect === 'true' ? 'false' : 'true')}>
-                    <div className="setting-icon"><AutorenewRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('settings_auto_connect')}</span>
-                        <span className="setting-desc">{t('settings_auto_connect_desc')}</span>
-                    </div>
-                    <div className="toggle-switch">
-                        <input type="checkbox" checked={settings.auto_connect === 'true'} readOnly />
-                        <span className="toggle-slider"></span>
-                    </div>
-                    </div>
-                    <div className="divider"></div>
-                    <div className="setting-row" style={{ opacity: vpnActive ? 0.5 : 1 }} onClick={() => !vpnActive && setShowBypassSheet(true)}>
-                    <div className={`setting-icon${bypassStrategy !== '0' ? ' selected' : ''}`}><CloudSyncRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('settings_api_bypass')}</span>
-                        <span className="setting-desc" style={{ color: bypassStrategy !== '0' ? 'var(--brand-color)' : 'var(--text-weak)' }}>{currentBypassName}</span>
-                    </div>
-                    {!vpnActive && <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />}
-                    </div>
-                    <div className="divider"></div>
-                    <div className="setting-row" onClick={() => navigate('/settings/verification')}>
-                    <div className={`setting-icon${settings.connection_verification_mode !== 'disabled' ? ' selected' : ''}`}><VerifiedUserRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('verification_title')}</span>
-                        <span className="setting-desc">
-                          {settings.connection_verification_mode === 'disabled'
-                            ? t('verification_mode_disabled')
-                            : `${t('verification_mode_handshake')} · ${t('verification_timeout_value', settings.handshake_timeout_seconds || '5')}`}
-                        </span>
-                    </div>
-                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
-                    </div>
-                    <div className="divider"></div>
-                    <div className="setting-row" onClick={() => navigate('/settings/port')}>
-                    <div className="setting-icon"><NumbersRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('settings_port')}</span>
-                        <span className="setting-desc">{settings.vpn_port === '0' ? t('settings_port_auto') : settings.vpn_port}</span>
-                    </div>
-                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
-                    </div>
-                    <div className="divider"></div>
-                    <div className="setting-row" onClick={() => updateSetting('traffic_stats_enabled', vpnStatus.traffic_stats_enabled !== false ? 'false' : 'true')}>
-                    <div className="setting-icon"><BarChartRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('label_traffic')}</span>
-                        <span className="setting-desc">{t('label_traffic_stats_enable')}</span>
-                    </div>
-                    <div className="toggle-switch">
-                        <input type="checkbox" checked={vpnStatus.traffic_stats_enabled !== false} readOnly />
-                        <span className="toggle-slider"></span>
-                    </div>
-                    </div>
-                </div>
-                </div>
-            </div>
-
-            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '32px' }}>
-                <div>
-                <h3 className="section-label">{t('settings_privacy')}</h3>
-                <div className="liquid-glass">
-                    <div className="setting-row" onClick={() => navigate('/settings/dns')}>
-                    <div className={`setting-icon${settings.custom_dns ? ' selected' : ''}`}><DnsRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('settings_custom_dns')}</span>
-                        <span className="setting-desc">{settings.custom_dns || t('settings_custom_dns_default')}</span>
-                    </div>
-                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
-                    </div>
-                    <div className="divider"></div>
-                    <div className="setting-row" onClick={() => updateSetting('kill_switch', settings.kill_switch === 'true' ? 'false' : 'true')}>
-                    <div className="setting-icon"><GppMaybeRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('settings_kill_switch')}</span>
-                        <span className="setting-desc">{t('settings_kill_switch_desc')}</span>
-                    </div>
-                    <div className="toggle-switch">
-                        <input type="checkbox" checked={settings.kill_switch === 'true'} readOnly />
-                        <span className="toggle-slider"></span>
-                    </div>
-                    </div>
-                    <div className="divider"></div>
-                    <div className="setting-row" onClick={() => updateSetting('allow_lan', settings.allow_lan === 'true' ? 'false' : 'true')}>
-                    <div className="setting-icon"><LanRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('settings_allow_lan')}</span>
-                        <span className="setting-desc">{t('settings_allow_lan_desc')}</span>
-                    </div>
-                    <div className="toggle-switch">
-                        <input type="checkbox" checked={settings.allow_lan === 'true'} readOnly />
-                        <span className="toggle-slider"></span>
-                    </div>
-                    </div>
-                </div>
-                </div>
-
-                <div>
-                <h3 className="section-label">{t('settings_system')}</h3>
-                <div className="liquid-glass">
-                    <div className="setting-row" onClick={() => navigate('/settings/status')}>
-                        <div className="setting-icon"><InfoRounded /></div>
-                        <div className="setting-text">
-                            <span className="setting-title">{t('settings_cli_status')}</span>
-                            <span className="setting-desc">{t('settings_cli_status_desc')}</span>
-                        </div>
-                        <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
-                    </div>
-                    <div className="divider"></div>
-                    <div className="setting-row" onClick={() => navigate('/settings/cert')}>
-                        <div className="setting-icon"><SecurityRounded /></div>
-                        <div className="setting-text">
-                            <span className="setting-title">{t('settings_cert_management')}</span>
-                            <span className="setting-desc">{t('settings_cert_management_desc')}</span>
-                        </div>
-                        <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
-                    </div>
-                    <div className="divider"></div>
-                    <div className="setting-row" onClick={() => setShowThemeSheet(true)}>
-                    <div className="setting-icon"><PaletteRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('settings_app_theme')}</span>
-                        <span className="setting-desc">{currentTheme}</span>
-                    </div>
-                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
-                    </div>
-                    <div className="divider"></div>
-                    <div className="setting-row" onClick={() => navigate('/settings/about')}>
-                    <div className="setting-icon"><InfoRounded /></div>
-                    <div className="setting-text">
-                        <span className="setting-title">{t('settings_about')}</span>
-                        <span className="setting-desc">{t('about_version', __APP_VERSION__)}</span>
-                    </div>
-                    <ChevronRightRounded style={{ fontSize: 20, color: "var(--text-weak)" }} />
-                    </div>
-                </div>
-                </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-      {/* API Bypass Sheet */}
-      <BottomSheet isOpen={showBypassSheet} onClose={() => setShowBypassSheet(false)} title={t('api_bypass_strategy_title')}>
-        <div className="radio-group">
-          {BYPASS_STRATEGIES.map(s => (
-            <label key={s.id} className="radio-item">
-              <input type="radio" name="bypass" checked={bypassStrategy === s.id} onChange={() => updateBypass(s.id)} />
-              <div className="radio-label">
-                <span className="radio-title">{s.title}</span>
-                <span className="radio-desc">{s.desc}</span>
+    <div className={'pn-settings' + (isTablet ? ' pn-settings--tablet' : '')}>
+      <div className="pn-settings__list">
+        <MainHeader text={t('settings_title')} />
+        {isTablet
+          ? (
+            <div className="pn-settings__columns">
+              <div className="pn-settings__column">
+                {features}
+                {connection}
+                {customization}
               </div>
-            </label>
-          ))}
-        </div>
-      </BottomSheet>
-
-
-      {/* Theme Sheet */}
-      <BottomSheet isOpen={showThemeSheet} onClose={() => setShowThemeSheet(false)} title={t('settings_select_theme')}>
-        <div className="radio-group">
-          {availableThemes.map(theme => (
-            <label key={theme} className="radio-item">
-                <input type="radio" checked={currentTheme === theme} onChange={() => { setTheme(theme); setShowThemeSheet(false); }} />
-                <div className="radio-label"><span className="radio-title">{theme}</span></div>
-            </label>
-          ))}
-        </div>
-      </BottomSheet>
+              <div className="pn-settings__column">
+                {privacy}
+                {about}
+              </div>
+            </div>
+          )
+          : (
+            <>
+              {features}
+              {connection}
+              {customization}
+              {privacy}
+              {about}
+            </>
+          )}
+      </div>
+      <RadioSelectionDialog
+        isOpen={dialog === 'theme'}
+        title={t('settings_select_theme')}
+        options={themeOptions}
+        selectedId={currentTheme}
+        onDismiss={() => setDialog(null)}
+        onSelect={selectTheme}
+      />
+      <RadioSelectionDialog
+        isOpen={dialog === 'bypass'}
+        title={t('api_bypass_strategy_title')}
+        options={bypassOptions}
+        selectedId={bypassStrategy}
+        onDismiss={() => setDialog(null)}
+        onSelect={selectBypass}
+      />
     </div>
   );
 }

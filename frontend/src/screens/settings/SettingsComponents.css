@@ -1,0 +1,142 @@
+/* Ports of SettingsComponents.kt and FeatureTile (SettingsScreen.kt). */
+.pn-settings-category {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* titleMedium Bold, padding(start = 12, top = 24, bottom = 8); an empty title becomes a 16dp spacer. */
+.pn-settings-category__title {
+  padding: 24px 0 8px 12px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+}
+
+.pn-settings-category__spacer {
+  display: block;
+  height: 16px;
+}
+
+/* liquidGlass(RoundedCornerShape(20), alpha 0.4) + Column(padding(vertical = 4)). */
+.pn-settings-category__card {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  overflow: hidden;
+}
+
+/* Row: padding(vertical = 12, horizontal = 16), alpha(0.5) when disabled. */
+.pn-settings-row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  outline: none;
+}
+
+.pn-settings-row--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Box(padding(end = 16).size(36).clip(CircleShape).background(brandNorm 12%)), 20dp icon. */
+.pn-settings-row__icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 16px;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.12);
+}
+
+.pn-settings-row__spacer {
+  flex: 0 0 auto;
+  width: 8px;
+}
+
+.pn-settings-row__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.pn-settings-row__title {
+  color: var(--pn-text-norm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.pn-settings-row__subtitle {
+  margin-top: 2px;
+  color: var(--pn-text-weak);
+  overflow-wrap: anywhere;
+}
+
+/* FeatureTile: aspectRatio(1), liquidGlass(16, alpha 0.3 active / 0.4), Column(padding 12, centered). */
+.pn-feature-tile {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  outline: none;
+}
+
+.pn-feature-tile__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 12px;
+}
+
+/* 48dp circle: brandNorm 15% when active, otherwise backgroundSecondary 30%; 24dp untinted asset. */
+.pn-feature-tile__icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(var(--pn-background-secondary-rgb), 0.3);
+}
+
+.pn-feature-tile__icon--active {
+  background: rgba(var(--pn-brand-norm-rgb), 0.15);
+}
+
+.pn-feature-tile__icon img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* bodyMedium Bold, 1 line; Spacer(2); bodySmall textWeak, 2 lines. */
+.pn-feature-tile__title {
+  max-width: 100%;
+  margin-top: 12px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pn-feature-tile__subtitle {
+  display: -webkit-box;
+  max-width: 100%;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--pn-text-weak);
+  text-align: center;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

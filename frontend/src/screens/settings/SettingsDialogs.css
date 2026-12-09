@@ -1,0 +1,54 @@
+/* M3 AlertDialog: shape 28, containerColor backgroundSecondary, padding 24, headlineSmall title + 16,
+   text slot padding(bottom = 24); confirmButton is empty, so the button row has no height. */
+.pn-settings-dialog {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 100%;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--pn-background-secondary);
+}
+
+.pn-settings-dialog__title {
+  flex: 0 0 auto;
+  padding-bottom: 16px;
+  color: var(--pn-text-norm);
+}
+
+.pn-settings-dialog__list {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 24px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-settings-dialog__row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  outline: none;
+}
+
+.pn-settings-dialog__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pn-settings-dialog__label {
+  color: var(--pn-text-norm);
+}
+
+.pn-settings-dialog__desc {
+  margin-top: 2px;
+  color: var(--pn-text-weak);
+}
