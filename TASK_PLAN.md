@@ -17,9 +17,14 @@ Scope: UI only (Electron + React). No VPN logic changes.
 - Note: AI long-press mode of the bottom bar is not ported (no AI assistant backend on desktop).
 
 ## Phase 3 — Dashboard
-- [ ] Phone layout (`PhoneDashboardLayout`): map 60% height + bottom fade, status overlay gradient (500ms), `VpnStatusTop`, scroll content from 55% (min 400dp), cards padding 16/8
-- [ ] Tablet layout (`TabletDesktopDashboard`): 380dp left column + map
-- [ ] Recent connections card (+ "show all" bottom sheet on phone, max 3 rows)
+- [x] Shared components: Material ripple, modal bottom sheet (drag to dismiss), flag icon, IconButton / TextButton, Crossfade / AnimatedContent
+- [x] Dashboard strings synced from Android (7 locales)
+- [x] Phone layout (`PhoneDashboardLayout`): map 60% height + bottom fade, status overlay gradient (500ms), `VpnStatusTop`, scroll content from 55% (min 400dp), cards padding 16/8
+- [x] Connection status card: status text, location chip with obscurable IP, quick-connect selector, main button (Pause not ported: no backend support)
+- [x] Recent connections card (+ "show all" bottom sheet on phone, max 3 rows; 10 scrollable rows on tablet)
+- [x] Stats card: traffic / analytics / usage slides with crossfade, smooth area charts
+- [x] Tablet layout (`TabletDesktopDashboard`): 380dp left column (connection, recents, stats) + map panel with status pill and IP overlay, staggered enter
+- [x] Quick connect bottom sheet (fastest / recent / server)
 
 ## Phase 4 — Other screens (phone + tablet)
 - [ ] Countries
