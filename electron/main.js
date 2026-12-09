@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, shell } = require('electron');
+const { app, BrowserWindow, dialog, shell, screen } = require('electron');
 const { spawn, execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -310,6 +310,10 @@ function windowIcon() {
   return fs.existsSync(iconPath) ? iconPath : undefined;
 }
 
+// Standard phone viewport (412x915 dp, Pixel 7/8 class). Widening the window to >= 840px
+// switches the UI to the tablet layout, like WindowWidthSizeClass.Expanded on Android.
+const PHONE_WINDOW = { width: 412, height: 915, minWidth: 360, minHeight: 640 };
+
 let splashWindow = null;
 
 function createSplashWindow() {
@@ -338,11 +342,16 @@ function createSplashWindow() {
 
 function createWindow() {
   logMain('Creating main window...');
+  // Clamp to the work area so the phone-sized window always fits on small displays.
+  const { workAreaSize } = screen.getPrimaryDisplay();
+  const windowWidth = Math.min(PHONE_WINDOW.width, workAreaSize.width);
+  const windowHeight = Math.min(PHONE_WINDOW.height, workAreaSize.height);
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: 800,
-    minHeight: 600,
+    width: windowWidth,
+    height: windowHeight,
+    useContentSize: true,
+    minWidth: Math.min(PHONE_WINDOW.minWidth, windowWidth),
+    minHeight: Math.min(PHONE_WINDOW.minHeight, windowHeight),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true
@@ -350,7 +359,7 @@ function createWindow() {
     autoHideMenuBar: true,
     icon: windowIcon(),
     title: 'ProtonVPN-Next',
-    backgroundColor: '#0d0d0d',
+    backgroundColor: '#1C1B24', // Dark theme backgroundNorm
     show: false // Hidden by default, shown after splash screen finishes
   });
 
