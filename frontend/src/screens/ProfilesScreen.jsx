@@ -17,12 +17,14 @@ import RouterRounded from '@mui/icons-material/RouterRounded';
 import SecurityRounded from '@mui/icons-material/SecurityRounded';
 import SettingsRounded from '@mui/icons-material/SettingsRounded';
 import VisibilityOffRounded from '@mui/icons-material/VisibilityOffRounded';
-import VpnKeyRounded from '@mui/icons-material/VpnKeyRounded';
+import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/dataContext';
 import { Api } from '../utils/Api';
 import { CountryUtils } from '../utils/CountryUtils';
 import { t } from '../i18n.js';
 import '../profiles.css';
+import { useIsTablet } from '../context/deviceTypeContext';
+import { CreateProfileFab, EmptyProfilesState, ProfileCardItem, ProfilesHeader } from './profiles/ProfileCards';
 
 const EMPTY_PROFILE = {
   name: '', target_type: 'fastest', country: '', city: '', server_id: '',
@@ -48,8 +50,6 @@ const screenVariants = {
   center: { opacity: 1, x: 0, scale: 1 },
   exit: direction => ({ opacity: 0, x: direction > 0 ? -30 : 44, scale: 0.994 }),
 };
-const gridVariants = { hidden: {}, visible: { transition: { staggerChildren: 0.055, delayChildren: 0.06 } } };
-const cardVariants = { hidden: { opacity: 0, y: 18, scale: 0.985 }, visible: { opacity: 1, y: 0, scale: 1 } };
 const dialogBackdropMotion = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } };
 const dialogCardMotion = { initial: { opacity: 0, y: 24, scale: 0.96 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 16, scale: 0.975 } };
 
@@ -80,22 +80,6 @@ function SettingRow({ title, subtitle, icon: Icon, country, onClick, trailing, i
 
 function SettingsCategory({ title, children }) {
   return <section className="android-category"><h2>{title}</h2><div className="android-glass android-settings-card">{children}</div></section>;
-}
-
-function ProfileCard({ profile, description, onConnect, onEdit, connecting }) {
-  return <motion.article variants={cardVariants} className={`android-profile-card accent-${accentFor(profile.target_type)}`} onClick={onConnect}>
-    <FlagTile country={profile.country} fastest={profile.target_type === 'fastest'} />
-    <div className="android-profile-copy">
-      <strong>{profile.name}</strong>
-      <span>AmneziaWG • {profile.port || t('settings_port_auto')} • {description}</span>
-      {(profile.obfuscation_enabled || profile.auto_open_url) && <div className="android-badges">
-        {profile.obfuscation_enabled && <FeatureBadge>{t('profile_feature_obfuscation')}</FeatureBadge>}
-        {profile.auto_open_url && <FeatureBadge>Connect &amp; Go</FeatureBadge>}
-      </div>}
-      {connecting && <span className="android-connecting">{t('status_connecting')}</span>}
-    </div>
-    <button type="button" className="android-icon-button edit" onClick={event => { event.stopPropagation(); onEdit(); }} aria-label={t('profile_edit')}><EditRounded /></button>
-  </motion.article>;
 }
 
 function HeroPreview({ form, description }) {
@@ -221,7 +205,6 @@ export default function ProfilesScreen() {
   const [transitionDirection, setTransitionDirection] = useState(1);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [connecting, setConnecting] = useState(null);
   const [locationOpen, setLocationOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
   const [configEditing, setConfigEditing] = useState(null);
@@ -242,6 +225,8 @@ export default function ProfilesScreen() {
   useEffect(() => { loadProfiles(); loadConfigs(); }, [loadProfiles, loadConfigs]);
   useEffect(() => { if (!servers.length) refreshServers(); }, [servers.length, refreshServers]);
   useEffect(() => { window.setNavVisible?.(!editing); return () => window.setNavVisible?.(true); }, [editing]);
+  const isTablet = useIsTablet();
+  const navigate = useNavigate();
 
   const update = patch => setForm(current => ({ ...current, ...patch }));
   const description = profile => {
@@ -273,11 +258,12 @@ export default function ProfilesScreen() {
     const result = await Api.delete(`/api/profiles/${editing.id}`);
     if (result.success) { await loadProfiles(); setTransitionDirection(-1); setEditing(null); } else setError(result.error || t('profiles_delete_error'));
   };
+  // ProfilesScreen.kt: viewModel.connectWithProfile(profile) followed by onNavigateToHome().
   const connectProfile = async profile => {
-    setConnecting(profile.id); setError('');
+    setError('');
+    navigate('/dashboard');
     const result = await Api.post('/api/vpn/connect', { profile_id: profile.id });
-    if (!result.success) setError(result.error || t('profiles_connect_error'));
-    setConnecting(null);
+    if (!result.success) console.error(result.error || t('profiles_connect_error'));
   };
   const selectLocation = patch => { update(patch); setLocationOpen(false); };
   const createConfig = async () => {
@@ -342,13 +328,26 @@ export default function ProfilesScreen() {
       </AnimatePresence>
     </div>);
   } else {
-    activeScreen = shell('list', <div className="screen-container profiles-screen android-profile-list-screen">
-      <div className="screen-content"><main className="android-profiles-content">
-        <div className="android-main-title"><h1>{t('profiles_title')}</h1><button className="android-primary-button desktop-create" onClick={() => openEditor()}><AddRounded />{t('profile_create')}</button></div>
-        <AnimatePresence>{error && <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="profile-error">{error}</motion.div>}</AnimatePresence>
-        {loading ? <div className="profiles-loading"><div className="expressive-progress" /></div> : profiles.length === 0 ? <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} className="android-empty-profiles"><VpnKeyRounded /></motion.div> : <motion.div className="android-profiles-grid" variants={gridVariants} initial="hidden" animate="visible">{profiles.map(profile => <ProfileCard key={profile.id} profile={profile} description={description(profile)} connecting={connecting === profile.id} onConnect={() => connectProfile(profile)} onEdit={() => openEditor(profile)} />)}</motion.div>}
-      </main></div>
-      <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.94 }} className="android-profile-fab" onClick={() => openEditor()}><AddRounded /></motion.button>
+    const isEmpty = !loading && profiles.length === 0;
+    const header = <ProfilesHeader isTablet={isTablet} onCreate={() => openEditor()} />;
+    const errorText = error ? <span className="pn-body-medium pn-profiles__error">{error}</span> : null;
+    activeScreen = shell('list', <div className="pn-profiles">
+      {isEmpty ? <>
+        <div className="pn-profiles__empty-header">{header}{errorText}</div>
+        <div className="pn-profiles__empty-body"><EmptyProfilesState /></div>
+      </> : <div className={isTablet ? 'pn-profiles__grid' : 'pn-profiles__list'}>
+        {header}
+        {errorText}
+        {profiles.map(profile => <ProfileCardItem
+          key={profile.id}
+          profile={profile}
+          serverName={availableServers.find(server => server.id === profile.server_id)?.name}
+          locale={locale}
+          onConnect={() => connectProfile(profile)}
+          onEdit={() => openEditor(profile)}
+        />)}
+      </div>}
+      {!isTablet && <CreateProfileFab onClick={() => openEditor()} />}
     </div>);
   }
 

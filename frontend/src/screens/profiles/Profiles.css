@@ -1,0 +1,188 @@
+/* Port of ProfilesScreen.kt (phone LazyColumn, tablet LazyVerticalGrid, FAB, cards). */
+.pn-profiles {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* Brush.verticalGradient(brandNorm 25%, backgroundNorm 10%, backgroundNorm) over backgroundNorm. */
+  background:
+    linear-gradient(to bottom, rgba(var(--pn-brand-norm-rgb), 0.25), rgba(var(--pn-background-norm-rgb), 0.1), var(--pn-background-norm)),
+    var(--pn-background-norm);
+  color: var(--pn-text-norm);
+}
+
+/* LazyColumn: contentPadding(start = 16, end = 16, bottom = 140), spacedBy(12). */
+.pn-profiles__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 140px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* LazyVerticalGrid(GridCells.Adaptive(420.dp)): contentPadding(16, 16, 16, 120), spacedBy(16).
+   Items keep their own height inside a row, the header spans the whole line. */
+.pn-profiles__grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+  align-content: start;
+  align-items: start;
+  gap: 16px;
+  padding: 16px 16px 120px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-profiles__list::-webkit-scrollbar,
+.pn-profiles__grid::-webkit-scrollbar {
+  display: none;
+}
+
+.pn-profiles__error {
+  padding: 0 8px;
+  color: var(--pn-notification-error);
+}
+
+.pn-profiles__grid > .pn-profiles-header,
+.pn-profiles__grid > .pn-profiles__error {
+  grid-column: 1 / -1;
+}
+
+.pn-profiles__empty-header {
+  padding: 0 16px;
+}
+
+.pn-profiles__empty-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Scaffold FAB: bottom end with a 16dp margin plus Modifier.padding(bottom = 130.dp). */
+.pn-profiles .pn-profiles__fab {
+  position: absolute;
+  right: 16px;
+  bottom: 146px;
+  z-index: 2;
+}
+
+.pn-profiles-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+}
+
+.pn-profiles-header__title {
+  flex: 1 1 0;
+}
+
+.pn-profiles-header__create {
+  margin-right: 16px;
+}
+
+.pn-profiles-header__spacer {
+  flex: none;
+  width: 8px;
+}
+
+.pn-profile-card {
+  width: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+  outline: none;
+  color: var(--pn-text-norm);
+}
+
+.pn-profile-card__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.pn-profile-card__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.pn-profile-card__info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: 20px;
+}
+
+.pn-profile-card__name {
+  display: block;
+  font-weight: 700;
+  color: var(--pn-text-norm);
+}
+
+.pn-profile-card__subtitle {
+  margin-top: 6px;
+  color: var(--pn-text-weak);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.pn-profile-card__badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.pn-profile-card__edit {
+  flex: none;
+  display: inline-flex;
+}
+
+.pn-feature-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.pn-profiles-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pn-profiles-empty__title {
+  margin-top: 16px;
+  color: var(--pn-text-weak);
+}
+
+.pn-profiles-empty__desc {
+  padding: 8px 32px;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
