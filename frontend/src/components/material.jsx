@@ -22,6 +22,56 @@ export function IconButton({ onClick, size = 40, label, disabled = false, classN
   );
 }
 
+/** M3 filled Button: labelLarge, 24x8dp content padding, 40dp min height, fully rounded by default. */
+export function Button({
+  onClick,
+  containerColor = 'var(--pn-brand-norm)',
+  contentColor = 'var(--pn-on-interaction)',
+  radius = 20,
+  disabled = false,
+  className = '',
+  style,
+  children,
+}) {
+  return (
+    <button
+      type="button"
+      className={'pn-filled-button pn-label-large pn-clickable pn-button-reset ' + className}
+      style={{ backgroundColor: containerColor, color: contentColor, borderRadius: radius, ...style }}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+      <Ripple disabled={disabled} />
+    </button>
+  );
+}
+
+/** M3 FloatingActionButton: 56dp, 16dp corners, 6dp elevation (8dp while hovered). */
+export function FloatingActionButton({
+  onClick,
+  label,
+  containerColor = 'var(--pn-brand-norm)',
+  contentColor = 'var(--pn-on-interaction)',
+  radius = 16,
+  className = '',
+  style,
+  children,
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className={'pn-fab pn-clickable pn-button-reset ' + className}
+      style={{ backgroundColor: containerColor, color: contentColor, borderRadius: radius, ...style }}
+      onClick={onClick}
+    >
+      {children}
+      <Ripple />
+    </button>
+  );
+}
+
 /** M3 TextButton: labelLarge text, 12x8dp content padding, 40dp min height, fully rounded. */
 export function TextButton({ onClick, color = 'var(--pn-brand-norm)', className = '', style, children }) {
   return (

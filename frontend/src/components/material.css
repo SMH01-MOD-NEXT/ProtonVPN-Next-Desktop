@@ -17,6 +17,46 @@
   box-sizing: border-box;
 }
 
+/* M3 filled Button: no elevation, 1dp while hovered; disabled = onSurface 12% / 38%. */
+.pn-filled-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  min-height: 40px;
+  padding: 8px 24px;
+  box-sizing: border-box;
+  transition: box-shadow 150ms;
+}
+
+.pn-filled-button:hover:not(:disabled) {
+  box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.19), 0 0 0.5px rgba(0, 0, 0, 0.039);
+}
+
+.pn-filled-button:disabled {
+  background-color: rgba(var(--pn-text-norm-rgb), 0.12) !important;
+  color: rgba(var(--pn-text-norm-rgb), 0.38) !important;
+  cursor: default;
+}
+
+/* M3 FloatingActionButton: 56dp; elevation 6dp, 8dp hovered (default Android shadow alphas). */
+.pn-fab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.19), 0 0 3px rgba(0, 0, 0, 0.039);
+  transition: box-shadow 150ms;
+}
+
+.pn-fab:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.19), 0 0 4px rgba(0, 0, 0, 0.039);
+}
+
 .pn-stack {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
