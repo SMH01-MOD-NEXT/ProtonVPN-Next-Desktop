@@ -1,0 +1,47 @@
+.pn-load-indicator {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.pn-load-indicator__text {
+  font-weight: 700;
+}
+
+.pn-load-bar {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 4px;
+}
+
+.pn-load-bar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+}
+
+.pn-load-bar__active {
+  left: 0;
+  width: calc(var(--pn-load-progress) * 100%);
+  background: currentColor;
+}
+
+.pn-load-bar__track {
+  left: 0;
+  right: 0;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.pn-load-bar__track--gap {
+  left: calc(var(--pn-load-progress) * 100% + 4px);
+}
+
+.pn-load-bar__stop {
+  right: 0;
+  width: 4px;
+  background: currentColor;
+}

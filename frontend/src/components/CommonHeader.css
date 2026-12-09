@@ -1,0 +1,25 @@
+.pn-navigation-header {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 8px;
+}
+
+.pn-navigation-header__title {
+  flex: 1;
+  min-width: 0;
+  margin-left: 8px;
+  font-weight: 700;
+  color: var(--pn-text-norm);
+  overflow-wrap: anywhere;
+}
+
+.pn-main-header {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 24px 8px;
+  font-weight: 700;
+  color: var(--pn-text-norm);
+  overflow-wrap: anywhere;
+}
