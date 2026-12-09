@@ -1,0 +1,63 @@
+/* LazyColumn(verticalArrangement = spacedBy(8.dp)) also separates the header item from NavigationHeader. */
+.pn-privacy-screen .pn-selection-screen__hero {
+  margin-top: 8px;
+}
+
+/* Spacer(24.dp) after the title plus the 8dp item spacing, then 8dp between policy lines. */
+.pn-privacy-screen__lines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 32px;
+}
+
+/* SelectionContainer: the policy text stays selectable despite the global user-select: none. */
+.pn-privacy-screen__lines,
+.pn-privacy-screen__lines * {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+/* Tablets centre the LazyColumn items; only the header is capped at 600dp, the lines keep their own width. */
+.pn-privacy-screen.pn-selection-screen--tablet .pn-privacy-screen__lines {
+  align-items: center;
+}
+
+.pn-privacy-line {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 16px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pn-privacy-line--h1 {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.pn-privacy-line--h2 {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.pn-privacy-line--h3 {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.pn-privacy-line--body {
+  color: var(--pn-text-weak);
+  font-weight: 400;
+}
+
+.pn-privacy-line__spacer {
+  flex: none;
+  height: 4px;
+}

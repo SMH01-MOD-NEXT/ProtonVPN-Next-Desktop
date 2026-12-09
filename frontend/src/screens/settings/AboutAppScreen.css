@@ -1,0 +1,104 @@
+/* Port of AboutAppScreen.kt. Header, hero, title and version come from SelectionScaffold. */
+.pn-about-screen__logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+
+.pn-about-screen__section {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 16px;
+}
+
+/* Spacer(32.dp) closes the community column. */
+.pn-about-screen__section--community {
+  margin-bottom: 32px;
+}
+
+.pn-about-screen__section-title {
+  margin: 0;
+  padding: 0 0 12px 12px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+}
+
+/* Row(Modifier.height(IntrinsicSize.Max)) of weight(1f).fillMaxHeight() cards: equal widths and heights. */
+.pn-about-screen__links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* The second row follows Spacer(16.dp) and uses spacedBy(16.dp). */
+.pn-about-screen__links--second {
+  margin-top: 16px;
+  gap: 16px;
+}
+
+.pn-about-link-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 16px 8px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--pn-text-norm);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.pn-about-link-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(from var(--pn-brand-norm) r g b / 0.12);
+}
+
+.pn-about-link-card__title {
+  margin-top: 12px;
+  color: var(--pn-text-norm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.pn-about-screen__legal {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* HorizontalDivider(thickness = 0.5.dp, color = separatorNorm) with 16dp horizontal padding. */
+.pn-about-screen__divider {
+  height: 1px;
+  margin: 0 16px;
+  background: var(--pn-separator-norm);
+  transform: scaleY(0.5);
+}
+
+.pn-about-screen__sentry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pn-about-screen__sentry-label {
+  color: var(--pn-text-weak);
+}

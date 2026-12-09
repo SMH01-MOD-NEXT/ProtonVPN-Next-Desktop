@@ -20,7 +20,9 @@ import StatusScreen from './screens/StatusScreen';
 import VerificationScreen from './screens/VerificationScreen';
 import CrashScreen from './screens/CrashScreen';
 import CertSettingsScreen from './screens/settings/CertSettingsScreen';
-import AboutScreen from './screens/AboutScreen';
+import AboutAppScreen from './screens/settings/AboutAppScreen';
+import LicensesScreen from './screens/settings/LicensesScreen';
+import PrivacyPolicyScreen from './screens/settings/PrivacyPolicyScreen';
 import SplitTunnelingScreen from './screens/SplitTunnelingScreen';
 import SplitTunnelingAppsScreen from './screens/SplitTunnelingAppsScreen';
 import SplitTunnelingIpsScreen from './screens/SplitTunnelingIpsScreen';
@@ -72,7 +74,9 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/theme" element={loggedIn ? <ThemeSelectionScreen /> : <Navigate to="/" />} />
               <Route path="/settings/verification" element={loggedIn ? <VerificationScreen /> : <Navigate to="/" />} />
               <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/about" element={loggedIn ? <AboutScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/about" element={loggedIn ? <AboutAppScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/licenses" element={loggedIn ? <LicensesScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/privacy" element={loggedIn ? <PrivacyPolicyScreen /> : <Navigate to="/" />} />
               <Route path="/settings/split" element={loggedIn ? <SplitTunnelingScreen /> : <Navigate to="/" />} />
               <Route path="/settings/split/apps" element={loggedIn ? <SplitTunnelingAppsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/split/ips" element={loggedIn ? <SplitTunnelingIpsScreen /> : <Navigate to="/" />} />

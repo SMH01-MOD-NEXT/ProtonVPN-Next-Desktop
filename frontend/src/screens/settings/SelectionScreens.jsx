@@ -19,19 +19,36 @@ const PROTOCOLS = ['AmneziaWG'];
 // Scaffold(backgroundNorm) + verticalGradient(brandNorm 25%, backgroundNorm 10%, backgroundNorm),
 // scrolling Column (statusBarsPadding, bottom 16) centred on tablets with widthIn(max = 600).
 // adaptive: Android screens built on contentModifier cap the content at 600dp on tablets; screens without it pass false.
-export function SelectionScaffold({ title, icon, description, onBack, adaptive = true, children }) {
+// headline: AboutAppScreen shows the app name under a "About" header. heroNode: replaces the hero icon (launcher
+// icon on AboutAppScreen). description: omitted on PrivacyPolicyScreen, which has no subtitle.
+export function SelectionScaffold({
+  title,
+  headline = title,
+  icon,
+  heroNode,
+  description,
+  onBack,
+  adaptive = true,
+  className,
+  children
+}) {
   const isTablet = useIsTablet() && adaptive;
+  const rootClassName = 'pn-selection-screen'
+    + (isTablet ? ' pn-selection-screen--tablet' : '')
+    + (className ? ' ' + className : '');
   return (
-    <div className={'pn-selection-screen' + (isTablet ? ' pn-selection-screen--tablet' : '')}>
+    <div className={rootClassName}>
       <div className="pn-selection-screen__scroll">
         <NavigationHeader title={title} onBack={onBack} />
         <div className="pn-selection-screen__content pn-selection-screen__hero">
           <div className="pn-selection-screen__hero-circle">
-            <ProtonIcon name={icon} size={64} color="var(--pn-brand-norm)" />
+            {heroNode ?? <ProtonIcon name={icon} size={64} color="var(--pn-brand-norm)" />}
           </div>
         </div>
-        <h1 className="pn-headline-small pn-selection-screen__content pn-selection-screen__title">{title}</h1>
-        <p className="pn-body-medium pn-selection-screen__content pn-selection-screen__description">{description}</p>
+        <h1 className="pn-headline-small pn-selection-screen__content pn-selection-screen__title">{headline}</h1>
+        {description !== undefined && (
+          <p className="pn-body-medium pn-selection-screen__content pn-selection-screen__description">{description}</p>
+        )}
         {children}
       </div>
     </div>
