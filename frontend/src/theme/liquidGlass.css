@@ -1,0 +1,22 @@
+/* Modifier.liquidGlass(): clip(shape) + background(backgroundSecondary.copy(alpha)) +
+   0.8dp border with a vertical gradient from highlight(borderAlpha) to transparent.
+   No backdrop blur: the Android modifier does not blur either. */
+.pn-liquid-glass {
+  position: relative;
+  border-radius: var(--lg-radius, 24px);
+  background-color: rgba(var(--pn-background-secondary-rgb), var(--lg-alpha, 0.4));
+  overflow: hidden;
+}
+
+.pn-liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 0.8px;
+  background: linear-gradient(to bottom, rgba(var(--pn-glass-highlight), var(--lg-border-alpha, 0.1)), transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}

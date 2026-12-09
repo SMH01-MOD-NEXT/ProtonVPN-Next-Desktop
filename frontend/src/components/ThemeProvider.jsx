@@ -41,6 +41,8 @@ export function ThemeProvider({ children }) {
     for (const [key, value] of Object.entries(theme)) {
       root.style.setProperty(key, value);
     }
+    // Lets CSS mirror theme-specific Compose overrides (e.g. Nothing typography).
+    root.dataset.pnTheme = themes[currentTheme] ? currentTheme : 'Dark';
   }, [currentTheme]);
 
   return (

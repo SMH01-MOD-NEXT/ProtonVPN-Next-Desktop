@@ -1,6 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import '@fontsource/roboto/300.css'
+import '@fontsource/roboto/400.css'
+import '@fontsource/roboto/500.css'
+import '@fontsource/roboto/600.css'
+import '@fontsource/roboto/700.css'
+import './theme/typography.css'
+import './theme/liquidGlass.css'
 import App from './App.jsx'
 import { API_TOKEN } from './utils/Api';
 import * as Sentry from "@sentry/electron/renderer";

@@ -1,0 +1,33 @@
+# TASK_PLAN — 1:1 port of the Android (Compose) design to Desktop
+
+Source of truth: `ProtonVPN-Next-Android/app/src/main/java/ru/protonmod/next/ui` (+ `res/`).
+Scope: UI only (Electron + React). No VPN logic changes.
+
+## Phase 1 — Foundation
+- [x] Theme tokens 1:1 with `ProtonNextTheme.kt` (`ProtonColors` for all 13 themes, incl. light Surfshark/Nord)
+- [x] Proton icon set generated 1:1 from Android vector drawables (`res/drawable/ic_proton_*.xml`)
+- [x] Default window = standard phone size (412x915 dp, Pixel reference), resizable, clamped to work area
+- [x] Adaptive device type 1:1 with `AdaptiveUtils.kt` (WindowWidthSizeClass.Expanded >= 840dp => Tablet)
+- [x] `liquidGlass` modifier port (`LiquidGlass.kt`) as a reusable style helper
+- [x] Material3 type scale + Roboto (default) and Nothing fonts, Compose tween/spring curves (`theme/motion.js`)
+
+## Phase 2 — Shell & navigation
+- [x] `LiquidGlassBottomBar` port (70dp pill, 32dp radius, 0.85 glass, 15dp shadow, 40dp selected circle, spring colour, slide+fade visibility, max width 600/400)
+- [x] NavHost transitions 1:1 (fadeIn 220ms / fadeOut 180ms)
+- Note: AI long-press mode of the bottom bar is not ported (no AI assistant backend on desktop).
+
+## Phase 3 — Dashboard
+- [ ] Phone layout (`PhoneDashboardLayout`): map 60% height + bottom fade, status overlay gradient (500ms), `VpnStatusTop`, scroll content from 55% (min 400dp), cards padding 16/8
+- [ ] Tablet layout (`TabletDesktopDashboard`): 380dp left column + map
+- [ ] Recent connections card (+ "show all" bottom sheet on phone, max 3 rows)
+
+## Phase 4 — Other screens (phone + tablet)
+- [ ] Countries
+- [ ] Profiles
+- [ ] Settings + sub-screens
+- [ ] Welcome / Login
+
+## Phase 5 — Verification
+- [/] `npm run build` + oxlint (green after Phase 1-2)
+- [ ] Visual check of phone and tablet breakpoints
+- [/] Atomic Conventional Commits

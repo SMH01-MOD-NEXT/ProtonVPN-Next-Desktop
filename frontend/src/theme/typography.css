@@ -1,0 +1,55 @@
+/* Material 3 type scale (androidx.compose.material3.Typography defaults) and the Nothing theme
+   fonts from ProtonNextTheme.kt. Default family is Roboto, as on Android. */
+
+@font-face {
+  font-family: 'Nothing Inter';
+  src: url('../assets/fonts/nothing/nothing_inter_regular.ttf') format('truetype');
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/* ProtonNextTheme.kt maps both Medium and Bold to nothing_inter_medium. */
+@font-face {
+  font-family: 'Nothing Inter';
+  src: url('../assets/fonts/nothing/nothing_inter_medium.otf') format('opentype');
+  font-weight: 500 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'NDot 77 JP';
+  src: url('../assets/fonts/nothing/nothing_dot_77_jp.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+.pn-display-large { font-family: var(--pn-font-headline); font-size: 57px; line-height: 64px; letter-spacing: -0.25px; font-weight: 400; }
+.pn-display-medium { font-family: var(--pn-font-headline); font-size: 45px; line-height: 52px; letter-spacing: 0; font-weight: 400; }
+.pn-display-small { font-family: var(--pn-font-headline); font-size: 36px; line-height: 44px; letter-spacing: 0; font-weight: 400; }
+.pn-headline-large { font-family: var(--pn-font-headline); font-size: 32px; line-height: 40px; letter-spacing: 0; font-weight: 400; }
+.pn-headline-medium { font-family: var(--pn-font-headline); font-size: 28px; line-height: 36px; letter-spacing: 0; font-weight: 400; }
+.pn-headline-small { font-family: var(--pn-font-headline); font-size: 24px; line-height: 32px; letter-spacing: 0; font-weight: 400; }
+.pn-title-large { font-family: var(--pn-font-headline); font-size: 22px; line-height: 28px; letter-spacing: 0; font-weight: 400; }
+.pn-title-medium { font-family: var(--pn-font-headline); font-size: 16px; line-height: 24px; letter-spacing: 0.15px; font-weight: 500; }
+.pn-title-small { font-family: var(--pn-font-body); font-size: 14px; line-height: 20px; letter-spacing: 0.1px; font-weight: 500; }
+.pn-body-large { font-family: var(--pn-font-body); font-size: 16px; line-height: 24px; letter-spacing: 0.5px; font-weight: 400; }
+.pn-body-medium { font-family: var(--pn-font-body); font-size: 14px; line-height: 20px; letter-spacing: 0.25px; font-weight: 400; }
+.pn-body-small { font-family: var(--pn-font-body); font-size: 12px; line-height: 16px; letter-spacing: 0.4px; font-weight: 400; }
+.pn-label-large { font-family: var(--pn-font-body); font-size: 14px; line-height: 20px; letter-spacing: 0.1px; font-weight: 500; }
+.pn-label-medium { font-family: var(--pn-font-body); font-size: 12px; line-height: 16px; letter-spacing: 0.5px; font-weight: 500; }
+.pn-label-small { font-family: var(--pn-font-body); font-size: 11px; line-height: 16px; letter-spacing: 0.5px; font-weight: 500; }
+
+/* Nothing theme: display..titleMedium are rebuilt from a bare TextStyle(fontFamily) and only get
+   the default font size back, so weight, line height and letter spacing fall back to defaults. */
+:root[data-pn-theme='Nothing'] :is(
+  .pn-display-large, .pn-display-medium, .pn-display-small,
+  .pn-headline-large, .pn-headline-medium, .pn-headline-small,
+  .pn-title-large, .pn-title-medium
+) {
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
+}
