@@ -1,0 +1,146 @@
+/* Countries screen: ports of CountriesScreen.kt and CountriesBottomSheet.kt. */
+
+.pn-countries {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--pn-text-norm);
+  /* Brush.verticalGradient(brandNorm 25%, backgroundNorm 10%, backgroundNorm) over backgroundNorm. */
+  background:
+    linear-gradient(to bottom, rgba(var(--pn-brand-norm-rgb), 0.25), rgba(var(--pn-background-norm-rgb), 0.1), var(--pn-background-norm)),
+    var(--pn-background-norm);
+}
+
+.pn-countries__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 16px 140px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-countries__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.pn-countries__header > .pn-main-header {
+  flex: 1;
+}
+
+.pn-countries__loading {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 24px;
+}
+
+.pn-countries__error {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px;
+  text-align: center;
+  color: var(--pn-notification-error);
+}
+
+.pn-location-card {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--pn-text-norm);
+  text-align: start;
+  outline: none;
+  cursor: pointer;
+}
+
+.pn-location-card:focus-visible {
+  outline: 2px solid var(--pn-brand-norm);
+  outline-offset: -2px;
+}
+
+.pn-location-card__row {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+}
+
+.pn-location-card__row--server {
+  padding: 16px;
+}
+
+.pn-location-card__flag {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: 36px;
+  height: 24px;
+}
+
+.pn-location-card__icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--pn-background-norm);
+}
+
+.pn-location-card__title,
+.pn-location-card__server-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  color: var(--pn-text-norm);
+  overflow-wrap: anywhere;
+}
+
+.pn-location-card__title {
+  margin-left: 16px;
+}
+
+.pn-connected-dot {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pn-notification-success);
+  box-shadow:
+    inset 0 0 0 2px var(--pn-notification-success),
+    inset 0 0 0 3px var(--pn-background-norm);
+}
+
+.pn-server-item-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: 12px;
+  border-radius: 50%;
+  background: var(--pn-notification-success);
+}
+
+.pn-countries-sheet {
+  padding-bottom: 32px;
+  overflow-x: clip;
+}
+
+.pn-countries-sheet__pages {
+  position: relative;
+}
+
+.pn-countries-sheet__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
