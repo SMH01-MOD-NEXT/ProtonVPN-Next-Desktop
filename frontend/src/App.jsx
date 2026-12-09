@@ -9,6 +9,8 @@ import ProfilesScreen from './screens/ProfilesScreen';
 import NavigationBar from './components/NavigationBar';
 import MorphedLoader from './components/MorphedLoader';
 import { ThemeProvider } from './components/ThemeProvider';
+import { DeviceTypeProvider } from './components/DeviceTypeProvider';
+import { tween } from './theme/motion';
 import SettingsScreen from './screens/SettingsScreen';
 import DnsSettingsScreen from './screens/DnsSettingsScreen';
 import ProtocolScreen from './screens/ProtocolScreen';
@@ -29,6 +31,10 @@ import { Api } from './utils/Api';
 import SudoModal from './components/SudoModal';
 import { useEffect } from 'react';
 
+// MainActivity.kt NavHost: fadeIn(tween(220)) / fadeOut(tween(180)), running simultaneously.
+const NAV_ENTER_MS = 220;
+const NAV_EXIT_MS = 180;
+
 function AnimatedContent({ isNavVisible }) {
   const location = useLocation();
   const { status, refreshStatus } = useData();
@@ -39,16 +45,12 @@ function AnimatedContent({ isNavVisible }) {
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
       <div style={{ flex: 1, overflow: 'hidden', position: 'relative' }}>
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false}>
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{
-                duration: 0.3,
-                ease: [0.22, 1, 0.36, 1]
-            }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: tween(NAV_ENTER_MS) }}
+            exit={{ opacity: 0, transition: tween(NAV_EXIT_MS) }}
             style={{
                 position: 'absolute',
                 top: 0, left: 0, right: 0, bottom: 0,
@@ -125,7 +127,6 @@ function AppContent() {
 
   return (
     <div style={{ width: '100vw', height: '100vh', overflow: 'hidden' }}>
-      <div className="background-glow" />
       <Router>
         <AnimatedContent isNavVisible={isNavVisible} />
       </Router>
@@ -141,9 +142,11 @@ function AppContent() {
 function App() {
   return (
     <ThemeProvider>
-      <DataProvider>
-        <AppContent />
-      </DataProvider>
+      <DeviceTypeProvider>
+        <DataProvider>
+          <AppContent />
+        </DataProvider>
+      </DeviceTypeProvider>
     </ThemeProvider>
   );
 }

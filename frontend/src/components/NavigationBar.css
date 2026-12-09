@@ -1,0 +1,67 @@
+/* LiquidGlassBottomBar.kt layout: Box(fillMaxWidth, padding(bottom = 24dp)) ->
+   Box(widthIn(max = 400dp tablet / 600dp phone), padding(horizontal = 24dp), liquidGlass) ->
+   Row(fillMaxWidth, height = 70dp, SpaceEvenly) of weight(1f) items. */
+.pn-bottom-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-bottom: 24px;
+  display: flex;
+  justify-content: center;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.pn-bottom-bar__frame {
+  width: 100%;
+  max-width: 600px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.pn-bottom-bar__frame--tablet {
+  max-width: 400px;
+}
+
+.pn-bottom-bar__row {
+  display: flex;
+  height: 70px;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+/* indication = null on Android: no hover, ripple or press scale. */
+.pn-nav-item {
+  flex: 1 1 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--pn-icon-weak);
+}
+
+.pn-nav-item--selected {
+  color: var(--pn-navigation-active);
+}
+
+/* Selected background: 40dp circle, iconColor.copy(alpha = 0.15f). */
+.pn-nav-item__indicator {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.15;
+}
+
+.pn-nav-item > svg {
+  position: relative;
+}
