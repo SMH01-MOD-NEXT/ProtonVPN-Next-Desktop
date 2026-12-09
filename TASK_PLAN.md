@@ -30,7 +30,7 @@ Scope: UI only (Electron + React). No VPN logic changes.
 - [x] Countries: `CountriesListContent` (brand gradient, 12dp list, 140dp bottom padding), country / city / server glass cards (radius 20, alpha 0.2/0.4, no ripple), `LoadIndicator` + flat `LoadProgressBar` (<40 / <70 thresholds), `NavigationHeader` / `MainHeader`, Cities <-> Servers bottom sheet (slide spring MediumLow + fade 300, SizeTransform)
   - Not ported (no backend): Tor connection mode, WARP card, custom configs, availability badges, load display mode setting (always ALL). Desktop search field dropped; header action slot refreshes loads.
 - [x] Profiles
-- [/] Settings + sub-screens (main screen, protocol, port, theme done)
+- [/] Settings + sub-screens (main screen, protocol, port, theme, certificate done)
 - [ ] Welcome / Login
 
 ## Phase 5 — Verification
