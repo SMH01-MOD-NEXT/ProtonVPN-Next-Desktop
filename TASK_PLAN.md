@@ -33,6 +33,9 @@ Scope: UI only (Electron + React). No VPN logic changes.
 - [ ] Welcome / Login
 
 ## Phase 5 — Verification
-- [/] `npm run build` + oxlint (green after Phase 1-2)
-- [ ] Visual check of phone and tablet breakpoints
+- [x] `npm run build` + oxlint (green after Phase 3)
+- [x] CLI unit tests: `python3 -m unittest` (77 OK)
+- [x] NixOS build/test deps in `/etc/nixos/pvpn-next-dev.nix` (applied by user via `nixos-rebuild switch`)
+- [x] App smoke test: `npm start` -> splash, backend on 34125, main window
+- [/] Visual check of phone and tablet breakpoints (Dashboard OK: 412x915 single column + bottom bar, 1280x800 two columns + tablet bar; re-check each Phase 4 screen)
 - [/] Atomic Conventional Commits
