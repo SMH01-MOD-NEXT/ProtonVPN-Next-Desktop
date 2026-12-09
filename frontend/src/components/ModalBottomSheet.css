@@ -1,0 +1,48 @@
+.pn-sheet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pn-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.pn-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: 100%;
+  border-radius: 28px 28px 0 0;
+  color: var(--pn-text-norm);
+  pointer-events: auto;
+}
+
+.pn-sheet__handle-area {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 22px 0;
+  touch-action: none;
+}
+
+.pn-sheet__handle {
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.pn-sheet__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}

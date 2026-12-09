@@ -79,3 +79,27 @@ export function springTransitionCss(property, params) {
   const { duration, easing } = springCss(params);
   return `${property} ${duration}ms ${easing}`;
 }
+
+
+// AnimatedContent's default transitionSpec:
+// (fadeIn(tween(220, delayMillis = 90)) + scaleIn(initialScale = 0.92f, tween(220, delayMillis = 90)))
+//     togetherWith fadeOut(tween(90))
+export const animatedContentTransition = Object.freeze({
+  initial: { opacity: 0, scale: 0.92 },
+  animate: { opacity: 1, scale: 1, transition: tween(220, FastOutSlowInEasing, 90) },
+  exit: { opacity: 0, transition: tween(90) },
+});
+
+/** Compose Crossfade(animationSpec = tween(durationMillis)); Crossfade's default spec is tween() = 300 ms. */
+export function crossfadeTransition(durationMillis = 300) {
+  return {
+    initial: { opacity: 0 },
+    animate: { opacity: 1, transition: tween(durationMillis) },
+    exit: { opacity: 0, transition: tween(durationMillis) },
+  };
+}
+
+/** CSS cubic-bezier() for one of the Compose easing tuples above. */
+export function cssEasing(easing) {
+  return 'cubic-bezier(' + easing.join(', ') + ')';
+}

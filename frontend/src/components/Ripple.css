@@ -1,0 +1,51 @@
+/* Hosts for <Ripple />: Compose clickable() surfaces. Android shows the regular arrow cursor.
+   Both helpers use :where() so component classes (glass, absolute positioning, colours) always win. */
+:where(.pn-clickable) {
+  position: relative;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.pn-button-reset) {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  appearance: none;
+  outline: none;
+}
+
+.pn-ripple {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.pn-ripple::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+
+.pn-ripple[data-hovered]::before {
+  opacity: 0.08;
+  transition-duration: 15ms;
+}
+
+.pn-ripple__wave {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  will-change: transform, opacity;
+}
