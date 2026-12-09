@@ -1,0 +1,33 @@
+.pn-dialog-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+}
+
+.pn-dialog-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* Platform default dialog width: 24dp insets, at most 560dp wide. */
+.pn-dialog-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.pn-dialog-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  outline: none;
+  pointer-events: auto;
+}

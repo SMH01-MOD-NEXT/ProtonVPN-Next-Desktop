@@ -1,0 +1,109 @@
+import { useEffect, useRef } from 'react';
+import Ripple from './Ripple';
+import './selectionControls.css';
+
+// Ports of the Material 3 Switch and RadioButton.
+// Both enforce minimumInteractiveComponentSize (48dp) and draw an unbounded 20dp-radius ripple
+// (40dp state layer) around the thumb / radio circle.
+
+// The controls consume their own press in Compose, so a clickable parent row must not ripple.
+function useConsumePointer(ref) {
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    const stop = (event) => event.stopPropagation();
+    node.addEventListener('pointerdown', stop);
+    return () => node.removeEventListener('pointerdown', stop);
+  }, [ref]);
+}
+
+/**
+ * M3 Switch: 52x32 track (fully rounded) with a 2dp border while unchecked. Thumb 16dp unchecked,
+ * 24dp checked and 28dp pressed; size and offset animate with TweenSpec(100ms), colours switch
+ * immediately like SwitchColors. Defaults use the colours passed by the Android screens and the
+ * ProtonNextTheme outline (brandNorm) for the unchecked border.
+ */
+export function Switch({
+  checked,
+  onCheckedChange,
+  label,
+  checkedThumbColor = '#FFFFFF',
+  checkedTrackColor = 'var(--pn-brand-norm)',
+  uncheckedThumbColor = 'var(--pn-shade60)',
+  uncheckedTrackColor = 'var(--pn-shade20)',
+  uncheckedBorderColor = 'var(--pn-brand-norm)',
+  rippleColor = 'var(--pn-text-norm)',
+  className = '',
+}) {
+  const ref = useRef(null);
+  useConsumePointer(ref);
+  const vars = {
+    '--pn-switch-track': checked ? checkedTrackColor : uncheckedTrackColor,
+    '--pn-switch-thumb': checked ? checkedThumbColor : uncheckedThumbColor,
+    '--pn-switch-border': checked ? 'transparent' : uncheckedBorderColor,
+  };
+  return (
+    <button
+      ref={ref}
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      className={'pn-button-reset pn-switch' + (checked ? ' pn-switch--checked' : '') + (className ? ' ' + className : '')}
+      style={vars}
+      onClick={(event) => {
+        event.stopPropagation();
+        onCheckedChange(!checked);
+      }}
+    >
+      <span className="pn-switch__track">
+        <span className="pn-switch__anchor">
+          <span className="pn-clickable pn-switch__state" style={{ color: rippleColor }}>
+            <Ripple />
+          </span>
+          <span className="pn-switch__thumb" />
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/**
+ * M3 RadioButton: 20dp circle with a 2dp stroke and a 12dp dot when selected
+ * (RadioAnimationDuration 100ms). selectedColor defaults to primary, unselectedColor to
+ * onSurfaceVariant (textNorm in ProtonNextTheme).
+ */
+export function RadioButton({
+  selected,
+  onClick,
+  label,
+  selectedColor = 'var(--pn-brand-norm)',
+  unselectedColor = 'var(--pn-text-norm)',
+  className = '',
+}) {
+  const ref = useRef(null);
+  useConsumePointer(ref);
+  const color = selected ? selectedColor : unselectedColor;
+  return (
+    <button
+      ref={ref}
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      aria-label={label}
+      className={'pn-button-reset pn-radio' + (selected ? ' pn-radio--selected' : '') + (className ? ' ' + className : '')}
+      style={{ color }}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick?.();
+      }}
+    >
+      <span className="pn-clickable pn-radio__state">
+        <Ripple />
+      </span>
+      <span className="pn-radio__ring">
+        <span className="pn-radio__dot" />
+      </span>
+    </button>
+  );
+}
