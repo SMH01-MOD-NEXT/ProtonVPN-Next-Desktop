@@ -186,3 +186,9 @@
   color: var(--pn-text-weak);
   text-align: center;
 }
+
+/* Fade stack hosting the list and the editor (NavHost destinations). */
+.pn-profiles-host {
+  width: 100%;
+  height: 100%;
+}

@@ -1,0 +1,260 @@
+/* EditProfileScreen.kt */
+@property --pn-edit-accent {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* Box(backgroundNorm) + verticalGradient(animatedBackgroundAccent, backgroundNorm 10%, backgroundNorm);
+   animatedBackgroundAccent = accent.end at 30% via animateColorAsState(tween(220)). */
+.pn-edit-profile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  background:
+    linear-gradient(to bottom, var(--pn-edit-accent), rgba(var(--pn-background-norm-rgb), 0.1), var(--pn-background-norm)),
+    var(--pn-background-norm);
+  color: var(--pn-text-norm);
+  transition: --pn-edit-accent 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* LazyColumn(contentPadding bottom 16, spacedBy 16); tablets centre items with widthIn(max = 600). */
+.pn-edit-profile__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  padding-bottom: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-edit-profile--tablet .pn-edit-profile__list {
+  align-items: center;
+}
+
+.pn-edit-profile__item {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.pn-edit-profile--tablet .pn-edit-profile__item {
+  max-width: 600px;
+}
+
+.pn-edit-profile__save {
+  margin-right: 8px;
+}
+
+.pn-edit-profile__save-text {
+  font-weight: 700;
+}
+
+/* ProfileHeroPreview */
+.pn-edit-hero {
+  padding: 0 16px;
+}
+
+.pn-edit-hero__card {
+  display: flex;
+  align-items: center;
+  padding: 24px;
+}
+
+.pn-edit-hero__icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.pn-edit-hero__info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  margin-left: 20px;
+}
+
+.pn-edit-hero__name {
+  color: var(--pn-text-norm);
+  font-weight: 700;
+}
+
+.pn-edit-hero__subtitle {
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--pn-text-weak);
+  white-space: nowrap;
+}
+
+.pn-edit-hero__badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* SettingsCategory */
+.pn-edit-category {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+}
+
+.pn-edit-category__title {
+  padding: 8px 0 8px 12px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+}
+
+.pn-edit-category__card {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  overflow: hidden;
+}
+
+/* SettingRowWithIcon */
+.pn-setting-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  outline: none;
+}
+
+.pn-setting-row--indented {
+  margin-left: 16px;
+}
+
+.pn-setting-row__leading {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 32px;
+  margin-right: 16px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(var(--pn-brand-norm-rgb), 0.1);
+}
+
+.pn-setting-row__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pn-setting-row__title {
+  color: var(--pn-text-norm);
+  font-weight: 500;
+}
+
+.pn-setting-row__subtitle {
+  margin-top: 2px;
+  color: var(--pn-text-weak);
+  overflow-wrap: anywhere;
+}
+
+.pn-setting-text-field {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px;
+}
+
+.pn-edit-profile__automation-desc {
+  margin: 8px 0 0;
+  padding: 0 28px;
+  color: var(--pn-text-weak);
+}
+
+.pn-edit-profile__delete-item {
+  padding: 24px 16px 0;
+}
+
+.pn-edit-profile__delete {
+  width: 100%;
+  height: 56px;
+  gap: 8px;
+}
+
+.pn-edit-profile__delete-text {
+  color: #FF0000;
+  font-weight: 700;
+}
+
+/* SelectionCard */
+.pn-selection-card {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  outline: none;
+}
+
+.pn-selection-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.pn-selection-card__start {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.pn-selection-card__icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 24px;
+  margin-right: 16px;
+}
+
+.pn-selection-card__title {
+  color: var(--pn-text-norm);
+  font-weight: 700;
+}
+
+.pn-selection-card__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--pn-background-norm);
+}
+
+.pn-edit-profile-host {
+  width: 100%;
+  height: 100%;
+}
+
+.pn-edit-profile__header {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.pn-edit-profile__group {
+  display: flex;
+  flex-direction: column;
+}
