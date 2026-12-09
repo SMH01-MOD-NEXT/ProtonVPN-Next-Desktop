@@ -113,3 +113,9 @@
 .pn-radio--selected .pn-radio__dot {
   transform: scale(1);
 }
+
+/* RadioButton(onClick = null): padding(2dp) + requiredSize(20dp), no interactive size. */
+.pn-radio--static {
+  width: 24px;
+  height: 24px;
+}

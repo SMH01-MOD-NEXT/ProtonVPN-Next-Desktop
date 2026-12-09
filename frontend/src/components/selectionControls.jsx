@@ -84,6 +84,22 @@ export function RadioButton({
   const ref = useRef(null);
   useConsumePointer(ref);
   const color = selected ? selectedColor : unselectedColor;
+  if (!onClick) {
+    // RadioButton(onClick = null): no minimum touch target and no ripple, the parent row handles input.
+    return (
+      <span
+        role="radio"
+        aria-checked={selected}
+        aria-label={label}
+        className={'pn-radio pn-radio--static' + (selected ? ' pn-radio--selected' : '') + (className ? ' ' + className : '')}
+        style={{ color }}
+      >
+        <span className="pn-radio__ring">
+          <span className="pn-radio__dot" />
+        </span>
+      </span>
+    );
+  }
   return (
     <button
       ref={ref}
