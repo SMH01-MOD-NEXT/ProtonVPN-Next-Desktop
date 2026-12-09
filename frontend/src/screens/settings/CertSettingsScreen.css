@@ -1,0 +1,78 @@
+/* Box(padding(horizontal = 16).liquidGlass(RoundedCornerShape(16), alpha 0.4)) { Column(padding(vertical = 4)) }. */
+.pn-cert-settings__card {
+  box-sizing: border-box;
+  margin: 0 16px;
+  padding: 4px 0;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* HorizontalDivider(padding(horizontal = 16), separatorNorm.copy(alpha = 0.5f)), 1dp. */
+.pn-cert-settings__divider {
+  height: 1px;
+  margin: 0 16px;
+  background: rgb(from var(--pn-separator-norm) r g b / 0.5);
+}
+
+.pn-cert-settings__info {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.pn-cert-settings__info-header {
+  padding-bottom: 8px;
+  color: var(--pn-text-weak);
+}
+
+/* CertInfoRow: Row(fillMaxWidth().padding(vertical = 4), SpaceBetween). */
+.pn-cert-settings__info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.pn-cert-settings__info-label {
+  flex: 0 0 auto;
+  color: var(--pn-text-weak);
+}
+
+.pn-cert-settings__info-value {
+  min-width: 0;
+  color: var(--pn-text-norm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* AnimatedVisibility: expandVertically/shrinkVertically + fade; the clip keeps the box hidden while collapsed. */
+.pn-cert-settings__error-visibility {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.pn-cert-settings__error-visibility--visible {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.pn-cert-settings__error-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* padding(16).clip(RoundedCornerShape(8)).background(Color.Red 10%).padding(12), Text(bodySmall, Color.Red). */
+.pn-cert-settings__error {
+  margin: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(255, 0, 0, 0.1);
+  color: #ff0000;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pn-cert-settings__end-spacer {
+  flex: 0 0 auto;
+  height: 24px;
+}

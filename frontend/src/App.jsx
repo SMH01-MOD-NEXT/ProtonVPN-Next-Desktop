@@ -19,7 +19,7 @@ import ObfuscationScreen from './screens/ObfuscationScreen';
 import StatusScreen from './screens/StatusScreen';
 import VerificationScreen from './screens/VerificationScreen';
 import CrashScreen from './screens/CrashScreen';
-import CertSettingsScreen from './screens/CertSettingsScreen';
+import CertSettingsScreen from './screens/settings/CertSettingsScreen';
 import AboutScreen from './screens/AboutScreen';
 import SplitTunnelingScreen from './screens/SplitTunnelingScreen';
 import SplitTunnelingAppsScreen from './screens/SplitTunnelingAppsScreen';
