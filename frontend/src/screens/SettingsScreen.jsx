@@ -9,6 +9,7 @@ import { useIsTablet } from '../context/deviceTypeContext';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 import { showToast } from '../utils/toast';
+import { themeName } from '../utils/themeNames';
 import splitTunnelingOn from '../assets/images/feature_splittunneling_on.png';
 import splitTunnelingOff from '../assets/images/feature_splittunneling_off.png';
 import { FeatureTile, SettingRowWithIcon, SettingToggleRow, SettingsCategory } from './settings/SettingsComponents';
@@ -18,22 +19,6 @@ import './settings/SettingsScreen.css';
 // Port of SettingsScreen.kt. Sections without a desktop backend (NetShield, reconnect hint, IP rotation,
 // server scan, WARP, AI, OTA updates, widgets, backup, logout) are omitted; the NetShield tile slot holds
 // the Kill Switch feature, and desktop-only rows (traffic stats, CLI status) stay in their sections.
-
-const THEME_NAME_KEYS = {
-  Light: 'theme_light',
-  Dark: 'theme_dark',
-  Amoled: 'theme_amoled',
-  GoldLight: 'theme_gold_light',
-  GoldDark: 'theme_gold_dark',
-  GoldAmoled: 'theme_gold_amoled',
-  Surfshark: 'theme_surfshark',
-  Nord: 'theme_nord',
-  IPVanish: 'theme_ipvanish',
-  PureVPN: 'theme_purevpn',
-  Mullvad: 'theme_mullvad',
-  Windscribe: 'theme_windscribe',
-  Nothing: 'theme_nothing',
-};
 
 const DEFAULT_SETTINGS = {
   split_tunneling: 'false',
@@ -48,11 +33,6 @@ const DEFAULT_SETTINGS = {
 // AmneziaWG is the only desktop protocol; Android shows the same fixed product name.
 const PROTOCOL_NAME = 'AmneziaWG';
 
-function themeName(theme) {
-  const key = THEME_NAME_KEYS[theme];
-  return key ? t(key) : t('theme_system');
-}
-
 function onOff(enabled) {
   return enabled ? t('settings_on') : t('settings_off');
 }
@@ -60,7 +40,7 @@ function onOff(enabled) {
 export default function SettingsScreen() {
   const navigate = useNavigate();
   const isTablet = useIsTablet();
-  const { currentTheme, setTheme, availableThemes } = useTheme();
+  const { currentTheme } = useTheme();
   const { status, refreshStatus } = useData();
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [dialog, setDialog] = useState(null);
@@ -99,18 +79,12 @@ export default function SettingsScreen() {
     await refreshStatus?.();
   };
 
-  const selectTheme = (theme) => {
-    setTheme(theme);
-    setDialog(null);
-  };
-
   const bypassOptions = [
     { id: '0', title: t('api_bypass_strategy_direct'), desc: t('api_bypass_strategy_direct_desc') },
     { id: '1', title: t('api_bypass_strategy_cloudflare'), desc: t('api_bypass_strategy_cloudflare_desc') },
     { id: '2', title: t('api_bypass_strategy_netlify'), desc: t('api_bypass_strategy_netlify_desc') },
     { id: '3', title: t('api_bypass_strategy_deno'), desc: t('api_bypass_strategy_deno_desc') },
   ];
-  const themeOptions = availableThemes.map((theme) => ({ id: theme, title: themeName(theme) }));
 
   const splitTunneling = isOn('split_tunneling');
   const killSwitch = isOn('kill_switch');
@@ -170,7 +144,7 @@ export default function SettingsScreen() {
         icon="CircleHalfFilled"
         title={t('settings_app_theme')}
         subtitle={themeName(currentTheme)}
-        onClick={() => setDialog('theme')}
+        onClick={() => navigate('/settings/theme')}
       />
     </SettingsCategory>
   );
@@ -246,14 +220,6 @@ export default function SettingsScreen() {
             </>
           )}
       </div>
-      <RadioSelectionDialog
-        isOpen={dialog === 'theme'}
-        title={t('settings_select_theme')}
-        options={themeOptions}
-        selectedId={currentTheme}
-        onDismiss={() => setDialog(null)}
-        onSelect={selectTheme}
-      />
       <RadioSelectionDialog
         isOpen={dialog === 'bypass'}
         title={t('api_bypass_strategy_title')}

@@ -14,6 +14,7 @@ import { tween } from './theme/motion';
 import SettingsScreen from './screens/SettingsScreen';
 import DnsSettingsScreen from './screens/DnsSettingsScreen';
 import { SettingsPortScreen, SettingsProtocolScreen } from './screens/settings/GlobalSettingsScreens';
+import ThemeSelectionScreen from './screens/settings/ThemeSelectionScreen';
 import ObfuscationScreen from './screens/ObfuscationScreen';
 import StatusScreen from './screens/StatusScreen';
 import VerificationScreen from './screens/VerificationScreen';
@@ -68,6 +69,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/obfuscation" element={loggedIn ? <ObfuscationScreen /> : <Navigate to="/" />} />
               <Route path="/settings/status" element={loggedIn ? <StatusScreen /> : <Navigate to="/" />} />
               <Route path="/settings/port" element={loggedIn ? <SettingsPortScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/theme" element={loggedIn ? <ThemeSelectionScreen /> : <Navigate to="/" />} />
               <Route path="/settings/verification" element={loggedIn ? <VerificationScreen /> : <Navigate to="/" />} />
               <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/about" element={loggedIn ? <AboutScreen /> : <Navigate to="/" />} />
