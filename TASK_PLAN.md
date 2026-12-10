@@ -30,12 +30,12 @@ Scope: UI only (Electron + React). No VPN logic changes.
 - [x] Countries: `CountriesListContent` (brand gradient, 12dp list, 140dp bottom padding), country / city / server glass cards (radius 20, alpha 0.2/0.4, no ripple), `LoadIndicator` + flat `LoadProgressBar` (<40 / <70 thresholds), `NavigationHeader` / `MainHeader`, Cities <-> Servers bottom sheet (slide spring MediumLow + fade 300, SizeTransform)
   - Not ported (no backend): Tor connection mode, WARP card, custom configs, availability badges, load display mode setting (always ALL). Desktop search field dropped; header action slot refreshes loads.
 - [x] Profiles
-- [/] Settings + sub-screens (main screen, protocol, port, theme, certificate, about, licenses, privacy policy, connection verification done)
+- [x] Settings + sub-screens (main screen, protocol, port, theme, certificate, about, licenses, privacy policy, connection verification)
   - [x] Custom DNS (`DnsSettingsScreen.kt`; DoH provider list and DoT fallback not ported: the desktop resolves the API without them)
   - [x] Obfuscation (`ObfuscationSettingsScreen.kt`; protection method Off / AWG, config dropdown, easy / advanced tuning, I1 tools, save / save as. Not ported (no backend): proxy chain, header protection / content padding, timings)
-  - [/] Split tunneling main / apps / IPs / domains (`SplitTunneling*Screen.kt`)
-  - [ ] CLI status (desktop-only screen, restyled with the ported settings components)
-- [ ] Welcome / Login (`WelcomeScreen.kt`, `LoginScreen.kt`)
+  - [x] Split tunneling main / apps / IPs / domains (`SplitTunneling*Screen.kt`; desktop keeps the repair / unsupported notices, manual app path entry, per-rule enable switch and the running-apps refresh action)
+  - [x] CLI status (desktop-only screen, restyled with the ported settings components)
+- [/] Welcome / Login (`WelcomeScreen.kt`, `LoginScreen.kt`)
 - [ ] Remove the legacy MUI / lucide icon dependencies once no screen imports them
 
 ## Phase 5 — Verification
