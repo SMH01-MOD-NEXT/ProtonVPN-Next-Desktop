@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import policyText from '../../assets/privacy_policy.md?raw';
 import { t } from '../../i18n.js';
 import { SelectionScaffold } from './SelectionScreens';
@@ -29,11 +29,13 @@ function MarkdownLine({ line }) {
 
 export default function PrivacyPolicyScreen() {
   const navigate = useNavigate();
+  // Opened from the About screen, or from the welcome step's agreement links before login.
+  const backTarget = useLocation().state?.from || '/settings/about';
   return (
     <SelectionScaffold
       title={t('settings_privacy_policy')}
       icon="ShieldHalfFilled"
-      onBack={() => navigate('/settings/about')}
+      onBack={() => navigate(backTarget)}
       className="pn-privacy-screen"
     >
       <div className="pn-privacy-screen__lines">

@@ -83,7 +83,7 @@ function MiniDashboardPreview({ themeId }) {
   );
 }
 
-function ThemePreviewCard({ themeId, previewThemeId, selected, onSelect, className }) {
+export function ThemePreviewCard({ themeId, previewThemeId, selected, onSelect, className }) {
   const onKeyDown = (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();

@@ -1,8 +1,7 @@
 import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import WelcomeScreen from './screens/WelcomeScreen';
-import LoginScreen from './screens/LoginScreen';
+import WelcomeScreen, { SETUP_ACTIVE_KEY } from './screens/welcome/WelcomeScreen';
 import DashboardScreen from './screens/DashboardScreen';
 import CountriesScreen from './screens/CountriesScreen';
 import ProfilesScreen from './screens/ProfilesScreen';
@@ -38,10 +37,10 @@ const NAV_EXIT_MS = 180;
 
 function AnimatedContent({ isNavVisible }) {
   const location = useLocation();
-  const { status, refreshStatus } = useData();
+  const { status } = useData();
   const loggedIn = !!(status && status.logged_in);
-
-  const onLoginSuccess = () => refreshStatus();
+  // A login finished inside the setup wizard keeps it on screen until COMPLETE or Skip.
+  const setupActive = sessionStorage.getItem(SETUP_ACTIVE_KEY) === 'true';
 
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
@@ -59,8 +58,7 @@ function AnimatedContent({ isNavVisible }) {
             }}
           >
             <Routes location={location}>
-              <Route path="/" element={loggedIn ? <Navigate to="/dashboard" /> : <WelcomeScreen onLoginSuccess={onLoginSuccess} />} />
-              <Route path="/login" element={<LoginScreen onLoginSuccess={onLoginSuccess} />} />
+              <Route path="/" element={loggedIn && !setupActive ? <Navigate to="/dashboard" /> : <WelcomeScreen />} />
               <Route path="/dashboard" element={loggedIn ? <DashboardScreen /> : <Navigate to="/" />} />
               <Route path="/countries" element={loggedIn ? <CountriesScreen /> : <Navigate to="/" />} />
               <Route path="/profiles" element={loggedIn ? <ProfilesScreen /> : <Navigate to="/" />} />
@@ -75,7 +73,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/about" element={loggedIn ? <AboutAppScreen /> : <Navigate to="/" />} />
               <Route path="/settings/licenses" element={loggedIn ? <LicensesScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/privacy" element={loggedIn ? <PrivacyPolicyScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/privacy" element={<PrivacyPolicyScreen />} />
               <Route path="/settings/split" element={loggedIn ? <SplitTunnelingMainScreen /> : <Navigate to="/" />} />
               <Route path="/settings/split/apps" element={loggedIn ? <SplitTunnelingAppsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/split/ips" element={loggedIn ? <SplitTunnelingListScreen key="ip" type="ip" /> : <Navigate to="/" />} />

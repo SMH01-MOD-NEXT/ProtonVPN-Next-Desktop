@@ -1,0 +1,405 @@
+/* Box(fillMaxSize().background(backgroundNorm)) with the top atmospheric glow and ExpressiveBackground. */
+.pn-welcome {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--pn-background-norm);
+  color: var(--pn-text-norm);
+}
+
+/* drawCircle(radialGradient(brandNorm 40%, 15%, Transparent), center (w / 2, -0.1h), radius 1.5w). */
+.pn-welcome__top-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 150vw at 50% -10%, rgba(var(--pn-brand-norm-rgb), 0.4), rgba(var(--pn-brand-norm-rgb), 0.15), transparent);
+  pointer-events: none;
+}
+
+/* AnimatedContent(slideInHorizontally + fadeIn togetherWith slideOutHorizontally + fadeOut). */
+.pn-welcome__page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-welcome__page-content {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+}
+
+.pn-welcome--tablet .pn-welcome__page-content {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Column(fillMaxSize().statusBarsPadding().padding(24.dp)). */
+.pn-welcome__step {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 24px;
+}
+
+.pn-welcome__step > * {
+  flex-shrink: 0;
+}
+
+/* StepWelcome: Column(padding(32), CenterHorizontally, Arrangement.Center) with weight(1f) / weight(0.5f) spacers. */
+.pn-welcome__step--welcome {
+  align-items: center;
+  padding: 32px;
+}
+
+.pn-welcome__weight--1 {
+  flex: 1 1 0;
+}
+
+.pn-welcome__weight--half {
+  flex: 0.5 1 0;
+}
+
+.pn-welcome__globe {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 240px;
+  height: 240px;
+}
+
+.pn-welcome__globe-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(var(--pn-brand-norm-rgb), 0.25), rgba(var(--pn-brand-norm-rgb), 0.05), transparent);
+}
+
+.pn-welcome__globe-image {
+  position: relative;
+  width: 180px;
+  height: 180px;
+}
+
+/* headlineLarge Bold, 2 lines, then Spacer(16) and bodyLarge textWeak. */
+.pn-welcome__title {
+  display: -webkit-box;
+  margin: 48px 0 0;
+  padding: 0 8px;
+  overflow: hidden;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  text-align: center;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.pn-welcome__subtitle {
+  margin: 16px 0 0;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+.pn-welcome__agreement {
+  margin: 0 0 24px;
+  padding: 0 16px;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+/* LinkAnnotation style: brandNorm Bold. */
+.pn-welcome__link {
+  display: inline;
+  color: var(--pn-brand-norm);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pn-welcome__wide-button {
+  width: 100%;
+  height: 56px;
+}
+
+.pn-welcome__guest {
+  margin-top: 16px;
+}
+
+.pn-welcome__spacer-24 {
+  height: 24px;
+}
+
+.pn-welcome__spacer-32 {
+  height: 32px;
+}
+
+.pn-welcome__spacer-48 {
+  height: 48px;
+}
+
+.pn-welcome__spacer-64 {
+  height: 64px;
+}
+
+.pn-welcome__fill {
+  flex: 1 1 0;
+}
+
+/* Box(size(64).clip(CircleShape).background(brandNorm 10%)) with a 32dp icon. */
+.pn-welcome__step-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.1);
+}
+
+/* Column(horizontalAlignment = Start): titles and descriptions are start-aligned. */
+.pn-welcome__step-title {
+  margin: 0;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  text-align: start;
+}
+
+.pn-welcome__step-desc {
+  margin: 0;
+  color: var(--pn-text-weak);
+  text-align: start;
+}
+
+.pn-welcome__account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pn-welcome__account-email {
+  min-width: 0;
+  color: var(--pn-text-norm);
+  overflow-wrap: anywhere;
+}
+
+.pn-welcome__error {
+  margin: 16px 0 0;
+  color: var(--pn-notification-error);
+}
+
+/* WizardNavigation: Row(padding(vertical = 16), SpaceBetween), Button(height 56, widthIn(min = 120), CircleShape). */
+.pn-welcome__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+}
+
+.pn-welcome__nav-next {
+  min-width: 120px;
+  height: 56px;
+}
+
+/* SetupLoadingScreen: centred Column(padding(32)), pulsing 240dp box with a 180dp glow and 200dp MorphedGears. */
+.pn-welcome__step--center {
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.pn-welcome__loading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 240px;
+  height: 240px;
+  animation: pn-welcome-pulse 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+.pn-welcome__loading-glow {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--pn-brand-norm-rgb), 0.5), transparent);
+  animation: pn-welcome-glow 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
+}
+
+.pn-welcome__loading > svg {
+  position: relative;
+}
+
+@keyframes pn-welcome-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+
+@keyframes pn-welcome-glow {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+.pn-welcome__loading-title {
+  margin: 0;
+  padding: 0 24px;
+  color: var(--pn-text-norm);
+  font-weight: 800;
+  text-align: center;
+}
+
+.pn-welcome__loading-desc {
+  margin: 8px 0 0;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+/* LazyColumn(weight(1f)) of option cards. */
+.pn-welcome__list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-welcome__list--12 {
+  gap: 12px;
+}
+
+.pn-welcome__list > * {
+  flex-shrink: 0;
+}
+
+/* Port option: liquidGlass(20, alpha 0.3 selected / 0.1), Row(padding(16)). */
+.pn-welcome__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  outline: none;
+}
+
+.pn-welcome__option-title {
+  flex: 1 1 auto;
+  color: var(--pn-text-norm);
+}
+
+.pn-welcome__option-title--selected {
+  color: var(--pn-brand-norm);
+  font-weight: 700;
+}
+
+/* Obfuscation toggle: liquidGlass(24, alpha 0.3 / 0.1), padding(20). */
+.pn-welcome__toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 20px;
+  outline: none;
+}
+
+.pn-welcome__toggle-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pn-welcome__toggle-title {
+  color: var(--pn-text-norm);
+  font-weight: 700;
+}
+
+.pn-welcome__toggle-desc {
+  color: var(--pn-text-weak);
+}
+
+/* LazyVerticalGrid(Fixed(2), spacedBy(16)). */
+.pn-welcome__theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-content: start;
+}
+
+/* StepComplete: centred, scrolling Column(padding(32)). */
+.pn-welcome__step--complete {
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.pn-welcome__complete-title {
+  margin: 0;
+  padding: 0 8px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pn-welcome__complete-desc {
+  margin: 0;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+/* ShowcaseCard: padding(vertical = 8), liquidGlass(24, alpha 0.05), padding(16), 32dp icon, Spacer(16). */
+.pn-welcome__showcase {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0;
+  padding: 16px;
+}
+
+.pn-welcome__showcase > svg {
+  flex: none;
+}
+
+.pn-welcome__showcase-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pn-welcome__showcase-title {
+  color: var(--pn-text-norm);
+  font-weight: 700;
+}
+
+.pn-welcome__showcase-desc {
+  color: var(--pn-text-weak);
+}
+
+/* API bypass pill: Surface(CircleShape, brandNorm 15%, border 1dp brandNorm 30%), Row(padding(16, 8), spacedBy(8)). */
+.pn-welcome__bypass {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--pn-brand-norm-rgb), 0.3);
+  border-radius: 999px;
+  background: rgba(var(--pn-brand-norm-rgb), 0.15);
+  color: var(--pn-brand-norm);
+  font-weight: 700;
+}
+
+/* Skip: TextButton at the top start, padding(horizontal = 16, vertical = 8). */
+.pn-welcome__skip {
+  position: absolute !important;
+  z-index: 2;
+  top: 8px;
+  left: 16px;
+}
