@@ -47,6 +47,31 @@ export function Button({
   );
 }
 
+/** M3 OutlinedButton: transparent container, 1dp border, labelLarge, 24x8dp content padding, 40dp min height. */
+export function OutlinedButton({
+  onClick,
+  borderColor = 'var(--pn-brand-norm)',
+  contentColor = 'var(--pn-brand-norm)',
+  radius = 20,
+  disabled = false,
+  className = '',
+  style,
+  children,
+}) {
+  return (
+    <button
+      type="button"
+      className={'pn-filled-button pn-outlined-button pn-label-large pn-clickable pn-button-reset ' + className}
+      style={{ borderColor, color: contentColor, borderRadius: radius, ...style }}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+      <Ripple disabled={disabled} />
+    </button>
+  );
+}
+
 /** M3 FloatingActionButton: 56dp, 16dp corners, 6dp elevation (8dp while hovered). */
 export function FloatingActionButton({
   onClick,

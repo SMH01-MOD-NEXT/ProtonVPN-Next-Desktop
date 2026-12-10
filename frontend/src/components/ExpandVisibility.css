@@ -1,0 +1,20 @@
+.pn-expand-visibility {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.pn-expand-visibility--visible {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.pn-expand-visibility__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The fully expanded content must not clip popups such as an ExposedDropdownMenu. */
+.pn-expand-visibility--visible > .pn-expand-visibility__clip {
+  overflow: visible;
+}

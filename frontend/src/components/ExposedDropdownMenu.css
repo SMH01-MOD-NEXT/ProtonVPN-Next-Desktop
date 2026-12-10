@@ -1,0 +1,79 @@
+.pn-exposed-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+/* Read-only OutlinedTextField: 56dp, 16dp padding, 1dp outline (2dp focused), trailing icon slot. */
+.pn-exposed-dropdown__anchor {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 12px 0 16px;
+  border: 1px solid;
+  color: var(--pn-text-norm);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pn-exposed-dropdown__anchor--focused {
+  padding: 0 11px 0 15px;
+  border-width: 2px;
+}
+
+.pn-exposed-dropdown__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ExposedDropdownMenuDefaults.TrailingIcon: ArrowDropDown, rotated 180 degrees while expanded. */
+.pn-exposed-dropdown__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: 12px;
+  color: var(--pn-text-norm);
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pn-exposed-dropdown__anchor--focused .pn-exposed-dropdown__icon {
+  transform: rotate(180deg);
+}
+
+.pn-exposed-dropdown__menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  padding: 8px 0;
+  overflow-y: auto;
+  border-radius: 4px;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.19), 0 0 2px rgba(0, 0, 0, 0.04);
+  transform-origin: top center;
+  scrollbar-width: none;
+}
+
+.pn-exposed-dropdown__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  color: var(--pn-text-norm);
+  text-align: left;
+}
+
+.pn-exposed-dropdown__item-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

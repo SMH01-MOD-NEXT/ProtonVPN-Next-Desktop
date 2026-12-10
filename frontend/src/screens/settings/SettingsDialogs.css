@@ -52,3 +52,22 @@
   margin-top: 2px;
   color: var(--pn-text-weak);
 }
+
+.pn-alert-dialog {
+  width: auto;
+  min-width: 280px;
+}
+
+.pn-alert-dialog__text {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+  color: var(--pn-text-norm);
+}
+
+.pn-alert-dialog__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -40,6 +40,21 @@
   cursor: default;
 }
 
+/* M3 OutlinedButton: disabled = onSurface 38% content and 12% border. */
+.pn-outlined-button {
+  border: 1px solid;
+  background: transparent;
+}
+
+.pn-outlined-button:hover:not(:disabled) {
+  box-shadow: none;
+}
+
+.pn-outlined-button:disabled {
+  border-color: rgba(var(--pn-text-norm-rgb), 0.12) !important;
+  background-color: transparent !important;
+}
+
 /* M3 FloatingActionButton: 56dp; elevation 6dp, 8dp hovered (default Android shadow alphas). */
 .pn-fab {
   display: inline-flex;

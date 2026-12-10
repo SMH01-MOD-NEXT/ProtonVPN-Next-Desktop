@@ -1,0 +1,65 @@
+.pn-segmented-row {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+}
+
+/* weight(1f), minHeight 40dp, 12dp horizontal content padding; neighbours overlap their 1dp borders. */
+.pn-segmented-button {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.pn-segmented-button + .pn-segmented-button {
+  margin-left: -1px;
+}
+
+.pn-segmented-button:first-child {
+  border-radius: 20px 0 0 20px;
+}
+
+.pn-segmented-button:last-child {
+  border-radius: 0 20px 20px 0;
+}
+
+.pn-segmented-button--selected {
+  z-index: 1;
+}
+
+.pn-segmented-button__content {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* SegmentedButtonDefaults.Icon: the check animates in (width + fade) before the label. */
+.pn-segmented-button__check {
+  flex: none;
+  width: 0;
+  height: 18px;
+  opacity: 0;
+  transition: width 350ms cubic-bezier(0.2, 0, 0, 1), margin 350ms cubic-bezier(0.2, 0, 0, 1), opacity 350ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.pn-segmented-button--selected .pn-segmented-button__check {
+  width: 18px;
+  margin-right: 8px;
+  opacity: 1;
+}
+
+.pn-segmented-button__label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -39,6 +39,9 @@ export function OutlinedTextField({
   inputMode,
   type = 'text',
   autoFocus = false,
+  disabled = false,
+  disabledBorderColor = 'rgba(var(--pn-text-norm-rgb), 0.12)',
+  disabledTextColor = 'rgba(var(--pn-text-norm-rgb), 0.38)',
   className = '',
   style,
 }) {
@@ -46,11 +49,13 @@ export function OutlinedTextField({
   const [focused, setFocused] = useState(false);
   const empty = !value;
   const floating = focused || !empty;
+  let borderColor = focused ? focusedBorderColor : unfocusedBorderColor;
+  if (disabled) borderColor = disabledBorderColor;
   const vars = {
     '--pn-field-radius': radius + 'px',
-    '--pn-field-border': focused ? focusedBorderColor : unfocusedBorderColor,
+    '--pn-field-border': borderColor,
     '--pn-field-label': focused ? focusedLabelColor : unfocusedLabelColor,
-    '--pn-field-text': textColor,
+    '--pn-field-text': disabled ? disabledTextColor : textColor,
     '--pn-field-placeholder': placeholderColor,
     '--pn-field-cursor': cursorColor,
     ...style,
@@ -68,6 +73,7 @@ export function OutlinedTextField({
         placeholder={placeholder && (floating || !label) ? placeholder : undefined}
         inputMode={inputMode}
         autoFocus={autoFocus}
+        disabled={disabled}
         spellCheck={false}
         autoComplete="off"
       />
