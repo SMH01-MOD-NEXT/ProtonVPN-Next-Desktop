@@ -35,13 +35,16 @@ Scope: UI only (Electron + React). No VPN logic changes.
   - [x] Obfuscation (`ObfuscationSettingsScreen.kt`; protection method Off / AWG, config dropdown, easy / advanced tuning, I1 tools, save / save as. Not ported (no backend): proxy chain, header protection / content padding, timings)
   - [x] Split tunneling main / apps / IPs / domains (`SplitTunneling*Screen.kt`; desktop keeps the repair / unsupported notices, manual app path entry, per-rule enable switch and the running-apps refresh action)
   - [x] CLI status (desktop-only screen, restyled with the ported settings components)
-- [/] Welcome / Login (`WelcomeScreen.kt`, `LoginScreen.kt`)
-- [ ] Remove the legacy MUI / lucide icon dependencies once no screen imports them
+- [x] Welcome / Login: `WelcomeScreen.kt` setup wizard (welcome, e-mail, password, 2FA, loading with `MorphedGears`, port, obfuscation, theme, complete) over `ExpressiveBackground`, API bypass pill, Skip. `LoginScreen.kt` is unused on Android and was not ported.
+  - Not ported (no backend): CAPTCHA step, ByeDPI auto test, server load display and telemetry steps.
+- [x] Desktop-only screens restyled with the ported components: CLI status, sudo prompt, crash screen (now localised)
+- [x] Remove the legacy MUI / emotion / lucide dependencies and the unused global styles
 
 ## Phase 5 — Verification
 - [x] `npm run build` + oxlint (green after Phase 3)
 - [x] CLI unit tests: `python3 -m unittest` (77 OK)
 - [x] NixOS build/test deps in `/etc/nixos/pvpn-next-dev.nix` (applied by user via `nixos-rebuild switch`)
 - [x] App smoke test: `npm start` -> splash, backend on 34125, main window
-- [/] Visual check of phone and tablet breakpoints (Dashboard OK: 412x915 single column + bottom bar, 1280x800 two columns + tablet bar; Countries OK: list, cities sheet, servers sheet; re-check each Phase 4 screen)
-- [/] Atomic Conventional Commits
+- [x] Visual check of phone and tablet breakpoints (Dashboard OK: 412x915 single column + bottom bar, 1280x800 two columns + tablet bar; Countries OK: list, cities sheet, servers sheet; Phase 4 screens checked at 412x915 and 1280x800 with an offscreen Electron capture against a mocked API and against a real `api-server`)
+- [x] Atomic Conventional Commits
+- [ ] Manual check on the device by the user: login with a real account (2FA), sudo prompt on connect, split tunneling edits on a live connection
