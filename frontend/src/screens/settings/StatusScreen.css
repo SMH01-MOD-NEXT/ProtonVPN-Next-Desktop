@@ -1,0 +1,9 @@
+/* Same horizontal inset as the settings list; the first category starts with its 16dp spacer. */
+.pn-status-screen__list {
+  flex-shrink: 0;
+  padding: 0 16px 32px;
+}
+
+.pn-status-screen__list > :first-child > .pn-settings-category__spacer {
+  display: none;
+}

@@ -28,6 +28,7 @@ export function SelectionScaffold({
   heroNode,
   description,
   onBack,
+  actions,
   adaptive = true,
   className,
   children
@@ -39,7 +40,7 @@ export function SelectionScaffold({
   return (
     <div className={rootClassName}>
       <div className="pn-selection-screen__scroll">
-        <NavigationHeader title={title} onBack={onBack} />
+        <NavigationHeader title={title} onBack={onBack} actions={actions} />
         <div className="pn-selection-screen__content pn-selection-screen__hero">
           <div className="pn-selection-screen__hero-circle">
             {heroNode ?? <ProtonIcon name={icon} size={64} color="var(--pn-brand-norm)" />}

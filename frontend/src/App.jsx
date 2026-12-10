@@ -16,7 +16,7 @@ import DnsSettingsScreen from './screens/settings/DnsSettingsScreen';
 import { SettingsPortScreen, SettingsProtocolScreen } from './screens/settings/GlobalSettingsScreens';
 import ThemeSelectionScreen from './screens/settings/ThemeSelectionScreen';
 import ObfuscationSettingsScreen from './screens/settings/ObfuscationSettingsScreen';
-import StatusScreen from './screens/StatusScreen';
+import StatusScreen from './screens/settings/StatusScreen';
 import ConnectionVerificationSettingsScreen from './screens/settings/ConnectionVerificationSettingsScreen';
 import CrashScreen from './screens/CrashScreen';
 import CertSettingsScreen from './screens/settings/CertSettingsScreen';
