@@ -12,7 +12,7 @@ import { ThemeProvider } from './components/ThemeProvider';
 import { DeviceTypeProvider } from './components/DeviceTypeProvider';
 import { tween } from './theme/motion';
 import SettingsScreen from './screens/SettingsScreen';
-import DnsSettingsScreen from './screens/DnsSettingsScreen';
+import DnsSettingsScreen from './screens/settings/DnsSettingsScreen';
 import { SettingsPortScreen, SettingsProtocolScreen } from './screens/settings/GlobalSettingsScreens';
 import ThemeSelectionScreen from './screens/settings/ThemeSelectionScreen';
 import ObfuscationScreen from './screens/ObfuscationScreen';
