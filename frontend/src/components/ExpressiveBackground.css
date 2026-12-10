@@ -1,0 +1,35 @@
+.pn-expressive-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Canvas(.blur(48.dp)) with two radialGradient circles. */
+.pn-expressive-bg__glows {
+  position: absolute;
+  inset: 0;
+  filter: blur(48px);
+}
+
+.pn-expressive-bg__glow {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.pn-expressive-bg__glow--1 {
+  background: radial-gradient(closest-side, rgba(var(--pn-brand-norm-rgb), 0.25), transparent);
+}
+
+.pn-expressive-bg__glow--2 {
+  background: radial-gradient(closest-side, rgba(var(--pn-brand-norm-rgb), 0.2), transparent);
+}
+
+/* Outline canvas: .alpha(alpha).blur(2.dp). */
+.pn-expressive-bg__shapes {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: blur(2px);
+}
