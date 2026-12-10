@@ -1,0 +1,95 @@
+.pn-sudo-dialog {
+  max-width: 440px;
+}
+
+.pn-sudo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  max-height: 100%;
+  padding: 24px;
+  overflow-y: auto;
+  border-radius: 28px;
+  background: var(--pn-background-secondary);
+  scrollbar-width: none;
+}
+
+.pn-sudo__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.12);
+}
+
+.pn-sudo__title {
+  color: var(--pn-text-norm);
+  text-align: center;
+}
+
+.pn-sudo__desc {
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+.pn-sudo__nixos {
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(var(--pn-background-norm-rgb), 0.4);
+}
+
+.pn-sudo__nixos-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  outline: none;
+}
+
+.pn-sudo__nixos-title {
+  flex: 1 1 auto;
+  color: var(--pn-text-weak);
+}
+
+.pn-sudo__chevron {
+  display: flex;
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.pn-sudo__chevron--open {
+  transform: rotate(180deg);
+}
+
+.pn-sudo__nixos-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.pn-sudo__nixos-text {
+  color: var(--pn-text-weak);
+}
+
+.pn-sudo__snippet {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--pn-background-norm);
+  color: var(--pn-brand-norm);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.pn-sudo__buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}

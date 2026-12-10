@@ -1,125 +1,74 @@
-import React, { useState } from 'react';
+/* global __APP_VERSION__ */
+import { useState } from 'react';
+import ProtonIcon from '../components/icons/ProtonIcon';
+import { Button, OutlinedButton, TextButton } from '../components/material';
+import { t } from '../i18n.js';
+import { LIQUID_GLASS_CLASS, liquidGlass } from '../theme/liquidGlass';
 import { Api } from '../utils/Api';
+import { showToast } from '../utils/toast';
+import './CrashScreen.css';
 
-const CrashScreen = ({ error }) => {
-    const [logs, setLogs] = useState(null);
-    const [isCollecting, setIsCollecting] = useState(false);
+// Desktop-only start-up failure screen (the backend could not be reached), drawn with the ported scaffold
+// gradient, hero circle and M3 buttons like the settings sub-screens.
+export default function CrashScreen({ error }) {
+  const [logs, setLogs] = useState(null);
+  const [isCollecting, setIsCollecting] = useState(false);
 
-    const collectLogs = async () => {
-        setIsCollecting(true);
-        try {
-            const data = await Api.get('/api/logs');
-            const logText = Object.entries(data)
-                .map(([file, content]) => `=== ${file} ===\n${content}\n`)
-                .join('\n');
-            setLogs(logText);
-        } catch {
-            setLogs("Could not connect to API to fetch logs.\nCheck if the backend process is running.");
-        } finally {
-            setIsCollecting(false);
-        }
-    };
+  const collectLogs = async () => {
+    setIsCollecting(true);
+    try {
+      const data = await Api.get('/api/logs');
+      setLogs(Object.entries(data).map(([file, content]) => '=== ' + file + ' ===\n' + content + '\n').join('\n'));
+    } catch {
+      setLogs(t('crash_logs_unavailable'));
+    } finally {
+      setIsCollecting(false);
+    }
+  };
 
-    const copyToClipboard = () => {
-        if (logs) {
-            navigator.clipboard.writeText(logs);
-            alert("Logs copied to clipboard!");
-        }
-    };
+  const copyLogs = async () => {
+    if (!logs) return;
+    await navigator.clipboard.writeText(logs).catch(() => null);
+    showToast(t('crash_logs_copied'));
+  };
 
-    const downloadLogs = () => {
-        if (logs) {
-            const element = document.createElement("a");
-            const file = new Blob([logs], { type: 'text/plain' });
-            element.href = URL.createObjectURL(file);
-            element.download = "pvpn_crash_logs.txt";
-            document.body.appendChild(element);
-            element.click();
-        }
-    };
+  const downloadLogs = () => {
+    if (!logs) return;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([logs], { type: 'text/plain' }));
+    link.download = 'pvpn_crash_logs.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
 
-    return (
-        <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            height: '100vh',
-            background: '#0d0d0d',
-            color: 'white',
-            fontFamily: 'sans-serif',
-            padding: '20px',
-            textAlign: 'center'
-        }}>
-            <h1 style={{ color: '#ff4d4d', fontSize: '2.5rem', marginBottom: '10px' }}>Oops! Something went wrong</h1>
-            <p style={{ color: '#ccc', marginBottom: '30px', maxWidth: '600px' }}>
-                The application encountered a critical error or could not connect to the VPN backend.
-                {error && <span style={{ display: 'block', marginTop: '10px', color: '#ff9999' }}>Error: {error}</span>}
-            </p>
-
-            <div style={{ display: 'flex', gap: '15px', marginBottom: '30px' }}>
-                <button
-                    onClick={() => window.location.reload()}
-                    style={{
-                        padding: '12px 24px',
-                        background: '#333',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '8px',
-                        cursor: 'pointer',
-                        fontSize: '1rem',
-                        fontWeight: 'bold'
-                    }}
-                >
-                    Retry Launch
-                </button>
-                <button
-                    onClick={collectLogs}
-                    disabled={isCollecting}
-                    style={{
-                        padding: '12px 24px',
-                        background: '#6d4aff',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '8px',
-                        cursor: 'pointer',
-                        fontSize: '1rem',
-                        fontWeight: 'bold',
-                        opacity: isCollecting ? 0.5 : 1
-                    }}
-                >
-                    {isCollecting ? 'Collecting...' : 'Collect Logs'}
-                </button>
-            </div>
-
-            {logs && (
-                <div style={{ width: '100%', maxWidth: '800px', textAlign: 'left' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
-                        <span style={{ color: '#888' }}>Diagnostic Information:</span>
-                        <div style={{ display: 'flex', gap: '10px' }}>
-                            <span onClick={copyToClipboard} style={{ cursor: 'pointer', color: '#6d4aff', fontSize: '0.9rem' }}>Copy</span>
-                            <span onClick={downloadLogs} style={{ cursor: 'pointer', color: '#6d4aff', fontSize: '0.9rem' }}>Download</span>
-                        </div>
-                    </div>
-                    <pre style={{
-                        background: '#1a1a1a',
-                        padding: '15px',
-                        borderRadius: '8px',
-                        overflowX: 'auto',
-                        maxHeight: '300px',
-                        fontSize: '0.8rem',
-                        border: '1px solid #333'
-                    }}>
-                        {logs}
-                    </pre>
-                </div>
-            )}
-
-            <p style={{ marginTop: '30px', color: '#666', fontSize: '0.8rem' }}>
-                ProtonVPN-Next Desktop • v1.0.0
-            </p>
+  return (
+    <div className="pn-selection-screen pn-crash">
+      <div className="pn-crash__scroll">
+        <div className="pn-crash__hero">
+          <ProtonIcon name="ExclamationTriangleFilled" size={56} color="var(--pn-notification-error)" />
         </div>
-    );
-};
-
-export default CrashScreen;
+        <h1 className="pn-headline-small pn-crash__title">{t('crash_title')}</h1>
+        <p className="pn-body-medium pn-crash__desc">{t('crash_desc')}</p>
+        {error && <p className="pn-body-small pn-crash__error">{t('crash_error', error)}</p>}
+        <div className="pn-crash__actions">
+          <OutlinedButton onClick={() => window.location.reload()} contentColor="var(--pn-text-norm)">{t('crash_retry')}</OutlinedButton>
+          <Button onClick={collectLogs} disabled={isCollecting}>
+            {isCollecting ? t('crash_collecting') : t('crash_collect_logs')}
+          </Button>
+        </div>
+        {logs && (
+          <div className={LIQUID_GLASS_CLASS + ' pn-crash__logs'} style={liquidGlass({ radius: 20, alpha: 0.4, shadowElevation: 0 })}>
+            <div className="pn-crash__logs-header">
+              <span className="pn-label-medium pn-crash__logs-title">{t('crash_diagnostics').toUpperCase()}</span>
+              <TextButton onClick={copyLogs}>{t('crash_copy')}</TextButton>
+              <TextButton onClick={downloadLogs}>{t('crash_download')}</TextButton>
+            </div>
+            <pre className="selectable pn-crash__log-text">{logs}</pre>
+          </div>
+        )}
+        <p className="pn-body-small pn-crash__version">{t('app_name')} • {t('settings_version_short', __APP_VERSION__)}</p>
+      </div>
+    </div>
+  );
+}
