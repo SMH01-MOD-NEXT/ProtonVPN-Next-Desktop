@@ -158,3 +158,44 @@
 .pn-filled-field--floating .pn-filled-field__label {
   transform: none;
 }
+
+.pn-contained-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 56px;
+  overflow: hidden;
+}
+
+.pn-contained-field__leading {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  pointer-events: none;
+}
+
+.pn-contained-field__input {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--pn-field-text);
+  caret-color: var(--pn-field-cursor);
+  appearance: none;
+}
+
+.pn-contained-field--leading .pn-contained-field__input {
+  padding-left: 52px;
+}
+
+.pn-contained-field__input::placeholder {
+  color: var(--pn-field-placeholder);
+  opacity: 1;
+}

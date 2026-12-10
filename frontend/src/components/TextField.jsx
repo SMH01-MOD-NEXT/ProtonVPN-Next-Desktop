@@ -134,3 +134,54 @@ export function TextField({
     </div>
   );
 }
+
+/**
+ * M3 TextField as used with a placeholder and hidden indicators (the split tunneling search and input rows):
+ * 56dp, filled container clipped to the caller's corner radius, 16dp padding, an optional 24dp leading icon
+ * (text then starts at 52dp) and Enter mapped to ImeAction.Done.
+ */
+export function FilledTextField({
+  value,
+  onValueChange,
+  placeholder,
+  leadingIcon,
+  onDone,
+  label,
+  containerColor = 'rgba(var(--pn-background-secondary-rgb), 0.5)',
+  textColor = 'var(--pn-text-norm)',
+  placeholderColor = 'var(--pn-text-weak)',
+  cursorColor = 'var(--pn-brand-norm)',
+  radius = 12,
+  inputMode,
+  className = '',
+}) {
+  const vars = {
+    '--pn-field-text': textColor,
+    '--pn-field-placeholder': placeholderColor,
+    '--pn-field-cursor': cursorColor,
+    borderRadius: radius,
+    backgroundColor: containerColor,
+  };
+  return (
+    <div className={'pn-contained-field' + (leadingIcon ? ' pn-contained-field--leading' : '') + (className ? ' ' + className : '')} style={vars}>
+      {leadingIcon && <span className="pn-contained-field__leading">{leadingIcon}</span>}
+      <input
+        type="text"
+        className="pn-body-large pn-contained-field__input"
+        value={value ?? ''}
+        onChange={(event) => onValueChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && onDone) {
+            event.preventDefault();
+            onDone();
+          }
+        }}
+        placeholder={placeholder}
+        aria-label={label ?? placeholder}
+        inputMode={inputMode}
+        spellCheck={false}
+        autoComplete="off"
+      />
+    </div>
+  );
+}
