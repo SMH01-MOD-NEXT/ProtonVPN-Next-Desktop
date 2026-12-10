@@ -1,0 +1,262 @@
+/* LazyColumn(statusBarsPadding, spacedBy(20.dp), contentPadding(bottom = 48.dp)), centred on tablets. */
+.pn-obfuscation__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  padding-bottom: 48px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-obfuscation__scroll > * {
+  flex-shrink: 0;
+}
+
+.pn-obfuscation--tablet .pn-obfuscation__scroll {
+  align-items: center;
+}
+
+.pn-obfuscation__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+}
+
+.pn-obfuscation__header > :first-child {
+  align-self: stretch;
+}
+
+/* headerContentModifier / contentModifier: fillMaxWidth on phones, widthIn(max = 600.dp) on tablets. */
+.pn-obfuscation__content,
+.pn-obfuscation__item {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.pn-obfuscation--tablet .pn-obfuscation__content,
+.pn-obfuscation--tablet .pn-obfuscation__item {
+  max-width: 600px;
+}
+
+.pn-obfuscation__item {
+  padding: 0 16px;
+}
+
+.pn-obfuscation__hero {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 20px;
+}
+
+.pn-obfuscation__hero-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.15);
+}
+
+.pn-obfuscation__title {
+  margin: 0;
+  padding: 0 16px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pn-obfuscation__description {
+  margin: 10px 0 0;
+  padding: 0 32px;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+/* Column(verticalArrangement = spacedBy(16.dp)); the protection method column uses 10dp. */
+.pn-obfuscation__column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pn-obfuscation__column--10 {
+  gap: 10px;
+}
+
+/* CategoryHeader: labelMedium Bold brandNorm, uppercase, padding(start = 8, bottom = 4). */
+.pn-obfuscation__category {
+  margin: 0;
+  padding: 0 0 4px 8px;
+  color: var(--pn-brand-norm);
+  font-weight: 700;
+}
+
+/* SettingsCard: liquidGlass(20, alpha 0.4) + Column(padding(16)). */
+.pn-obfuscation__card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+}
+
+.pn-obfuscation__card--gap {
+  gap: 12px;
+}
+
+/* InfoCard: liquidGlass(20, alpha 0.3), Row(padding(16)), 24dp InfoCircle, Spacer(16), bodySmall textNorm. */
+.pn-obfuscation__info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+}
+
+.pn-obfuscation__info > svg {
+  flex: none;
+}
+
+.pn-obfuscation__info-text {
+  min-width: 0;
+  color: var(--pn-text-norm);
+}
+
+/* HorizontalDivider(shade20 50%), 1dp. */
+.pn-obfuscation__divider {
+  flex: none;
+  height: 1px;
+  background: rgba(var(--pn-shade20-rgb), 0.5);
+}
+
+.pn-obfuscation__divider--spaced {
+  margin: 8px 0;
+}
+
+/* ProtectionModeOption: RoundedCornerShape(14), brandNorm 10% when selected, padding(horizontal 4, vertical 10). */
+.pn-obfuscation__mode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 4px;
+  border-radius: 14px;
+  outline: none;
+}
+
+.pn-obfuscation__mode--selected {
+  background: rgba(var(--pn-brand-norm-rgb), 0.1);
+}
+
+.pn-obfuscation__mode-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pn-obfuscation__mode-title {
+  color: var(--pn-text-norm);
+  font-weight: 600;
+}
+
+.pn-obfuscation__mode--selected .pn-obfuscation__mode-title {
+  color: var(--pn-brand-norm);
+}
+
+.pn-obfuscation__mode-desc {
+  color: var(--pn-text-weak);
+}
+
+/* Junk presets: Column(padding(8)) inside the card, rows padding(vertical = 8), RadioButton + Spacer(12). */
+.pn-obfuscation__card--junk {
+  padding: 24px;
+}
+
+.pn-obfuscation__junk-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  outline: none;
+}
+
+.pn-obfuscation__junk-label {
+  color: var(--pn-text-norm);
+}
+
+/* I1 card: Column(padding(12)) inside the card padding. */
+.pn-obfuscation__card--i1 {
+  padding: 28px;
+}
+
+.pn-obfuscation__i1-desc {
+  color: var(--pn-text-weak);
+}
+
+/* Box(clip(8).background(backgroundNorm).padding(12)) { labelSmall textWeak, maxLines = 3 }. */
+.pn-obfuscation__i1-box {
+  margin: 16px 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--pn-background-norm);
+}
+
+.pn-obfuscation__i1-value {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--pn-text-weak);
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.pn-obfuscation__wide-button {
+  width: 100%;
+}
+
+.pn-obfuscation__button-text {
+  margin-left: 8px;
+}
+
+/* Row(spacedBy(12.dp)) of weight(1f) fields. */
+.pn-obfuscation__row {
+  display: flex;
+  gap: 12px;
+}
+
+.pn-obfuscation__row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ObfuscationParamField: labelSmall textWeak, Spacer(4), OutlinedTextField(RoundedCornerShape(12)). */
+.pn-obfuscation__param {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pn-obfuscation__param-label {
+  color: var(--pn-text-weak);
+}
+
+/* Spacer(32.dp) at the end of the actions column. */
+.pn-obfuscation__end-spacer {
+  height: 32px;
+}
+
+.pn-obfuscation__dialog-desc {
+  margin-bottom: 16px;
+  color: var(--pn-text-weak);
+}
