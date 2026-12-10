@@ -40,6 +40,9 @@ export function OutlinedTextField({
   type = 'text',
   autoFocus = false,
   disabled = false,
+  leadingIcon,
+  trailingIcon,
+  onDone,
   disabledBorderColor = 'rgba(var(--pn-text-norm-rgb), 0.12)',
   disabledTextColor = 'rgba(var(--pn-text-norm-rgb), 0.38)',
   className = '',
@@ -61,7 +64,13 @@ export function OutlinedTextField({
     ...style,
   };
   return (
-    <div className={fieldClasses('pn-outlined-field', focused, floating, Boolean(label), className)} style={vars}>
+    <div
+      className={fieldClasses('pn-outlined-field', focused, floating, Boolean(label), className)
+        + (leadingIcon ? ' pn-outlined-field--leading' : '')
+        + (trailingIcon ? ' pn-outlined-field--trailing' : '')}
+      style={vars}
+    >
+      {leadingIcon && <span className="pn-outlined-field__leading">{leadingIcon}</span>}
       <input
         id={id}
         type={type}
@@ -74,9 +83,16 @@ export function OutlinedTextField({
         inputMode={inputMode}
         autoFocus={autoFocus}
         disabled={disabled}
+        onKeyDown={onDone ? (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            onDone();
+          }
+        } : undefined}
         spellCheck={false}
         autoComplete="off"
       />
+      {trailingIcon && <span className="pn-outlined-field__trailing">{trailingIcon}</span>}
       {label && <label htmlFor={id} className="pn-body-large pn-outlined-field__label">{label}</label>}
       <fieldset aria-hidden="true" className="pn-outlined-field__outline">
         <legend className="pn-outlined-field__notch">{label && <span>{label}</span>}</legend>

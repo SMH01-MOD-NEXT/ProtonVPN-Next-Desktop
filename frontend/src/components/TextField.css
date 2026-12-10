@@ -112,6 +112,48 @@
   transition: max-width 100ms cubic-bezier(0, 0, 0.2, 1) 50ms;
 }
 
+/* Leading / trailing icons: 24dp icons in 48dp slots, textNorm (onSurfaceVariant). The input and the resting
+   label start after the leading slot; the floating label returns to the 16dp start like M3. */
+.pn-outlined-field__leading,
+.pn-outlined-field__trailing {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  color: var(--pn-text-norm);
+}
+
+.pn-outlined-field__leading {
+  left: 4px;
+  pointer-events: none;
+}
+
+.pn-outlined-field__trailing {
+  right: 4px;
+}
+
+.pn-outlined-field--leading .pn-outlined-field__input {
+  padding-left: 52px;
+}
+
+.pn-outlined-field--trailing .pn-outlined-field__input {
+  padding-right: 52px;
+}
+
+.pn-outlined-field--leading .pn-outlined-field__label {
+  left: 52px;
+  max-width: calc(100% - 68px);
+}
+
+.pn-outlined-field--leading.pn-outlined-field--floating .pn-outlined-field__label {
+  max-width: calc((100% - 32px) / 0.75);
+  transform: translate(-36px, -28px) scale(0.75);
+}
+
 /* Filled TextField: transparent container, animated indicator line. */
 .pn-filled-field::after {
   content: '';
