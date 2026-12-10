@@ -1,0 +1,354 @@
+/* Main hub card: Box(padding(horizontal = 16).liquidGlass(16, alpha 0.4)) { Column(padding(vertical = 4)) }. */
+.pn-split-main__card {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  margin: 0 16px;
+  padding: 4px 0;
+  overflow: hidden;
+}
+
+.pn-split-main__toggle-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* HorizontalDivider(padding(horizontal = 16), separatorNorm 50%); the one after the modes adds 8dp vertically. */
+.pn-split-divider {
+  height: 1px;
+  margin: 0 16px;
+  background: rgb(from var(--pn-separator-norm) r g b / 0.5);
+}
+
+.pn-split-divider--spaced {
+  margin: 8px 16px;
+}
+
+/* labelMedium textWeak uppercase, padding(start = 24, top = 16, bottom = 8). */
+.pn-split-main__mode-label {
+  padding: 16px 0 8px 24px;
+  color: var(--pn-text-weak);
+}
+
+/* SplitTunnelingModeRow: padding(horizontal = 16, vertical = 12), bodyLarge Medium + bodySmall, RadioButton(onClick = null). */
+.pn-split-mode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  outline: none;
+}
+
+.pn-split-mode__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pn-split-mode__title {
+  color: var(--pn-text-norm);
+  font-weight: 500;
+}
+
+.pn-split-mode__desc {
+  color: var(--pn-text-weak);
+}
+
+.pn-split-main__status {
+  flex-shrink: 0;
+  margin: 16px 16px 0;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+/* Spacer(24.dp) after the card. */
+.pn-split-main__end {
+  flex-shrink: 0;
+  height: 24px;
+}
+
+.pn-split-notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.pn-split-notice__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.pn-split-notice__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--pn-text-weak);
+}
+
+/* Column(statusBarsPadding, CenterHorizontally on tablets) { NavigationHeader; LazyColumn(contentModifier.weight(1f)) }. */
+.pn-split-list .pn-navigation-header {
+  flex-shrink: 0;
+}
+
+.pn-split-list__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-split-list__content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  padding-bottom: 16px;
+}
+
+.pn-split-list--tablet .pn-split-list__content {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.pn-split-list__content > * {
+  flex-shrink: 0;
+}
+
+/* The IP and domain lists use verticalArrangement = spacedBy(16.dp). */
+.pn-split-list__content--spaced {
+  gap: 16px;
+}
+
+/* Header item: Box(fillMaxWidth().padding(vertical = 32)) with the 120dp circle, title, Spacer(12), description, Spacer(32). */
+.pn-split-hero {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 32px;
+}
+
+.pn-split-hero__icon {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.pn-split-hero__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.15);
+}
+
+.pn-split-hero__title {
+  margin: 0;
+  padding: 0 16px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pn-split-hero__description {
+  margin: 12px 0 0;
+  padding: 0 32px;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+/* InputRow: padding(horizontal = 16), liquidGlass(20, alpha 0.4), Column(padding(16)). */
+.pn-split-input {
+  display: flex;
+  flex-direction: column;
+  margin: 0 16px;
+  padding: 16px;
+}
+
+.pn-split-input__label {
+  padding-bottom: 8px;
+  color: var(--pn-text-weak);
+}
+
+.pn-split-input__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pn-split-input__field {
+  flex: 1 1 auto;
+}
+
+/* Add button: 56dp, RoundedCornerShape(12), brandNorm when enabled, backgroundSecondary 30% otherwise. */
+.pn-split-input__add {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(var(--pn-background-secondary-rgb), 0.3);
+}
+
+.pn-split-input__add--enabled {
+  background: var(--pn-brand-norm);
+  color: var(--pn-text-inverted);
+}
+
+.pn-split-input__error {
+  padding-top: 8px;
+  color: var(--pn-notification-error);
+}
+
+.pn-split-input__footer {
+  padding-top: 8px;
+  color: var(--pn-text-weak);
+}
+
+/* Section header of the IP / domain lists: labelMedium Bold brandNorm, uppercase, padding(horizontal = 32). */
+.pn-split-section {
+  margin: 0;
+  padding: 0 32px;
+  color: var(--pn-brand-norm);
+  font-weight: 700;
+}
+
+/* SectionHeader of the app list: labelMedium Bold brandNorm, padding(horizontal = 16, vertical = 12). */
+.pn-split-section--apps {
+  padding: 12px 16px;
+}
+
+.pn-split-empty {
+  padding: 32px 0;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+/* IpListItem / DomainListItem / AppListItem: clickable, padding(vertical = 4), liquidGlass(20, alpha 0.3). */
+.pn-split-item {
+  padding: 4px 16px;
+}
+
+.pn-split-list__content--spaced .pn-split-item {
+  padding: 4px 16px;
+}
+
+.pn-split-item__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  outline: none;
+}
+
+.pn-split-item__card--compact {
+  padding: 12px 16px;
+}
+
+.pn-split-item__card--disabled {
+  opacity: 0.55;
+}
+
+/* Box(size(36).clip(CircleShape).background(brandNorm 10%)) + 20dp icon. */
+.pn-split-item__badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 16px;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.1);
+}
+
+/* AppIconWrapper: 40dp box with the 32dp fallback icon, then Spacer(16). */
+.pn-split-item__app-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 16px;
+}
+
+.pn-split-item__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pn-split-item__value {
+  color: var(--pn-text-norm);
+  overflow-wrap: anywhere;
+}
+
+.pn-split-item__name {
+  overflow: hidden;
+  color: var(--pn-text-norm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pn-split-item__path {
+  overflow: hidden;
+  color: var(--pn-text-weak);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pn-split-item__switch {
+  flex: none;
+  margin-left: 8px;
+}
+
+/* Action icon: 32dp circle, shade20 + Cross (iconWeak) when added, brandNorm 15% + Plus (brandNorm) otherwise. */
+.pn-split-item__action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.15);
+}
+
+.pn-split-item__action--added {
+  background: var(--pn-shade20);
+}
+
+.pn-split-search {
+  padding: 0 16px 16px;
+}
+
+.pn-split-apps__input {
+  margin-bottom: 16px;
+}
+
+.pn-split-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+}
+
+.pn-split-apps__end {
+  height: 24px;
+}

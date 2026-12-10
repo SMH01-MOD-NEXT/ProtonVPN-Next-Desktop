@@ -23,10 +23,9 @@ import CertSettingsScreen from './screens/settings/CertSettingsScreen';
 import AboutAppScreen from './screens/settings/AboutAppScreen';
 import LicensesScreen from './screens/settings/LicensesScreen';
 import PrivacyPolicyScreen from './screens/settings/PrivacyPolicyScreen';
-import SplitTunnelingScreen from './screens/SplitTunnelingScreen';
-import SplitTunnelingAppsScreen from './screens/SplitTunnelingAppsScreen';
-import SplitTunnelingIpsScreen from './screens/SplitTunnelingIpsScreen';
-import SplitTunnelingDomainsScreen from './screens/SplitTunnelingDomainsScreen';
+import SplitTunnelingMainScreen from './screens/settings/splitTunneling/SplitTunnelingMainScreen';
+import SplitTunnelingAppsScreen from './screens/settings/splitTunneling/SplitTunnelingAppsScreen';
+import SplitTunnelingListScreen from './screens/settings/splitTunneling/SplitTunnelingListScreen';
 import { DataProvider } from './context/DataContext';
 import { useData } from './context/dataContext';
 import { Api } from './utils/Api';
@@ -77,10 +76,10 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/about" element={loggedIn ? <AboutAppScreen /> : <Navigate to="/" />} />
               <Route path="/settings/licenses" element={loggedIn ? <LicensesScreen /> : <Navigate to="/" />} />
               <Route path="/settings/privacy" element={loggedIn ? <PrivacyPolicyScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/split" element={loggedIn ? <SplitTunnelingScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/split" element={loggedIn ? <SplitTunnelingMainScreen /> : <Navigate to="/" />} />
               <Route path="/settings/split/apps" element={loggedIn ? <SplitTunnelingAppsScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/split/ips" element={loggedIn ? <SplitTunnelingIpsScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/split/domains" element={loggedIn ? <SplitTunnelingDomainsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/split/ips" element={loggedIn ? <SplitTunnelingListScreen key="ip" type="ip" /> : <Navigate to="/" />} />
+              <Route path="/settings/split/domains" element={loggedIn ? <SplitTunnelingListScreen key="domain" type="domain" /> : <Navigate to="/" />} />
             </Routes>
           </motion.div>
         </AnimatePresence>
