@@ -28,7 +28,8 @@ import './ObfuscationSettingsScreen.css';
 // - Android edits a live parameter set that the selected profile is saved from. The desktop connection reads the
 //   selected config itself, so edits of a custom config are written to it (debounced like Android's 400ms text
 //   updates) and the Save button writes the same values explicitly. Built-in configs are read-only.
-// - The backend also ships the preset-* configs next to the standard one; they are listed read-only.
+// - The backend also ships legacy preset-* configs. Like Android they are not listed: the Low/Medium/High junk
+//   levels are applied inside a custom config, and "no protection" above replaces the Off preset.
 // - "Regenerate Identification" asks the backend for a fresh QUIC I1 instead of picking from Android's fixed list.
 
 const TEXT_DEBOUNCE_MS = 400;
@@ -47,10 +48,6 @@ function configParams(config) {
 
 function configDisplayName(name) {
   if (name === STANDARD_AWG_CONFIG) return t('obfuscation_config_standard');
-  if (name === 'preset-off') return t('obfuscation_preset_off');
-  if (name === 'preset-low') return t('obfuscation_preset_low');
-  if (name === 'preset-medium') return t('obfuscation_preset_medium');
-  if (name === 'preset-high') return t('obfuscation_preset_high');
   return name;
 }
 
@@ -215,7 +212,10 @@ export default function ObfuscationSettingsScreen() {
     const list = awgData?.success && Array.isArray(awgData.configs) ? awgData.configs : [];
     setConfigs(list);
     if (!settingsData?.success) return;
-    const name = settingsData.settings?.obfuscation_config || STANDARD_AWG_CONFIG;
+    const saved = settingsData.settings?.obfuscation_config || STANDARD_AWG_CONFIG;
+    // A legacy preset-* selection falls back to the standard config, the only built-in one Android offers.
+    const name = isBuiltInAwgConfig(saved) ? STANDARD_AWG_CONFIG : saved;
+    if (name !== saved) Api.post('/api/settings', { obfuscation_config: name }).catch(() => null);
     // allProfiles.find { it.id == selectedProfileId } ?: standardProfile
     const selected = list.find((config) => config.name === name);
     setEnabled(settingsData.settings?.obfuscation_enabled === 'true');
@@ -312,11 +312,10 @@ export default function ObfuscationSettingsScreen() {
   };
 
   const isAwg = enabled;
-  const knownSelected = configs.some((config) => config.name === selectedName);
-  const profileOptions = [
-    ...(configs.some((config) => config.name === STANDARD_AWG_CONFIG) ? [] : [{ name: STANDARD_AWG_CONFIG }]),
-    ...configs,
-  ].map((config) => ({ id: config.name, label: configDisplayName(config.name), selected: config.name === selectedName }));
+  // listOf(standardProfile) + uiState.customObfuscationProfiles
+  const customConfigs = configs.filter((config) => !isBuiltInAwgConfig(config.name));
+  const knownSelected = customConfigs.some((config) => config.name === selectedName);
+  const profileOptions = [{ name: STANDARD_AWG_CONFIG }, ...customConfigs].map((config) => ({ id: config.name, label: configDisplayName(config.name), selected: config.name === selectedName }));
   const isCustomJunk = !JUNK_PRESETS.some((preset) => preset.level === junkLevel);
 
   const item = (visible, children, key) => (
@@ -416,6 +415,7 @@ export default function ObfuscationSettingsScreen() {
                     selected={junkLevel === preset.level}
                     onClick={isReadOnly ? undefined : () => applyJunkPreset(preset)}
                     label={t(preset.label)}
+                    className={isReadOnly ? 'pn-obfuscation__radio-touch' : ''}
                     selectedColor={isReadOnly ? DISABLED_RADIO : 'var(--pn-brand-norm)'}
                     unselectedColor={isReadOnly ? DISABLED_RADIO : 'var(--pn-text-norm)'}
                   />

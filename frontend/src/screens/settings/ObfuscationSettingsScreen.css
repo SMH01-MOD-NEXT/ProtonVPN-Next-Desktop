@@ -194,6 +194,12 @@
   color: var(--pn-text-norm);
 }
 
+/* RadioButton(onClick = applyJunkPreset, enabled = false) keeps its 48dp touch target on read-only configs. */
+.pn-radio--static.pn-obfuscation__radio-touch {
+  width: 48px;
+  height: 48px;
+}
+
 /* I1 card: Column(padding(12)) inside the card padding. */
 .pn-obfuscation__card--i1 {
   padding: 28px;
