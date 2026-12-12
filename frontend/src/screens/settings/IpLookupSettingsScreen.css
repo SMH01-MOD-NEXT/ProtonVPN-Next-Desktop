@@ -1,0 +1,52 @@
+/* 1:1 with IpLookupSettingsScreen.kt. The brand gradient comes from .pn-selection-screen;
+   LazyColumn(spacedBy(20.dp), contentPadding = PaddingValues(bottom = 48.dp)), CenterHorizontally on tablets. */
+.pn-ip-lookup__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  padding-bottom: 48px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.pn-ip-lookup__scroll > * {
+  flex-shrink: 0;
+}
+
+.pn-ip-lookup--tablet .pn-ip-lookup__scroll {
+  align-items: center;
+}
+
+.pn-ip-lookup__header {
+  align-self: stretch;
+}
+
+/* content = fillMaxWidth on phones, widthIn(max = 600.dp) on tablets. */
+.pn-ip-lookup__content {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.pn-ip-lookup--tablet .pn-ip-lookup__content {
+  max-width: 600px;
+}
+
+/* Text(padding(horizontal = 24.dp)): explanation in textWeak, save failure in notificationWarning. */
+.pn-ip-lookup__text {
+  margin: 0;
+  padding: 0 24px;
+  color: var(--pn-text-weak);
+}
+
+.pn-ip-lookup__warning {
+  color: var(--pn-notification-warning);
+}
+
+/* SettingsCategory(padding(horizontal = 16.dp)). */
+.pn-ip-lookup__services {
+  padding: 0 16px;
+}

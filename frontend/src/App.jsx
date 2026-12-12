@@ -21,6 +21,7 @@ import NetShieldScreen from './screens/settings/NetShieldScreen';
 import ObfuscationSettingsScreen from './screens/settings/ObfuscationSettingsScreen';
 import StatusScreen from './screens/settings/StatusScreen';
 import ConnectionVerificationSettingsScreen from './screens/settings/ConnectionVerificationSettingsScreen';
+import IpLookupSettingsScreen from './screens/settings/IpLookupSettingsScreen';
 import CrashScreen from './screens/CrashScreen';
 import CertSettingsScreen from './screens/settings/CertSettingsScreen';
 import AboutAppScreen from './screens/settings/AboutAppScreen';
@@ -78,6 +79,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/api-bypass" element={loggedIn ? <ApiBypassScreen /> : <Navigate to="/" />} />
               <Route path="/settings/netshield" element={loggedIn ? <NetShieldScreen /> : <Navigate to="/" />} />
               <Route path="/settings/verification" element={loggedIn ? <ConnectionVerificationSettingsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/ip-lookup" element={loggedIn ? <IpLookupSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/about" element={loggedIn ? <AboutAppScreen /> : <Navigate to="/" />} />
               <Route path="/settings/licenses" element={loggedIn ? <LicensesScreen /> : <Navigate to="/" />} />

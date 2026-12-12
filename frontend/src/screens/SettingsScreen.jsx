@@ -185,7 +185,7 @@ export default function SettingsScreen() {
   // PrivacySettingsSection
   const privacy = (
     <SettingsCategory title={t('settings_privacy')}>
-      <SettingRowWithIcon icon="Earth" title={t('ip_lookup_title')} subtitle={t('ip_lookup_subtitle')} enabled={false} onClick={() => {}} />
+      <SettingRowWithIcon icon="Earth" title={t('ip_lookup_title')} subtitle={t('ip_lookup_subtitle')} onClick={() => navigate('/settings/ip-lookup')} />
       <SettingRowWithIcon
         icon="ShieldFilled"
         title={t('verification_title')}

@@ -97,6 +97,19 @@ function PhoneDashboard({ dash, onToggleConnection, onChangeQuickConnect, onTogg
   );
 }
 
+const UNRESOLVED_LOCATIONS = new Set(['unknown', 'disabled']);
+
+// DashboardViewModel.locationTextOf: a country that could not be resolved stays visibly unknown
+// instead of being guessed from the server or the time zone.
+function locationTextOf(ip, countryCode, locale) {
+  const code = countryCode ? String(countryCode).trim().toUpperCase() : '';
+  return { country: code ? countryName(code, locale) || code : t('unknown'), ip, countryCode: code || null };
+}
+
+function unknownLocationText() {
+  return { country: t('unknown'), ip: t('unknown'), countryCode: null };
+}
+
 export default function DashboardScreen() {
   const { vpnStatus, recentServers, servers, status, error, refreshStatus } = useData();
   const isTablet = useIsTablet();
@@ -137,13 +150,16 @@ export default function DashboardScreen() {
   const connectedServer = isConnected || isConnecting || vpnState === 'DISCONNECTING' ? findServer(activeId) : null;
 
   const originalCode = status?.country_code || status?.timezone_country_code || null;
-  const originalLocationText = status?.real_ip
-    ? { country: countryName(originalCode, locale) || t('unknown'), ip: status.real_ip, countryCode: originalCode }
-    : null;
-  const vpnLocationText =
-    isConnected && vpn.real_ip
-      ? { country: countryName(connectedServer?.country, locale) || t('unknown'), ip: vpn.real_ip, countryCode: connectedServer?.country || null }
-      : null;
+  // Both addresses come from the backend's IP address services (Android DashboardViewModel): the
+  // remembered or fresh unprotected address, and the address seen through the tunnel. "unknown" and
+  // "disabled" (no service allowed) are shown as Unknown; while a lookup runs the value stays null,
+  // which masks it. The unprotected address is never relabelled with the server's country.
+  let originalLocationText = null;
+  if (status?.real_ip) originalLocationText = locationTextOf(status.real_ip, status.country_code, locale);
+  else if (UNRESOLVED_LOCATIONS.has(status?.real_location)) originalLocationText = unknownLocationText();
+  let vpnLocationText = null;
+  if (isConnected && vpn.vpn_ip) vpnLocationText = locationTextOf(vpn.vpn_ip, vpn.vpn_country_code, locale);
+  else if (isConnected && UNRESOLVED_LOCATIONS.has(vpn.vpn_location)) vpnLocationText = unknownLocationText();
 
   const rawStats = vpn.stats || {};
   const summary = rawStats.summary || {};

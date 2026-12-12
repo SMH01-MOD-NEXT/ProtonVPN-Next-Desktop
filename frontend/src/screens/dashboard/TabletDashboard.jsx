@@ -144,9 +144,17 @@ function DesktopStatusPill({ vpnState }) {
 }
 
 function DesktopMapLocationOverlay({ dash, onToggleIp }) {
-  const location = dash.isConnected ? dash.vpnLocationText : dash.originalLocationText;
+  // Same states as ConnectionStatusCard: while the tunnel address is being looked up the server's
+  // country is shown and the address stays masked, so the unprotected one never appears as the VPN's.
+  const fetchingVpnIp = dash.isConnected && !dash.vpnLocationText;
+  let location = dash.isConnected ? dash.vpnLocationText : dash.originalLocationText;
+  if (fetchingVpnIp) {
+    const code = dash.connectedServer?.country || null;
+    location = { country: countryName(code, dash.locale) || t('unknown'), countryCode: code, ip: t('unknown') };
+  }
   const rawIp = location?.ip || t('unknown');
-  const ip = dash.isIpHidden ? rawIp.replace(/[^.:]/g, '*') : rawIp;
+  const masked = dash.isIpHidden || dash.isConnecting || fetchingVpnIp || !location;
+  const ip = masked ? rawIp.replace(/[^.:]/g, '*') : rawIp;
   return (
     <div className="pn-desk-map__location">
       <button
