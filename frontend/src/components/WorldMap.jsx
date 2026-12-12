@@ -108,16 +108,18 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
                 preserveAspectRatio="xMidYMid slice"
                 style={{ display: 'block' }}
             >
-                <g dangerouslySetInnerHTML={{ __html: svgContent }} />
+                <g className="pn-world-map__countries" dangerouslySetInnerHTML={{ __html: svgContent }} />
 
+                {/* A <style> inside inline SVG is document-wide, so every selector stays scoped to
+                    the map's own group; an unscoped "svg g path" also dimmed grouped icons elsewhere. */}
                 <style>{`
-                   svg g path {
+                   .pn-world-map__countries path {
                        fill: rgba(255,255,255,0.08) !important;
                        stroke: rgba(255,255,255,0.1) !important;
                        stroke-width: 0.5px;
                    }
                    ${highlightedCountryId ? `
-                   #${highlightedCountryId} path {
+                   .pn-world-map__countries #${CSS.escape(highlightedCountryId)} path {
                        fill: rgba(255,255,255,0.18) !important;
                    }
                    ` : ''}
