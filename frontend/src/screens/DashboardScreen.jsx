@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Ripple from '../components/Ripple';
 import WorldMap from '../components/WorldMap';
 import { AnimatedContent } from '../components/material';
@@ -10,11 +10,16 @@ import { countryName, isConnectingState } from '../utils/serverDisplay';
 import ConnectionStatusCard from './dashboard/ConnectionStatusCard';
 import QuickConnectSheet from './dashboard/QuickConnectSheet';
 import RecentConnectionsCard, { RecentConnectionsSheet } from './dashboard/RecentConnectionsCard';
+import NetShieldStatsCard from './dashboard/NetShieldStatsCard';
 import StatsCard from './dashboard/StatsCard';
 import TabletDashboard from './dashboard/TabletDashboard';
 import VpnStatusTop from './dashboard/VpnStatusTop';
 import { formatStatBytes } from './dashboard/statsFormat';
 import './dashboard/Dashboard.css';
+
+// /api/events only streams the VPN state, so NetShield counters are refreshed by polling while the
+// tunnel reports them (the CLI caches engine stats for two seconds).
+const NETSHIELD_STATS_POLL_MS = 5000;
 
 // Container for the ported Android dashboard: maps the desktop backend state onto the
 // DashboardUiState shape used by the Compose screens and switches phone / tablet layouts.
@@ -79,6 +84,11 @@ function PhoneDashboard({ dash, onToggleConnection, onChangeQuickConnect, onTogg
             locale={dash.locale}
           />
         </div>
+        {dash.netshield && (
+          <div className="pn-phone-dash__item">
+            <NetShieldStatsCard netshield={dash.netshield} />
+          </div>
+        )}
         <div className="pn-phone-dash__item">
           <StatsCard stats={dash.stats} speed={dash.speed} onToggleStats={onToggleStats} />
         </div>
@@ -93,6 +103,13 @@ export default function DashboardScreen() {
   const [pending, setPending] = useState(null);
   const [sheet, setSheet] = useState(null);
   const [isIpHidden, setIsIpHidden] = useState(() => localStorage.getItem(IP_HIDDEN_KEY) === 'true');
+  const netshieldLive = Boolean(status?.netshield?.enabled && status?.netshield?.stats);
+
+  useEffect(() => {
+    if (!netshieldLive) return undefined;
+    const timer = setInterval(refreshStatus, NETSHIELD_STATS_POLL_MS);
+    return () => clearInterval(timer);
+  }, [netshieldLive, refreshStatus]);
 
   const vpn = vpnStatus || {};
   const serverList = servers || [];
@@ -160,6 +177,7 @@ export default function DashboardScreen() {
     stats,
     speed,
     locale,
+    netshield: status?.netshield?.enabled ? status.netshield : null,
   };
 
   const runVpnAction = async (action, path, body, serverId = null) => {

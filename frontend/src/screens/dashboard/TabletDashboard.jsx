@@ -10,6 +10,7 @@ import { LIQUID_GLASS_CLASS, liquidGlass } from '../../theme/liquidGlass';
 import { FastOutSlowInEasing, tween } from '../../theme/motion';
 import { t } from '../../i18n.js';
 import { countryName, serverCityAndName } from '../../utils/serverDisplay';
+import NetShieldStatsCard from './NetShieldStatsCard';
 import RecentConnectionsCard from './RecentConnectionsCard';
 import SmoothChart from './SmoothChart';
 import { STATS_SLIDE_COUNT, STATS_SLIDE_TITLES, formatStatBytes, formatStatDuration } from './statsFormat';
@@ -329,6 +330,11 @@ export default function TabletDashboard({ dash, onConnect, onDisconnect, onChang
             locale={dash.locale}
           />
         </DesktopEnter>
+        {dash.netshield && (
+          <DesktopEnter delay={150}>
+            <NetShieldStatsCard netshield={dash.netshield} compact />
+          </DesktopEnter>
+        )}
         <DesktopEnter delay={200}>
           <DesktopStatsCard stats={dash.stats} speed={dash.speed} onToggleStats={onToggleStats} />
         </DesktopEnter>

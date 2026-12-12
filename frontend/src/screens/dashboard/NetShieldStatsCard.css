@@ -1,0 +1,159 @@
+/* NetShieldStatsCard.kt: radius 24 (18 compact), accent gradient, 40dp (34dp) icon circle,
+   counters in translucent tiles. */
+.pn-netshield-stats {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+}
+
+.pn-netshield-stats__tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pn-ns-accent) 14%, transparent),
+    color-mix(in srgb, var(--pn-ns-secondary) 7%, transparent),
+    transparent
+  );
+}
+
+.pn-netshield-stats--compact .pn-netshield-stats__tint {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pn-ns-accent) 18%, transparent),
+    color-mix(in srgb, var(--pn-ns-secondary) 9%, transparent),
+    transparent
+  );
+}
+
+.pn-netshield-stats__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+}
+
+.pn-netshield-stats--compact .pn-netshield-stats__body {
+  gap: 12px;
+  padding: 14px;
+}
+
+.pn-netshield-stats__header {
+  display: flex;
+  align-items: center;
+}
+
+.pn-netshield-stats__icon {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--pn-ns-accent) 20%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pn-ns-accent) 16%, transparent);
+}
+
+.pn-netshield-stats--compact .pn-netshield-stats__icon {
+  width: 34px;
+  height: 34px;
+}
+
+.pn-netshield-stats__heading {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  padding-left: 12px;
+}
+
+.pn-netshield-stats__title {
+  color: var(--pn-ns-accent);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.pn-netshield-stats__level {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--pn-text-norm);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pn-netshield-stats--compact .pn-netshield-stats__level {
+  font-size: 10px;
+  line-height: 12px;
+  -webkit-line-clamp: 1;
+}
+
+.pn-netshield-stats__row {
+  display: flex;
+  gap: 8px;
+}
+
+.pn-netshield-stats--compact .pn-netshield-stats__row {
+  gap: 6px;
+}
+
+.pn-netshield-stats__stat {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 12px 8px;
+  border: 1px solid rgba(var(--pn-text-norm-rgb), 0.06);
+  border-radius: 14px;
+  background: rgba(var(--pn-background-norm-rgb), 0.24);
+}
+
+.pn-netshield-stats--compact .pn-netshield-stats__stat {
+  padding: 9px 5px;
+  border-radius: 11px;
+}
+
+.pn-netshield-stats__value {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pn-netshield-stats--compact .pn-netshield-stats__value {
+  font-size: 15px;
+  line-height: 18px;
+}
+
+.pn-netshield-stats__label {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--pn-text-weak);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 12px;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pn-netshield-stats--compact .pn-netshield-stats__label {
+  font-size: 9px;
+  line-height: 11px;
+}
