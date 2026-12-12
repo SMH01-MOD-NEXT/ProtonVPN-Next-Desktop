@@ -55,7 +55,7 @@ export default function SettingsScreen() {
   const { status, refreshStatus, patchSettings } = useData();
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [dialog, setDialog] = useState(null);
-  const bypassStrategy = status?.bypass || '0';
+  const bypassOn = Boolean(status?.bypass_enabled);
 
   useEffect(() => {
     let active = true;
@@ -85,13 +85,6 @@ export default function SettingsScreen() {
 
   const setFlag = (key) => (checked) => updateSetting(key, checked ? 'true' : 'false');
 
-  const selectBypass = async (strategy) => {
-    setDialog(null);
-    const result = await Api.post('/api/settings/bypass', { strategy }).catch(() => null);
-    if (result?.success === false && result.error) showToast(result.error);
-    await refreshStatus?.();
-  };
-
   const logout = async () => {
     setDialog(null);
     const result = await Api.post('/api/logout', {}).catch(() => null);
@@ -103,12 +96,6 @@ export default function SettingsScreen() {
     navigate('/');
   };
 
-  const bypassOptions = [
-    { id: '0', title: t('api_bypass_strategy_direct'), desc: t('api_bypass_strategy_direct_desc') },
-    { id: '1', title: t('api_bypass_strategy_cloudflare'), desc: t('api_bypass_strategy_cloudflare_desc') },
-    { id: '2', title: t('api_bypass_strategy_netlify'), desc: t('api_bypass_strategy_netlify_desc') },
-    { id: '3', title: t('api_bypass_strategy_deno'), desc: t('api_bypass_strategy_deno_desc') },
-  ];
   const otaOptions = OTA_FREQUENCIES.map((id) => ({ id, title: t('ota_freq_' + id) }));
 
   const splitTunneling = isOn('split_tunneling');
@@ -158,7 +145,7 @@ export default function SettingsScreen() {
       />
       <SettingRowWithIcon icon="ArrowsRotate" title={t('ip_rotation_title')} subtitle={t('ip_rotation_settings_subtitle')} enabled={false} onClick={() => {}} />
       <SettingRowWithIcon icon="Magnifier" title={t('server_scan_title')} subtitle={t('server_scan_settings_subtitle')} enabled={false} onClick={() => {}} />
-      <SettingRowWithIcon icon="Cloud" title={t('settings_api_bypass')} subtitle={onOff(bypassStrategy !== '0')} onClick={() => setDialog('bypass')} />
+      <SettingRowWithIcon icon="Cloud" title={t('settings_api_bypass')} subtitle={onOff(bypassOn)} onClick={() => navigate('/settings/api-bypass')} />
       <SettingRowWithIcon icon="ListNumbers" title={t('settings_port')} subtitle={port} onClick={() => navigate('/settings/port')} />
       <SettingRowWithIcon
         icon="Shield"
@@ -317,14 +304,6 @@ export default function SettingsScreen() {
             </>
           )}
       </div>
-      <RadioSelectionDialog
-        isOpen={dialog === 'bypass'}
-        title={t('api_bypass_strategy_title')}
-        options={bypassOptions}
-        selectedId={bypassStrategy}
-        onDismiss={() => setDialog(null)}
-        onSelect={selectBypass}
-      />
       <RadioSelectionDialog
         isOpen={dialog === 'ota'}
         title={t('ota_check_frequency')}

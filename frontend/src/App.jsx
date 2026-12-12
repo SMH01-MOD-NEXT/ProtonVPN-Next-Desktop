@@ -16,6 +16,7 @@ import { SettingsPortScreen, SettingsProtocolScreen } from './screens/settings/G
 import ThemeSelectionScreen from './screens/settings/ThemeSelectionScreen';
 import ServerLoadDisplayModeScreen from './screens/settings/ServerLoadDisplayModeScreen';
 import KillSwitchScreen from './screens/settings/KillSwitchScreen';
+import ApiBypassScreen from './screens/settings/ApiBypassScreen';
 import ObfuscationSettingsScreen from './screens/settings/ObfuscationSettingsScreen';
 import StatusScreen from './screens/settings/StatusScreen';
 import ConnectionVerificationSettingsScreen from './screens/settings/ConnectionVerificationSettingsScreen';
@@ -73,6 +74,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/theme" element={loggedIn ? <ThemeSelectionScreen /> : <Navigate to="/" />} />
               <Route path="/settings/load-mode" element={loggedIn ? <ServerLoadDisplayModeScreen /> : <Navigate to="/" />} />
               <Route path="/settings/kill-switch" element={loggedIn ? <KillSwitchScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/api-bypass" element={loggedIn ? <ApiBypassScreen /> : <Navigate to="/" />} />
               <Route path="/settings/verification" element={loggedIn ? <ConnectionVerificationSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/about" element={loggedIn ? <AboutAppScreen /> : <Navigate to="/" />} />

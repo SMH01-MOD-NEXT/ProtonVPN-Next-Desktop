@@ -26,7 +26,8 @@ import './Welcome.css';
 // CONFIG_PORT -> CONFIG_OBFUSCATION -> CONFIG_THEME -> COMPLETE) with ExpressiveBackground, the API bypass pill and
 // the Skip button of the configuration steps. Desktop differences:
 // - the backend runs the SRP login itself and reports 2FA through /api/login/status, so there is no CAPTCHA step
-//   and no ByeDPI auto test; the API bypass pill opens the same strategy dialog as the settings screen;
+//   and no ByeDPI auto test; the API bypass pill opens a quick strategy dialog (Event details and the custom
+//   proxy live on the settings API bypass screen, which needs a session);
 // - CONFIG_SERVER_LOAD and CONFIG_TELEMETRY are skipped: the desktop has no load display mode or telemetry settings;
 // - the step is kept for the session only (sessionStorage). A login that finishes keeps the wizard on screen until
 //   COMPLETE or Skip, after which the dashboard opens like onNavigateToHome.
@@ -356,7 +357,7 @@ export default function WelcomeScreen() {
   const [error, setError] = useState(null);
   const [showBypass, setShowBypass] = useState(false);
   const pollTimer = useRef(null);
-  const bypassStrategy = status?.bypass || '0';
+  const bypassStrategy = status?.bypass && status.bypass !== '0' ? status.bypass : 'off';
 
   useEffect(() => () => clearTimeout(pollTimer.current), []);
 
@@ -425,6 +426,7 @@ export default function WelcomeScreen() {
 
   const selectBypass = async (strategy) => {
     setShowBypass(false);
+    if (strategy === bypassStrategy) return;
     const result = await Api.post('/api/settings/bypass', { strategy }).catch(() => null);
     if (result?.success === false && result.error) showToast(result.error);
     await refreshStatus?.();
@@ -506,6 +508,19 @@ export default function WelcomeScreen() {
 
   const showBypassPill = ['WELCOME', 'LOGIN_EMAIL', 'LOGIN_PASSWORD', 'LOGIN_2FA'].includes(step);
   const showSkip = STEP_ORDER.indexOf(step) >= STEP_ORDER.indexOf('CONFIG_PORT') && step !== 'COMPLETE';
+  const bypassOptions = [
+    { id: 'off', title: t('api_bypass_strategy_direct'), desc: t('api_bypass_strategy_direct_desc') },
+    { id: 'cloudflare', title: t('api_bypass_strategy_cloudflare'), desc: t('api_bypass_strategy_cloudflare_desc') },
+    { id: 'event', title: t('api_bypass_strategy_event'), desc: t('api_bypass_strategy_event_desc') },
+    { id: 'proton_mirrors', title: t('api_bypass_strategy_mirrors'), desc: t('api_bypass_strategy_mirrors_desc') },
+  ];
+  // Legacy Deno and a configured custom proxy stay listed so the current choice is never hidden.
+  if (bypassStrategy === 'deno') {
+    bypassOptions.splice(2, 0, { id: 'deno', title: t('api_bypass_strategy_deno'), desc: t('api_bypass_strategy_deno_desc') });
+  }
+  if (bypassStrategy === 'custom_proxy') {
+    bypassOptions.push({ id: 'custom_proxy', title: t('api_bypass_strategy_custom'), desc: t('api_bypass_strategy_custom_desc') });
+  }
 
   return (
     <div className={'pn-welcome' + (isTablet ? ' pn-welcome--tablet' : '')}>
@@ -541,12 +556,7 @@ export default function WelcomeScreen() {
       <RadioSelectionDialog
         isOpen={showBypass}
         title={t('api_bypass_strategy_title')}
-        options={[
-          { id: '0', title: t('api_bypass_strategy_direct'), desc: t('api_bypass_strategy_direct_desc') },
-          { id: '1', title: t('api_bypass_strategy_cloudflare'), desc: t('api_bypass_strategy_cloudflare_desc') },
-          { id: '2', title: t('api_bypass_strategy_netlify'), desc: t('api_bypass_strategy_netlify_desc') },
-          { id: '3', title: t('api_bypass_strategy_deno'), desc: t('api_bypass_strategy_deno_desc') },
-        ]}
+        options={bypassOptions}
         selectedId={bypassStrategy}
         onDismiss={() => setShowBypass(false)}
         onSelect={selectBypass}
