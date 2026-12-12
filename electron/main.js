@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const net = require('net');
+const { t } = require('./strings');
 
 const API_TOKEN = crypto.randomUUID();
 
@@ -67,6 +68,48 @@ process.on('uncaughtException', (err) => {
 
 let backendProcess = null;
 let mainWindow = null;
+let splashTimer = null;
+let backendFailureReported = false;
+
+// Last lines the backend wrote to stderr. They go into the failure dialog so a
+// user report carries the actual error instead of just "it crashes".
+const BACKEND_TAIL_LINES = 12;
+const backendStderrTail = [];
+
+function rememberBackendStderr(text) {
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    backendStderrTail.push(line);
+    if (backendStderrTail.length > BACKEND_TAIL_LINES) backendStderrTail.shift();
+  }
+}
+
+/**
+ * Tell the user the backend failed to start or died.
+ *
+ * The splash is always on top and showErrorBox blocks the main process, so an
+ * error box opened while the splash was up stayed hidden behind it and the
+ * splash timer never fired: the app just hung on the splash screen. Close the
+ * splash first, and quit if the main window was never shown, since nothing
+ * works without the backend.
+ */
+function reportBackendFailure(message) {
+  if (backendFailureReported) return;
+  backendFailureReported = true;
+  if (splashTimer) {
+    clearTimeout(splashTimer);
+    splashTimer = null;
+  }
+  const startedUp = !!(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible());
+  if (splashWindow) splashWindow.destroy();
+  const locale = app.getLocale();
+  const output = backendStderrTail.join('\n');
+  const detail = output
+    ? t(locale, 'backend_failure_detail', output, mainLogPath)
+    : t(locale, 'backend_failure_detail_no_output', mainLogPath);
+  dialog.showErrorBox(t(locale, 'backend_failure_title'), message + '\n\n' + detail);
+  if (!startedUp) app.quit();
+}
 
 /**
  * One installed copy at a time.
@@ -275,25 +318,21 @@ function startBackend(cliPath) {
     });
 
     backendProcess.stdout.on('data', (data) => logMain(`[BACKEND STDOUT] ${data.toString().trim()}`));
-    backendProcess.stderr.on('data', (data) => logMain(`[BACKEND STDERR] ${data.toString().trim()}`));
+    backendProcess.stderr.on('data', (data) => {
+      const text = data.toString();
+      logMain(`[BACKEND STDERR] ${text.trim()}`);
+      rememberBackendStderr(text);
+    });
 
     backendProcess.on('error', (err) => {
       logMain(`[BACKEND ERROR] Failed to start: ${err.message}`);
-      dialog.showErrorBox(
-        'Backend Failure',
-        `Failed to start the VPN backend process:\n${err.message}\n\nPath: ${bin}`
-      );
+      reportBackendFailure(t(app.getLocale(), 'backend_start_failed', err.message, bin));
     });
 
     backendProcess.on('exit', (code, signal) => {
       logMain(`[BACKEND EXIT] Code: ${code}, Signal: ${signal}`);
-      if (code !== 0 && code !== null) {
-        if (!app.isQuitting) {
-          dialog.showErrorBox(
-            'Backend Crashed',
-            `The VPN backend process exited unexpectedly with code ${code}.`
-          );
-        }
+      if (code !== 0 && code !== null && !app.isQuitting) {
+        reportBackendFailure(t(app.getLocale(), 'backend_crashed', code));
       }
     });
   } catch (err) {
@@ -459,7 +498,8 @@ app.whenReady().then(async () => {
     createWindow();
 
     // Schedule transition to main window after the splash animation settles (4.2 seconds)
-    setTimeout(() => {
+    splashTimer = setTimeout(() => {
+      splashTimer = null;
       if (splashWindow) {
         splashWindow.close();
       }

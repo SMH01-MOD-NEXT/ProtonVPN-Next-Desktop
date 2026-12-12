@@ -25,6 +25,7 @@
     },
     "files": [
       "main.js",
+      "strings.js",
       "splash.html",
       "icon.png",
       "frontend/dist/**/*"
