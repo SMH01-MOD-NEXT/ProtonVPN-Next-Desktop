@@ -212,12 +212,11 @@ export default function SettingsScreen() {
         enabled={false}
         onClick={() => {}}
       />
-      <SettingToggleRow
+      <SettingRowWithIcon
         iconNode={<KillSwitchIcon size={20} color="var(--pn-brand-norm)" />}
         title={t('settings_kill_switch')}
         subtitle={t('settings_kill_switch_desc')}
-        checked={isOn('kill_switch')}
-        onCheckedChange={setFlag('kill_switch')}
+        onClick={() => navigate('/settings/kill-switch')}
       />
       <SettingRowWithIcon icon="Bug" title={t('settings_error_reporting')} subtitle={t('settings_error_reporting_desc')} enabled={false} onClick={() => {}} />
       <SettingToggleRow

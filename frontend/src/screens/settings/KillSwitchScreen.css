@@ -1,0 +1,91 @@
+/* 1:1 with Android KillSwitchScreen.kt (hero 120dp circle, InstructionCard, 56dp button). */
+.pn-kill-switch-screen__header {
+  align-self: stretch;
+}
+
+.pn-kill-switch-screen__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 32px;
+}
+
+.pn-kill-switch-screen__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  margin: 32px 0;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.15);
+}
+
+.pn-kill-switch-screen__title {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0 16px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pn-kill-switch-screen__description {
+  margin: 12px 0 0;
+  padding: 0 32px;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+.pn-kill-switch-screen__banner {
+  box-sizing: border-box;
+  display: flex;
+  align-self: stretch;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 32px 24px 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--pn-notification-error) 12%, transparent);
+  color: var(--pn-notification-error);
+}
+
+.pn-kill-switch-screen__banner > svg {
+  flex: none;
+}
+
+.pn-kill-switch-screen__card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 16px;
+  margin: 32px 24px 0;
+  padding: 20px;
+  border-radius: 24px;
+  background: rgba(var(--pn-background-secondary-rgb), 0.6);
+}
+
+.pn-kill-switch-screen__step {
+  margin: 0;
+  color: var(--pn-text-norm);
+}
+
+.pn-kill-switch-screen__note {
+  margin: 16px 24px 0;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+.pn-kill-switch-screen__button {
+  box-sizing: border-box;
+  align-self: stretch;
+  height: 56px;
+  margin: 32px 24px 0;
+}
+
+.pn-kill-switch-screen__button-text {
+  font-weight: 700;
+}
