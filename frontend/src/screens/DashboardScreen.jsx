@@ -111,7 +111,12 @@ export default function DashboardScreen() {
   };
 
   const targetServer = strategy === 'server' ? findServer(vpn.default_connect_server) : null;
-  const activeId = vpn.active_server || (pending?.action === 'connect' ? pending.serverId : null);
+  // While connecting, the backend reports the server it resolved (Quick Connect
+  // included), so the card never falls back to the placeholder.
+  const activeId =
+    (isConnecting && vpn.connecting_server) ||
+    vpn.active_server ||
+    (pending?.action === 'connect' ? pending.serverId : null);
   const connectedServer = isConnected || isConnecting || vpnState === 'DISCONNECTING' ? findServer(activeId) : null;
 
   const originalCode = status?.country_code || status?.timezone_country_code || null;
@@ -158,15 +163,18 @@ export default function DashboardScreen() {
   };
 
   const runVpnAction = async (action, path, body, serverId = null) => {
-    setPending({ action, serverId });
+    const token = {};
+    setPending({ action, serverId, token });
     try {
       const res = await Api.post(path, body);
       await refreshStatus();
-      if (res && !res.success && res.error) alert(res.error);
+      if (res && !res.success && res.error && !res.cancelled) alert(res.error);
     } catch (err) {
       console.error('VPN ' + action + ' failed:', err);
     } finally {
-      setPending(null);
+      // Disconnect pressed mid-connect replaces this pending action; the connect
+      // returning afterwards must not clear it.
+      setPending((current) => (current?.token === token ? null : current));
     }
   };
 

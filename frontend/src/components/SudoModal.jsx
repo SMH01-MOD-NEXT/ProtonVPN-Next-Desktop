@@ -18,7 +18,7 @@ services.pvpn-next = {
   users = [ "your-user" ];
 };`;
 
-export default function SudoModal({ isOpen, onResolve, onCancel }) {
+export default function SudoModal({ isOpen, onResolve, onCancel, incorrect = false }) {
   const [password, setPassword] = useState('');
   const [showNixos, setShowNixos] = useState(false);
 
@@ -51,6 +51,9 @@ export default function SudoModal({ isOpen, onResolve, onCancel }) {
           onDone={submit}
           autoFocus
         />
+        {incorrect && (
+          <span className="pn-body-small pn-sudo__error" role="alert">{t('sudo_modal_incorrect')}</span>
+        )}
         <div className="pn-sudo__nixos">
           <div
             role="button"

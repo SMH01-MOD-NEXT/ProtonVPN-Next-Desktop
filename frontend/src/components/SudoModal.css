@@ -93,3 +93,7 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+.pn-sudo__error {
+  color: var(--pn-signal-danger, #dc3251);
+}

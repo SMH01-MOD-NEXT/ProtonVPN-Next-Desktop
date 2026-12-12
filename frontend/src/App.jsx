@@ -95,10 +95,12 @@ function AppContent() {
   const { isLoading, status, error } = useData();
   const [isNavVisible, setIsNavVisible] = useState(true);
   const [sudoResolver, setSudoResolver] = useState(null);
+  const [sudoIncorrect, setSudoIncorrect] = useState(false);
 
   useEffect(() => {
-    Api.onSudoRequired = () => {
+    Api.onSudoRequired = ({ incorrect = false } = {}) => {
       return new Promise((resolve) => {
+        setSudoIncorrect(incorrect);
         setSudoResolver(() => resolve);
       });
     };
@@ -139,7 +141,8 @@ function AppContent() {
       <SudoModal 
         isOpen={!!sudoResolver} 
         onResolve={handleSudoResolve} 
-        onCancel={handleSudoCancel} 
+        onCancel={handleSudoCancel}
+        incorrect={sudoIncorrect}
       />
     </div>
   );

@@ -45,17 +45,20 @@ export const Api = {
             let res = await doFetch(data);
             let result = await res.json();
 
-            // Sudo Interceptor
-            if (res.status === 401 && result.requires_password && Api.onSudoRequired) {
-                const password = await Api.onSudoRequired();
+            // Sudo Interceptor. A wrong password asks again (up to 3 times)
+            // instead of surfacing sudo's localized error text.
+            let sudoAttempts = 0;
+            while (res.status === 401 && result.requires_password && Api.onSudoRequired && sudoAttempts < 3) {
+                const password = await Api.onSudoRequired({ incorrect: Boolean(result.incorrect_password) });
                 if (password === null) {
-                    return { success: false, error: "Authentication cancelled." };
+                    return { success: false, cancelled: true, error: "Authentication cancelled." };
                 }
-                
-                // Retry with password
-                const newData = { ...data, sudo_password: password };
-                res = await doFetch(newData);
+                sudoAttempts += 1;
+                res = await doFetch({ ...data, sudo_password: password });
                 result = await res.json();
+            }
+            if (res.status === 401 && result.requires_password && !result.error) {
+                result = { ...result, error: "Incorrect password." };
             }
 
             // A 401 that is not a password prompt means the token itself was
