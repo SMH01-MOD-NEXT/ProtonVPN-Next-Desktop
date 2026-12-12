@@ -1,0 +1,281 @@
+/* 1:1 with Android NetShieldSettingsScreen.kt and NetShieldFiltersSection.kt: gradient hero,
+   liquid glass cards (radius 20, alpha 0.4), level rows with trailing radios, info note. */
+.pn-netshield__top {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--pn-brand-norm-rgb), 0.25),
+    rgba(var(--pn-background-norm-rgb), 0.1),
+    var(--pn-background-norm)
+  );
+}
+
+.pn-netshield__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 24px;
+}
+
+.pn-netshield__hero-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  margin: 16px 0 24px;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.15);
+}
+
+.pn-netshield__title {
+  margin: 0;
+  padding: 0 16px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pn-netshield__description {
+  margin: 8px 0 0;
+  padding: 0 32px;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+.pn-netshield__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 16px 32px;
+}
+
+.pn-netshield__section {
+  margin-bottom: -8px;
+  padding: 0 8px;
+  color: var(--pn-text-weak);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.pn-netshield__card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pn-netshield__card--padded {
+  gap: 16px;
+  padding: 20px;
+}
+
+.pn-netshield__card-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 20px 12px;
+}
+
+.pn-netshield__divider {
+  height: 1px;
+  margin: 0 20px;
+  background: color-mix(in srgb, var(--pn-separator-norm) 50%, transparent);
+}
+
+.pn-netshield__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  overflow: hidden;
+  outline: none;
+}
+
+.pn-netshield__row--selected {
+  background: rgba(var(--pn-brand-norm-rgb), 0.1);
+}
+
+.pn-netshield__row--bordered {
+  border-top: 1px solid color-mix(in srgb, var(--pn-separator-norm) 20%, transparent);
+}
+
+.pn-netshield__row[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.pn-netshield__row:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pn-brand-norm);
+}
+
+.pn-netshield__row-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pn-netshield__row-title {
+  color: var(--pn-text-norm);
+  font-weight: 500;
+}
+
+.pn-netshield__muted {
+  color: var(--pn-text-weak);
+}
+
+.pn-netshield__text {
+  margin: 0;
+}
+
+.pn-netshield__ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pn-netshield__header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pn-netshield__header-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.12);
+}
+
+.pn-netshield__header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pn-netshield__header-title {
+  color: var(--pn-text-norm);
+}
+
+.pn-netshield__error {
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--pn-notification-error) 10%, transparent);
+  color: var(--pn-notification-error);
+  overflow-wrap: anywhere;
+}
+
+.pn-netshield__primary {
+  width: 100%;
+  min-height: 54px;
+}
+
+.pn-netshield__button-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pn-netshield__button-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.pn-netshield__button-icon--spinning {
+  animation: pn-netshield-spin 1s linear infinite;
+}
+
+@keyframes pn-netshield-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pn-netshield__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pn-netshield__actions--footer {
+  padding: 12px 20px 20px;
+  border-top: 1px solid color-mix(in srgb, var(--pn-separator-norm) 20%, transparent);
+}
+
+.pn-netshield__action {
+  flex: 1 1 160px;
+  min-height: 48px;
+}
+
+.pn-netshield__textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 16px;
+  border: 1px solid var(--pn-brand-norm);
+  border-radius: 12px;
+  outline: none;
+  background: transparent;
+  color: var(--pn-text-norm);
+  font-family: inherit;
+  caret-color: var(--pn-brand-norm);
+  resize: vertical;
+}
+
+.pn-netshield__textarea:focus {
+  padding: 11px 15px;
+  border-width: 2px;
+}
+
+.pn-netshield__textarea::placeholder {
+  color: var(--pn-text-weak);
+}
+
+.pn-netshield__textarea:disabled {
+  opacity: 0.6;
+}
+
+.pn-netshield__file {
+  display: none;
+}
+
+.pn-netshield__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(var(--pn-brand-norm-rgb), 0.09);
+  color: var(--pn-text-weak);
+}
+
+.pn-netshield__note > svg {
+  flex: none;
+}
+
+.pn-netshield__dialog-field {
+  margin-top: 8px;
+}
+
+.pn-netshield__dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.pn-netshield__dialog-reset {
+  margin-right: auto;
+}

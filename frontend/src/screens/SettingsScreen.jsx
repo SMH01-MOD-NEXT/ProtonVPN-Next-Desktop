@@ -99,7 +99,8 @@ export default function SettingsScreen() {
   const otaOptions = OTA_FREQUENCIES.map((id) => ({ id, title: t('ota_freq_' + id) }));
 
   const splitTunneling = isOn('split_tunneling');
-  const netShield = isOn('netshield_enabled');
+  // The CLI reports the live NetShield state in /api/status; the setting is the offline fallback.
+  const netShield = status?.netshield ? Boolean(status.netshield.enabled) : isOn('netshield_enabled');
   const port = settings.vpn_port && settings.vpn_port !== '0' ? settings.vpn_port : t('settings_port_auto');
   const dns = (settings.custom_dns || '').trim() || t('settings_custom_dns_default');
   const loadMode = LOAD_MODES.includes(settings.server_load_display_mode) ? settings.server_load_display_mode : 'all';
@@ -120,7 +121,7 @@ export default function SettingsScreen() {
         subtitle={onOff(netShield)}
         image={netShield ? netShieldOn : netShieldOff}
         isActive={netShield}
-        onClick={() => setFlag('netshield_enabled')(!netShield)}
+        onClick={() => navigate('/settings/netshield')}
       />
     </div>
   );
