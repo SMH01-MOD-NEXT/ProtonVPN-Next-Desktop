@@ -9,6 +9,11 @@ CLI_DIST   := $(CLI_REPO)/dist/pvpn-next-linux
 CLI_DIST_W := $(CLI_REPO)/dist/pvpn-next-windows.exe
 RESOURCES  := electron/resources
 
+# The dev CLI runs from source and expects the engine next to it; without it
+# connect cannot start. Rebuilt whenever the Throne engine sources change.
+ENGINE_DEV := $(CLI_REPO)/engine/pvpn-engine
+ENGINE_SRC := $(wildcard $(CLI_REPO)/engine/throne/*.go)
+
 # Same image the CI pipeline uses for build:windows-gui. Packaging for Windows
 # needs wine (electron-builder signs elevate.exe and runs NSIS through it), so
 # the step runs in Docker instead of requiring wine on the host.
@@ -24,13 +29,17 @@ HOST_GID := $(shell id -g)
 #        Electron will auto-locate the CLI from the sibling repo.
 #        Just make sure npm run build has been done in frontend/ first.
 # ─────────────────────────────────────────────────────────────────────────────
-dev:
+dev: $(ENGINE_DEV)
 	@echo "Cleaning frontend cache and old builds..."
 	rm -rf frontend/dist electron/frontend/dist frontend/node_modules/.vite
 	@echo "Building Vite frontend..."
 	cd frontend && npm install && npm run build
 	@echo "Starting Electron in dev mode..."
 	cd electron && npm install && npm start
+
+$(ENGINE_DEV): $(ENGINE_SRC)
+	@echo "Building the Throne engine for dev..."
+	cd $(CLI_REPO) && scripts/engine-go.sh build engine/pvpn-engine
 
 # ─────────────────────────────────────────────────────────────────────────────
 # build-linux — full production AppImage
