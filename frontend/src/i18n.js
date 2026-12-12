@@ -1,5 +1,6 @@
 const translations = {
     "en": {
+        "settings_sentry_metrics_desc": "Track application health with numeric data like counters and gauges",
         "error_unknown": "Unknown error",
         "ip_rotation_title": "IP rotation",
         "ip_rotation_settings_subtitle": "Change the VPN server and public IP automatically.",
@@ -530,6 +531,7 @@ const translations = {
         "crash_logs_unavailable": "Could not connect to the API to fetch logs.\nCheck if the backend process is running."
     },
     "ru": {
+        "settings_sentry_metrics_desc": "Отслеживание состояния приложения с помощью числовых данных (счетчики, шкалы)",
         "error_unknown": "Неизвестная ошибка",
         "ip_rotation_title": "Ротация IP",
         "ip_rotation_settings_subtitle": "Автоматическая смена VPN-сервера и публичного IP.",
@@ -1060,6 +1062,7 @@ const translations = {
         "crash_logs_unavailable": "Не удалось подключиться к API для получения логов.\nПроверьте, запущен ли процесс бэкенда."
     },
     "be": {
+        "settings_sentry_metrics_desc": "Адсочванне стану праграмы з дапамогай лікавых даных (лічыльнікі, шкалы)",
         "error_unknown": "Невядомая памылка",
         "ip_rotation_title": "Ратацыя IP",
         "ip_rotation_settings_subtitle": "Аўтаматычная змена VPN-сервера і публічнага IP.",
@@ -1510,6 +1513,7 @@ const translations = {
         "btn_skip": "Прапусціць"
     },
     "uk": {
+        "settings_sentry_metrics_desc": "Відстеження стану додатка за допомогою числових даних (лічильники, шкали)",
         "error_unknown": "Невідома помилка",
         "ip_rotation_title": "Ротація IP",
         "ip_rotation_settings_subtitle": "Автоматична зміна VPN-сервера та публічної IP-адреси.",
@@ -1959,6 +1963,7 @@ const translations = {
         "btn_skip": "Пропустити"
     },
     "fa": {
+        "settings_sentry_metrics_desc": "ردیابی سلامت برنامه با داده‌های عددی مانند شمارنده‌ها و سنجه‌ها",
         "error_unknown": "خطای ناشناخته",
         "ip_rotation_title": "چرخش IP",
         "ip_rotation_settings_subtitle": "تغییر خودکار سرور VPN و IP عمومی.",
@@ -2408,6 +2413,7 @@ const translations = {
         "btn_skip": "رد کردن"
     },
     "kk": {
+        "settings_sentry_metrics_desc": "Қолданбаның жағдайын есептегіштер сияқты сандық деректермен қадағалау",
         "error_unknown": "Белгісіз қате",
         "ip_rotation_title": "IP ротациясы",
         "ip_rotation_settings_subtitle": "VPN сервері мен жалпыға ортақ IP мекенжайын автоматты түрде өзгерту.",
@@ -2836,6 +2842,7 @@ const translations = {
         "btn_skip": "Өткізіп жіберу"
     },
     "zh": {
+        "settings_sentry_metrics_desc": "通过计数器和仪表等数值数据跟踪应用健康状况",
         "error_unknown": "未知错误",
         "ip_rotation_title": "IP 轮换",
         "ip_rotation_settings_subtitle": "自动更换 VPN 服务器和公网 IP。",

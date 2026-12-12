@@ -14,6 +14,7 @@ import SettingsScreen from './screens/SettingsScreen';
 import DnsSettingsScreen from './screens/settings/DnsSettingsScreen';
 import { SettingsPortScreen, SettingsProtocolScreen } from './screens/settings/GlobalSettingsScreens';
 import ThemeSelectionScreen from './screens/settings/ThemeSelectionScreen';
+import ServerLoadDisplayModeScreen from './screens/settings/ServerLoadDisplayModeScreen';
 import ObfuscationSettingsScreen from './screens/settings/ObfuscationSettingsScreen';
 import StatusScreen from './screens/settings/StatusScreen';
 import ConnectionVerificationSettingsScreen from './screens/settings/ConnectionVerificationSettingsScreen';
@@ -69,6 +70,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/status" element={loggedIn ? <StatusScreen /> : <Navigate to="/" />} />
               <Route path="/settings/port" element={loggedIn ? <SettingsPortScreen /> : <Navigate to="/" />} />
               <Route path="/settings/theme" element={loggedIn ? <ThemeSelectionScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/load-mode" element={loggedIn ? <ServerLoadDisplayModeScreen /> : <Navigate to="/" />} />
               <Route path="/settings/verification" element={loggedIn ? <ConnectionVerificationSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/cert" element={loggedIn ? <CertSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/about" element={loggedIn ? <AboutAppScreen /> : <Navigate to="/" />} />

@@ -1,0 +1,101 @@
+/* ServerLoadDisplayModeScreen.kt. The scroll column, gradient and contentModifier come from SelectionScreens.css. */
+
+.pn-load-mode-screen__header {
+  align-self: stretch;
+}
+
+/* Box(contentModifier.padding(vertical = 32)) { 120dp circle, brandNorm 15%, ChartLine 64dp }, then the
+   headlineSmall bold title (padding horizontal 16), Spacer(12), the bodyMedium description (padding horizontal 32)
+   and Spacer(32). */
+.pn-load-mode-screen__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 32px;
+}
+
+.pn-load-mode-screen__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  margin: 32px 0;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.15);
+}
+
+.pn-load-mode-screen__title {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0 16px;
+  color: var(--pn-text-norm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.pn-load-mode-screen__description {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 0 32px;
+  color: var(--pn-text-weak);
+  text-align: center;
+}
+
+/* LoadModePreviewCard: contentModifier.padding(horizontal = 16, vertical = 8), then a clickable Column. */
+.pn-load-mode-slot {
+  padding: 8px 16px;
+}
+
+.pn-load-mode-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+
+.pn-load-mode-card:focus-visible {
+  outline: 2px solid var(--pn-brand-norm);
+  outline-offset: 2px;
+}
+
+.pn-load-mode-card__preview {
+  position: relative;
+  width: 100%;
+  border-radius: 24px;
+}
+
+/* border(3.dp, brandNorm, RoundedCornerShape(24.dp)) is drawn inside the bounds, over the card. */
+.pn-load-mode-card__preview--selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--pn-brand-norm);
+  border-radius: 24px;
+  pointer-events: none;
+}
+
+/* Box(padding(12).align(TopEnd).background(brandNorm, CircleShape).padding(4)) { CheckmarkCircle 16dp white }. */
+.pn-load-mode-card__badge {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--pn-brand-norm);
+}
+
+.pn-load-mode-card__name {
+  margin-top: 8px;
+  color: var(--pn-text-norm);
+}
+
+.pn-load-mode-card__name--selected {
+  color: var(--pn-brand-norm);
+  font-weight: 700;
+}

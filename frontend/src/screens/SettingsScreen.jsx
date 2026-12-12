@@ -52,7 +52,7 @@ export default function SettingsScreen() {
   const navigate = useNavigate();
   const isTablet = useIsTablet();
   const { currentTheme } = useTheme();
-  const { status, refreshStatus } = useData();
+  const { status, refreshStatus, patchSettings } = useData();
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [dialog, setDialog] = useState(null);
   const bypassStrategy = status?.bypass || '0';
@@ -78,7 +78,9 @@ export default function SettingsScreen() {
     if (!result || result.success === false) {
       setSettings((prev) => ({ ...prev, [key]: previous }));
       if (result?.error) showToast(result.error);
+      return;
     }
+    patchSettings({ [key]: value });
   };
 
   const setFlag = (key) => (checked) => updateSetting(key, checked ? 'true' : 'false');
@@ -107,7 +109,6 @@ export default function SettingsScreen() {
     { id: '2', title: t('api_bypass_strategy_netlify'), desc: t('api_bypass_strategy_netlify_desc') },
     { id: '3', title: t('api_bypass_strategy_deno'), desc: t('api_bypass_strategy_deno_desc') },
   ];
-  const loadModeOptions = LOAD_MODES.map((id) => ({ id, title: t('load_mode_' + id) }));
   const otaOptions = OTA_FREQUENCIES.map((id) => ({ id, title: t('ota_freq_' + id) }));
 
   const splitTunneling = isOn('split_tunneling');
@@ -188,7 +189,7 @@ export default function SettingsScreen() {
         icon="ChartLine"
         title={t('settings_load_display_mode')}
         subtitle={t('load_mode_' + loadMode)}
-        onClick={() => setDialog('loadMode')}
+        onClick={() => navigate('/settings/load-mode')}
       />
     </SettingsCategory>
   );
@@ -324,17 +325,6 @@ export default function SettingsScreen() {
         selectedId={bypassStrategy}
         onDismiss={() => setDialog(null)}
         onSelect={selectBypass}
-      />
-      <RadioSelectionDialog
-        isOpen={dialog === 'loadMode'}
-        title={t('settings_load_display_mode')}
-        options={loadModeOptions}
-        selectedId={loadMode}
-        onDismiss={() => setDialog(null)}
-        onSelect={(id) => {
-          setDialog(null);
-          updateSetting('server_load_display_mode', id);
-        }}
       />
       <RadioSelectionDialog
         isOpen={dialog === 'ota'}
