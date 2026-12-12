@@ -5,6 +5,7 @@ import { NavigationHeader } from '../../components/CommonHeader';
 import { Spring, spring, tween } from '../../theme/motion';
 import { t } from '../../i18n.js';
 import { CityCard, ServerItemCard } from './CountryCards';
+import { useData } from '../../context/dataContext';
 
 // Port of CountriesBottomSheet.kt: a ModalBottomSheet (backgroundNorm container, iconWeak drag
 // handle) whose AnimatedContent switches between the Cities and Servers pages.
@@ -41,6 +42,7 @@ function SizeTransform({ children }) {
 }
 
 function CitiesPage({ content, onBack, isCityConnected, onCityClick, onCityMore }) {
+  const { loadDisplayMode } = useData();
   return (
     <>
       <NavigationHeader title={content.countryName} onBack={onBack} style={{ paddingLeft: 24, paddingRight: 24 }} />
@@ -48,6 +50,7 @@ function CitiesPage({ content, onBack, isCityConnected, onCityClick, onCityMore 
         {content.cities.map((city) => (
           <CityCard
             key={city.name}
+            loadDisplayMode={loadDisplayMode}
             city={city}
             isConnected={isCityConnected(content.countryCode, city)}
             onClick={() => onCityClick(content.countryCode, city)}
@@ -60,6 +63,7 @@ function CitiesPage({ content, onBack, isCityConnected, onCityClick, onCityMore 
 }
 
 function ServersPage({ content, onBack, isServerConnected, onServerClick }) {
+  const { loadDisplayMode } = useData();
   return (
     <>
       <NavigationHeader
@@ -71,6 +75,7 @@ function ServersPage({ content, onBack, isServerConnected, onServerClick }) {
         {content.servers.map((server) => (
           <ServerItemCard
             key={server.id ?? server.name}
+            loadDisplayMode={loadDisplayMode}
             server={server}
             isConnected={isServerConnected(server)}
             onClick={() => onServerClick(server)}

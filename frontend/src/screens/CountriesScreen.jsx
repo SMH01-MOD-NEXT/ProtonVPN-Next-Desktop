@@ -45,7 +45,7 @@ function citiesOf(servers) {
 
 export default function CountriesScreen() {
   const navigate = useNavigate();
-  const { servers, vpnStatus, status, isServersLoading, refreshServers } = useData();
+  const { servers, vpnStatus, status, isServersLoading, refreshServers, loadDisplayMode } = useData();
   const [sheetNav, setSheetNav] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -145,6 +145,7 @@ export default function CountriesScreen() {
         {countries.map((country) => (
           <CountryCard
             key={country.code}
+            loadDisplayMode={loadDisplayMode}
             countryCode={country.code}
             countryName={country.name}
             averageLoad={country.averageLoad}
