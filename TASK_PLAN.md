@@ -6,7 +6,7 @@ Scope: UI only (Electron + React). No VPN logic changes.
 ## Phase 1 — Foundation
 - [x] Theme tokens 1:1 with `ProtonNextTheme.kt` (`ProtonColors` for all 13 themes, incl. light Surfshark/Nord)
 - [x] Proton icon set generated 1:1 from Android vector drawables (`res/drawable/ic_proton_*.xml`)
-- [x] Default window = standard phone size (412x915 dp, Pixel reference), resizable, clamped to work area
+- [x] Default window = phone width 412 dp x 768 px (was 412x915: too tall on desktop), resizable, clamped to work area
 - [x] Adaptive device type 1:1 with `AdaptiveUtils.kt` (WindowWidthSizeClass.Expanded >= 840dp => Tablet)
 - [x] `liquidGlass` modifier port (`LiquidGlass.kt`) as a reusable style helper
 - [x] Material3 type scale + Roboto (default) and Nothing fonts, Compose tween/spring curves (`theme/motion.js`)
@@ -48,3 +48,14 @@ Scope: UI only (Electron + React). No VPN logic changes.
 - [x] Visual check of phone and tablet breakpoints (Dashboard OK: 412x915 single column + bottom bar, 1280x800 two columns + tablet bar; Countries OK: list, cities sheet, servers sheet; Phase 4 screens checked at 412x915 and 1280x800 with an offscreen Electron capture against a mocked API and against a real `api-server`)
 - [x] Atomic Conventional Commits
 - [ ] Manual check on the device by the user: login with a real account (2FA), sudo prompt on connect, split tunneling edits on a live connection
+
+## Phase 6 — Default window size
+- [x] Rendered the phone dashboard offscreen at 412 x 915 / 840 / 780 / 768 / 740 / 700 / 660 and 400x720, measured card, main button and bottom bar
+  - Card starts at 55% of height (min 400), so it clears the bar with a 16 dp gap only from h >= 764 (0.55h + 234 + 16 <= h - 94)
+  - 915: 104 px empty band above the bar; 740: button touches the bar; <= 700: card is under the bar
+- [x] Default 412x768 (about 9:16.8): card bottom 656, bar top 674. Countries, Profiles and Settings scroll as before
+
+## Gap audit vs Android (no backend in the CLI API, not ported)
+- NetShield, IP lookup, IP rotation, server scan, WARP, AI assistant, ByeDPI test, backup, debug, error reporting, server load display mode, captcha
+- Country spoofing: the API stores `spoof_country`, but nothing in the CLI uses it, so a screen would be a no-op switch
+
