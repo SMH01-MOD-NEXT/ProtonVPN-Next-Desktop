@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Api, API_TOKEN, API_BASE } from '../utils/Api';
 import { DataContext } from './dataContext';
+import { toLoadDisplayMode } from '../utils/serverLoad';
 
 export const DataProvider = ({ children }) => {
     const [status, setStatus] = useState(null);
@@ -13,6 +14,8 @@ export const DataProvider = ({ children }) => {
     // Whether the event stream is currently carrying updates. While it is, the
     // dashboard needs no polling at all; see the two effects below.
     const [streamLive, setStreamLive] = useState(false);
+    // Persisted CLI settings that change how shared screens render (e.g. the server load display mode).
+    const [settings, setSettings] = useState({});
 
     // Initial Status Check
     const refreshStatus = useCallback(async () => {
@@ -30,6 +33,22 @@ export const DataProvider = ({ children }) => {
             // Don't clear status here to avoid sudden logout redirect
             return null;
         }
+    }, []);
+
+    const refreshSettings = useCallback(async () => {
+        try {
+            const data = await Api.get('/api/settings');
+            if (data?.success && data.settings) setSettings(data.settings);
+            return data;
+        } catch (err) {
+            console.error("Failed to fetch settings:", err);
+            return null;
+        }
+    }, []);
+
+    // Local merge after a successful POST /api/settings, so other screens see the change at once.
+    const patchSettings = useCallback((partial) => {
+        setSettings(prev => ({ ...prev, ...partial }));
     }, []);
 
     // Servers fetching
@@ -113,6 +132,10 @@ export const DataProvider = ({ children }) => {
         init();
     }, [refreshStatus, refreshServers, refreshRecentServers]);
 
+    useEffect(() => {
+        if (status?.logged_in) refreshSettings();
+    }, [status?.logged_in, refreshSettings]);
+
     // SSE for real-time events
     useEffect(() => {
         if (!status?.logged_in || error) return;
@@ -194,7 +217,11 @@ export const DataProvider = ({ children }) => {
         refreshStatus,
         refreshServers,
         refreshRecentServers,
-        setStatus
+        setStatus,
+        settings,
+        refreshSettings,
+        patchSettings,
+        loadDisplayMode: toLoadDisplayMode(settings.server_load_display_mode)
     };
 
     return (

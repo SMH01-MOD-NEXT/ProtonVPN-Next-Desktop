@@ -1,12 +1,18 @@
 // Load helpers shared by LoadIndicator and LoadProgressBar (ServerComponents.kt).
 
-/** ServerLoadDisplayMode from the Android settings. The desktop backend has no such setting, so ALL is used. */
+/** ServerLoadDisplayMode from the Android settings, stored by the CLI as `server_load_display_mode`. */
 export const ServerLoadDisplayMode = Object.freeze({
   ALL: 'ALL',
   PERCENT: 'PERCENT',
   LINE: 'LINE',
   HIDDEN: 'HIDDEN',
 });
+
+/** Maps the stored setting ("all" | "line" | "percent" | "hidden") to a display mode; anything else is ALL. */
+export function toLoadDisplayMode(value) {
+  const key = String(value ?? '').toUpperCase();
+  return Object.hasOwn(ServerLoadDisplayMode, key) ? ServerLoadDisplayMode[key] : ServerLoadDisplayMode.ALL;
+}
 
 /** Load colour thresholds from LoadIndicator: < 40 success, < 70 warning, otherwise error. */
 export function loadColor(load) {
