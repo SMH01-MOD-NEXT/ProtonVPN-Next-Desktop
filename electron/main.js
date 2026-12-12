@@ -310,9 +310,13 @@ function windowIcon() {
   return fs.existsSync(iconPath) ? iconPath : undefined;
 }
 
-// Standard phone viewport (412x915 dp, Pixel 7/8 class). Widening the window to >= 840px
-// switches the UI to the tablet layout, like WindowWidthSizeClass.Expanded on Android.
-const PHONE_WINDOW = { width: 412, height: 915, minWidth: 360, minHeight: 640 };
+// Phone-width window (412 dp, Pixel class) with a desktop-friendly height. The phone dashboard
+// starts its scroll content at 55% of the height, so the connection card plus a 16 dp gap clears
+// the floating bottom bar from ~764 px: 0.55h + 234 (card) + 16 <= h - 94 (bar + margin).
+// 768 is the smallest round height that fits it without the empty band a 915 px window leaves.
+// Widening the window to >= 840px switches the UI to the tablet layout, like
+// WindowWidthSizeClass.Expanded on Android.
+const PHONE_WINDOW = { width: 412, height: 768, minWidth: 360, minHeight: 640 };
 
 let splashWindow = null;
 
