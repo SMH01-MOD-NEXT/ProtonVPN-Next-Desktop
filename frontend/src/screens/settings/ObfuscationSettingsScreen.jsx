@@ -16,14 +16,15 @@ import { Api } from '../../utils/Api';
 import { builtInAwgParams } from '../../utils/awgPresets';
 import { STANDARD_AWG_CONFIG, isBuiltInAwgConfig, parseAwg, serializeAwg } from '../../utils/profileEditor';
 import { showToast } from '../../utils/toast';
+import ProxyChainEditor from './ProxyChainEditor';
 import { AlertDialog } from './SettingsDialogs';
 import './ObfuscationSettingsScreen.css';
 
 // Port of ObfuscationSettingsScreen.kt on top of the desktop AWG config store (/api/awg) and the
 // obfuscation_enabled / obfuscation_config settings that the connection reads.
 // Desktop differences:
-// - Protection method offers Off and AWG only: the backend has no proxy chain, so that option and its editor
-//   are not ported. The mimicry (header protection, content padding) and timing sections are not ported either,
+// - The proxy chain option stores its hops and state through /api/settings/proxy-chain (see ProxyChainEditor.jsx).
+//   The mimicry (header protection, content padding) and timing sections are not ported,
 //   because the desktop AmneziaWG engine only takes Jc/Jmin/Jmax, S1-S4, H1-H4 and I1-I5.
 // - Android edits a live parameter set that the selected profile is saved from. The desktop connection reads the
 //   selected config itself, so edits of a custom config are written to it (debounced like Android's 400ms text
@@ -33,6 +34,7 @@ import './ObfuscationSettingsScreen.css';
 // - "Regenerate Identification" asks the backend for a fresh QUIC I1 instead of picking from Android's fixed list.
 
 const TEXT_DEBOUNCE_MS = 400;
+const CHAIN_ENDPOINT = '/api/settings/proxy-chain';
 const JUNK_PRESETS = [
   { level: 0, label: 'obfuscation_junk_low', jc: '3', jmin: '1', jmax: '3' },
   { level: 1, label: 'obfuscation_junk_medium', jc: '10', jmin: '50', jmax: '100' },
@@ -202,7 +204,25 @@ export default function ObfuscationSettingsScreen() {
   const [showConfigDropdown, setShowConfigDropdown] = useState(false);
   const [showDomainDialog, setShowDomainDialog] = useState(false);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [chainEnabled, setChainEnabled] = useState(false);
+  const [chainHops, setChainHops] = useState([]);
   const persistTimer = useRef(null);
+
+  // ProtectionMode.OFF / AWG / PROXY_CHAIN; the chain wins like Android's proxyChainEnabled.
+  let protectionMode = 'off';
+  if (chainEnabled) protectionMode = 'chain';
+  else if (enabled) protectionMode = 'awg';
+
+  const applyChain = useCallback((state) => {
+    if (!state) return;
+    setChainEnabled(Boolean(state.enabled));
+    setChainHops(Array.isArray(state.hops) ? state.hops : []);
+  }, []);
+
+  const loadChain = useCallback(async () => {
+    const result = await Api.get(CHAIN_ENDPOINT).catch(() => null);
+    if (result?.success) applyChain(result.proxy_chain);
+  }, [applyChain]);
 
   const load = useCallback(async () => {
     const [settingsData, awgData] = await Promise.all([
@@ -226,8 +246,9 @@ export default function ObfuscationSettingsScreen() {
 
   useEffect(() => {
     load();
+    loadChain();
     return () => clearTimeout(persistTimer.current);
-  }, [load]);
+  }, [load, loadChain]);
 
   const isReadOnly = isBuiltInAwgConfig(selectedName);
 
@@ -263,10 +284,34 @@ export default function ObfuscationSettingsScreen() {
     persist(next, junkLevel, true);
   };
 
-  const selectProtectionMode = (awg) => {
-    if (awg === enabled) return;
-    setEnabled(awg);
-    saveSettings({ obfuscation_enabled: awg ? 'true' : 'false' });
+  const saveChain = async (patch) => {
+    const result = await Api.post(CHAIN_ENDPOINT, patch).catch(() => null);
+    if (result?.success) {
+      applyChain(result.proxy_chain);
+      return;
+    }
+    showToast(result?.error || t('proxy_chain_save_failed'));
+    loadChain();
+  };
+
+  // setConnectionProtectionMode: the proxy chain and AWG obfuscation exclude each other.
+  const selectProtectionMode = (mode) => {
+    if (mode === protectionMode) return;
+    const awg = mode === 'awg';
+    const chain = mode === 'chain';
+    if (awg !== enabled) {
+      setEnabled(awg);
+      saveSettings({ obfuscation_enabled: awg ? 'true' : 'false' });
+    }
+    if (chain !== chainEnabled) {
+      setChainEnabled(chain);
+      saveChain({ enabled: chain });
+    }
+  };
+
+  const updateChainHops = (hops) => {
+    setChainHops(hops);
+    saveChain({ hops });
   };
 
   const selectProfile = (name) => {
@@ -311,7 +356,7 @@ export default function ObfuscationSettingsScreen() {
     }
   };
 
-  const isAwg = enabled;
+  const isAwg = protectionMode === 'awg';
   // listOf(standardProfile) + uiState.customObfuscationProfiles
   const customConfigs = configs.filter((config) => !isBuiltInAwgConfig(config.name));
   const knownSelected = customConfigs.some((config) => config.name === selectedName);
@@ -352,21 +397,36 @@ export default function ObfuscationSettingsScreen() {
             <ProtectionModeOption
               title={t('obfuscation_mode_off')}
               description={t('obfuscation_mode_off_desc')}
-              selected={!isAwg}
-              onClick={() => selectProtectionMode(false)}
+              selected={protectionMode === 'off'}
+              onClick={() => selectProtectionMode('off')}
             />
             <div className="pn-obfuscation__divider" />
             <ProtectionModeOption
               title={t('obfuscation_transport_awg')}
               description={t('obfuscation_mode_awg_desc')}
               selected={isAwg}
-              onClick={() => selectProtectionMode(true)}
+              onClick={() => selectProtectionMode('awg')}
+            />
+            <div className="pn-obfuscation__divider" />
+            <ProtectionModeOption
+              title={t('obfuscation_transport_proxy_chain')}
+              description={t('obfuscation_mode_proxy_desc')}
+              selected={protectionMode === 'chain'}
+              onClick={() => selectProtectionMode('chain')}
             />
           </SettingsCard>
         </div>
 
-        {item(!isAwg, <InfoCard text={t('obfuscation_off_info')} />, 'off-info')}
+        {item(protectionMode === 'off', <InfoCard text={t('obfuscation_off_info')} />, 'off-info')}
         {item(isAwg, <InfoCard text={t('obfuscation_info_desc')} />, 'awg-info')}
+
+        {item(protectionMode === 'chain', (
+          <div className="pn-obfuscation__column">
+            <CategoryHeader title={t('proxy_chain_setup_title')} />
+            <InfoCard text={t('proxy_chain_info')} />
+            <ProxyChainEditor hops={chainHops} onChange={updateChainHops} />
+          </div>
+        ), 'proxy-chain')}
 
         {item(isAwg, (
           <div className="pn-obfuscation__column">

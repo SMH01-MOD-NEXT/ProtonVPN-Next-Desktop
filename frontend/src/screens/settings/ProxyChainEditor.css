@@ -1,0 +1,223 @@
+/* ProxyChainEditor.kt: Column(spacedBy 12) of SettingsCard(tree nodes), OutlinedButton(shape 14), bodySmall hint. */
+.pn-proxy-chain {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.pn-proxy-chain__card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 8px;
+}
+
+.pn-proxy-chain__empty {
+  margin: 0;
+  padding: 12px 8px;
+  color: var(--pn-text-weak);
+}
+
+.pn-proxy-chain__node {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px;
+  border-radius: 14px;
+  cursor: grab;
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+
+.pn-proxy-chain__node:hover {
+  background: rgba(var(--pn-shade20-rgb), 0.35);
+}
+
+.pn-proxy-chain__node--dragging {
+  opacity: 0.6;
+  background: rgba(var(--pn-brand-norm-rgb), 0.12);
+  cursor: grabbing;
+}
+
+.pn-proxy-chain__node--proton {
+  cursor: default;
+}
+
+.pn-proxy-chain__node--proton:hover {
+  background: none;
+}
+
+/* Tree rail: numbered badge with a line down to the next node. */
+.pn-proxy-chain__rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 28px;
+  padding-top: 6px;
+}
+
+.pn-proxy-chain__badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(var(--pn-brand-norm-rgb), 0.16);
+  color: var(--pn-brand-norm);
+}
+
+.pn-proxy-chain__badge--proton {
+  background: var(--pn-brand-norm);
+}
+
+.pn-proxy-chain__badge--idle {
+  opacity: 0.7;
+}
+
+.pn-proxy-chain__line {
+  flex: 1;
+  width: 2px;
+  min-height: 12px;
+  margin-top: 4px;
+  margin-bottom: -10px;
+  border-radius: 1px;
+  background: rgba(var(--pn-brand-norm-rgb), 0.35);
+}
+
+.pn-proxy-chain__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.pn-proxy-chain__title {
+  overflow: hidden;
+  color: var(--pn-text-norm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pn-proxy-chain__title--error {
+  color: var(--pn-notification-error);
+}
+
+.pn-proxy-chain__subtitle {
+  overflow: hidden;
+  color: var(--pn-text-weak);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pn-proxy-chain__core {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: rgba(var(--pn-shade20-rgb), 0.6);
+  color: var(--pn-text-weak);
+}
+
+.pn-proxy-chain__warning {
+  color: var(--pn-notification-warning);
+}
+
+.pn-proxy-chain__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.pn-proxy-chain__add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.pn-proxy-chain__add:disabled {
+  opacity: 0.38;
+}
+
+.pn-proxy-chain__hint {
+  margin: 0;
+  padding: 0 8px;
+  color: var(--pn-text-weak);
+}
+
+/* Add dialog: bodySmall description, a multiline OutlinedTextField (minLines 4, shape 14) and its supporting text. */
+.pn-proxy-chain__dialog-desc {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--pn-text-weak);
+}
+
+.pn-proxy-chain__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pn-proxy-chain__field-label {
+  color: var(--pn-text-weak);
+}
+
+.pn-proxy-chain__textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: min(480px, 70vw);
+  min-height: 112px;
+  max-height: 40vh;
+  padding: 12px 14px;
+  border: 1px solid var(--pn-shade20);
+  border-radius: 14px;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  color: var(--pn-text-norm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.45;
+  caret-color: var(--pn-brand-norm);
+}
+
+.pn-proxy-chain__textarea:focus {
+  border-color: var(--pn-brand-norm);
+}
+
+.pn-proxy-chain__textarea--error,
+.pn-proxy-chain__textarea--error:focus {
+  border-color: var(--pn-notification-error);
+}
+
+.pn-proxy-chain__textarea::placeholder {
+  color: rgba(var(--pn-text-norm-rgb), 0.4);
+}
+
+.pn-proxy-chain__supporting {
+  min-height: 20px;
+  padding: 4px 14px 0;
+  overflow-wrap: anywhere;
+}
+
+.pn-proxy-chain__field-error {
+  color: var(--pn-notification-error);
+}
+
+.pn-proxy-chain__field-hint {
+  color: var(--pn-text-weak);
+}
+
+.pn-proxy-chain__field-ok {
+  color: var(--pn-notification-success, #1ea672);
+}
