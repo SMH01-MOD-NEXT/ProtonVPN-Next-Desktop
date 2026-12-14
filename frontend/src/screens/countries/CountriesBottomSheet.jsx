@@ -6,6 +6,7 @@ import { Spring, spring, tween } from '../../theme/motion';
 import { t } from '../../i18n.js';
 import { CityCard, ServerItemCard } from './CountryCards';
 import { useData } from '../../context/dataContext';
+import { cityBadgeKey } from '../../utils/useAvailabilityBadges';
 
 // Port of CountriesBottomSheet.kt: a ModalBottomSheet (backgroundNorm container, iconWeak drag
 // handle) whose AnimatedContent switches between the Cities and Servers pages.
@@ -41,7 +42,7 @@ function SizeTransform({ children }) {
   );
 }
 
-function CitiesPage({ content, onBack, isCityConnected, onCityClick, onCityMore }) {
+function CitiesPage({ content, badges, onBack, isCityConnected, onCityClick, onCityMore }) {
   const { loadDisplayMode } = useData();
   return (
     <>
@@ -52,6 +53,7 @@ function CitiesPage({ content, onBack, isCityConnected, onCityClick, onCityMore 
             key={city.name}
             loadDisplayMode={loadDisplayMode}
             city={city}
+            availability={badges?.cities?.[cityBadgeKey(content.countryCode, city.name)]}
             isConnected={isCityConnected(content.countryCode, city)}
             onClick={() => onCityClick(content.countryCode, city)}
             onMore={() => onCityMore(content.countryCode, city)}
@@ -62,7 +64,7 @@ function CitiesPage({ content, onBack, isCityConnected, onCityClick, onCityMore 
   );
 }
 
-function ServersPage({ content, onBack, isServerConnected, onServerClick }) {
+function ServersPage({ content, badges, onBack, isServerConnected, onServerClick }) {
   const { loadDisplayMode } = useData();
   return (
     <>
@@ -77,6 +79,7 @@ function ServersPage({ content, onBack, isServerConnected, onServerClick }) {
             key={server.id ?? server.name}
             loadDisplayMode={loadDisplayMode}
             server={server}
+            availability={badges?.servers?.[server.id]}
             isConnected={isServerConnected(server)}
             onClick={() => onServerClick(server)}
           />
@@ -92,6 +95,7 @@ function ServersPage({ content, onBack, isServerConnected, onServerClick }) {
  */
 export default function CountriesBottomSheet({
   content,
+  badges,
   onDismiss,
   onBackToCities,
   isCityConnected,
@@ -123,10 +127,11 @@ export default function CountriesBottomSheet({
                 transition={PAGE_TRANSITION}
               >
                 {content.type === 'servers' ? (
-                  <ServersPage content={content} onBack={onBackToCities} isServerConnected={isServerConnected} onServerClick={onServerClick} />
+                  <ServersPage content={content} badges={badges} onBack={onBackToCities} isServerConnected={isServerConnected} onServerClick={onServerClick} />
                 ) : (
                   <CitiesPage
                     content={content}
+                    badges={badges}
                     onBack={onDismiss}
                     isCityConnected={isCityConnected}
                     onCityClick={onCityClick}

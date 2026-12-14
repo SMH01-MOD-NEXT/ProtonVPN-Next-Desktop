@@ -11,6 +11,7 @@ import { averageLoad, fastestServer } from '../utils/serverLoad';
 import { Api } from '../utils/Api';
 import { t } from '../i18n.js';
 import { useData } from '../context/dataContext';
+import { useAvailabilityBadges } from '../utils/useAvailabilityBadges';
 import './countries/Countries.css';
 
 // Port of CountriesScreen.kt / CountriesListContent: one scrolling list on phones and tablets
@@ -46,6 +47,7 @@ function citiesOf(servers) {
 export default function CountriesScreen() {
   const navigate = useNavigate();
   const { servers, vpnStatus, status, isServersLoading, refreshServers, loadDisplayMode } = useData();
+  const badges = useAvailabilityBadges();
   const [sheetNav, setSheetNav] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
@@ -149,6 +151,7 @@ export default function CountriesScreen() {
             countryCode={country.code}
             countryName={country.name}
             averageLoad={country.averageLoad}
+            availability={badges.countries[country.code]}
             isConnected={isCountryConnected(country.code)}
             onClick={() => connect(fastestServer(country.servers))}
             onMore={() => setSheetNav({ type: 'cities', countryCode: country.code })}
@@ -171,6 +174,7 @@ export default function CountriesScreen() {
 
       <CountriesBottomSheet
         content={sheetContent}
+        badges={badges}
         onDismiss={() => setSheetNav(null)}
         onBackToCities={() => setSheetNav((nav) => (nav ? { type: 'cities', countryCode: nav.countryCode } : nav))}
         isCityConnected={isCityConnected}

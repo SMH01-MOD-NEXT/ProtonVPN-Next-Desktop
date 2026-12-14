@@ -308,23 +308,6 @@
   color: var(--pn-text-weak);
 }
 
-/* AvailabilityBadgeIcon: 20dp box, 18dp glyph or 10dp warning dot. */
-.pn-server-scan__badge {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-}
-
-.pn-server-scan__badge-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--pn-notification-warning);
-}
-
 /* ScanSlider: padding(16, 12); value brandNorm Bold. */
 .pn-server-scan__slider {
   display: flex;

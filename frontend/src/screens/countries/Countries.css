@@ -144,3 +144,8 @@
   gap: 12px;
   padding: 16px;
 }
+
+/* AvailabilityBadgeIcon(availability, Modifier.padding(end = 8.dp)) before the load indicator. */
+.pn-location-card__badge {
+  margin-right: 8px;
+}

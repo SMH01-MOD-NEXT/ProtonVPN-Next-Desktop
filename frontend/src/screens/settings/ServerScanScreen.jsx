@@ -11,6 +11,8 @@ import { RadioButton, Switch } from '../../components/selectionControls';
 import { OutlinedTextField } from '../../components/TextField';
 import { useData } from '../../context/dataContext';
 import { useIsTablet } from '../../context/deviceTypeContext';
+import AvailabilityBadgeIcon from '../../components/AvailabilityBadgeIcon';
+import { badgeForProbe } from '../../utils/useAvailabilityBadges';
 import { t } from '../../i18n.js';
 import { LIQUID_GLASS_CLASS, liquidGlass } from '../../theme/liquidGlass';
 import { Api } from '../../utils/Api';
@@ -230,23 +232,6 @@ function ScanCounters({ available, blocked, unknown }) {
 
 function SmallNote({ text }) {
   return <span className="pn-body-small pn-server-scan__note-text">{text}</span>;
-}
-
-/** AvailabilityBadgeIcon.kt for the badges a single probe result can produce. */
-function AvailabilityBadgeIcon({ availability }) {
-  let glyph;
-  let description;
-  if (availability === 'AVAILABLE') {
-    glyph = <ProtonIcon name="Checkmark" size={18} color="var(--pn-notification-success)" />;
-    description = t('server_scan_badge_available');
-  } else if (availability === 'BLOCKED') {
-    glyph = <ProtonIcon name="Cross" size={18} color="var(--pn-notification-error)" />;
-    description = t('server_scan_badge_blocked');
-  } else {
-    glyph = <span className="pn-server-scan__badge-dot" />;
-    description = t('server_scan_badge_unknown');
-  }
-  return <span className="pn-server-scan__badge" role="img" aria-label={description}>{glyph}</span>;
 }
 
 function LinearProgress({ progress }) {
@@ -627,7 +612,7 @@ export default function ServerScanScreen() {
               <div key={(result.physicalServerId || '') + ':' + index}>
                 {index > 0 && <ScanDivider />}
                 <div className="pn-server-scan__result-row">
-                  <AvailabilityBadgeIcon availability={result.availability} />
+                  <AvailabilityBadgeIcon badge={badgeForProbe(result.availability)} />
                   <span className="pn-server-scan__row-text pn-server-scan__row-text--leading-gap">
                     <span className="pn-body-large pn-server-scan__result-endpoint">{result.endpoint || result.physicalServerId}</span>
                     <span className="pn-body-small pn-server-scan__row-desc">{t('server_scan_detail_' + lower(result.detail))}</span>

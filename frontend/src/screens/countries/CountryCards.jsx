@@ -2,6 +2,7 @@ import FlagIcon from '../../components/FlagIcon';
 import ProtonIcon from '../../components/icons/ProtonIcon';
 import { IconButton } from '../../components/material';
 import { LoadIndicator, LoadProgressBar } from '../../components/LoadIndicator';
+import AvailabilityBadgeIcon from '../../components/AvailabilityBadgeIcon';
 import { ServerLoadDisplayMode } from '../../utils/serverLoad';
 import { LIQUID_GLASS_CLASS, liquidGlass } from '../../theme/liquidGlass';
 import { CountryUtils } from '../../utils/CountryUtils';
@@ -73,6 +74,7 @@ export function CountryCard({
   loadDisplayMode = ServerLoadDisplayMode.ALL,
   customTitle,
   customIcon,
+  availability,
   onClick,
   onMore,
 }) {
@@ -85,6 +87,7 @@ export function CountryCard({
           {isConnected && <ConnectedDot />}
         </span>
         <span className="pn-title-medium pn-location-card__title">{customTitle ?? countryName}</span>
+        <AvailabilityBadgeIcon badge={availability} className="pn-location-card__badge" />
         {showLoad && <LoadIndicator load={averageLoad} displayMode={loadDisplayMode} />}
         {onMore && <MoreButton onClick={onMore} />}
       </div>
@@ -93,7 +96,7 @@ export function CountryCard({
   );
 }
 
-export function CityCard({ city, isConnected = false, loadDisplayMode = ServerLoadDisplayMode.ALL, onClick, onMore }) {
+export function CityCard({ city, availability, isConnected = false, loadDisplayMode = ServerLoadDisplayMode.ALL, onClick, onMore }) {
   return (
     <GlassCard isConnected={isConnected} onClick={onClick}>
       <div className="pn-location-card__row">
@@ -102,6 +105,7 @@ export function CityCard({ city, isConnected = false, loadDisplayMode = ServerLo
           {isConnected && <ConnectedDot />}
         </span>
         <span className="pn-title-medium pn-location-card__title">{city.localizedName}</span>
+        <AvailabilityBadgeIcon badge={availability} className="pn-location-card__badge" />
         <LoadIndicator load={city.averageLoad} displayMode={loadDisplayMode} />
         <MoreButton onClick={onMore} />
       </div>
@@ -110,11 +114,12 @@ export function CityCard({ city, isConnected = false, loadDisplayMode = ServerLo
   );
 }
 
-export function ServerItemCard({ server, isConnected = false, loadDisplayMode = ServerLoadDisplayMode.ALL, onClick }) {
+export function ServerItemCard({ server, availability, isConnected = false, loadDisplayMode = ServerLoadDisplayMode.ALL, onClick }) {
   return (
     <GlassCard isConnected={isConnected} onClick={onClick}>
       <div className="pn-location-card__row pn-location-card__row--server">
         <span className="pn-title-medium pn-location-card__server-name">{server.name}</span>
+        <AvailabilityBadgeIcon badge={availability} className="pn-location-card__badge" />
         <LoadIndicator load={server.load} displayMode={loadDisplayMode} />
         {isConnected && <span className="pn-server-item-dot" aria-hidden="true" />}
       </div>
