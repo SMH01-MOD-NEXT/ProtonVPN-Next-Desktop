@@ -149,7 +149,7 @@ export default function SettingsScreen() {
         onCheckedChange={setFlag('reconnect_hint')}
       />
       <SettingRowWithIcon icon="ArrowsRotate" title={t('ip_rotation_title')} subtitle={t('ip_rotation_settings_subtitle')} enabled={false} onClick={() => {}} />
-      <SettingRowWithIcon icon="Magnifier" title={t('server_scan_title')} subtitle={t('server_scan_settings_subtitle')} enabled={false} onClick={() => {}} />
+      <SettingRowWithIcon icon="Magnifier" title={t('server_scan_title')} subtitle={t('server_scan_settings_subtitle')} onClick={() => navigate('/settings/server-scan')} />
       <SettingRowWithIcon icon="Cloud" title={t('settings_api_bypass')} subtitle={onOff(bypassOn)} onClick={() => navigate('/settings/api-bypass')} />
       <SettingRowWithIcon icon="ListNumbers" title={t('settings_port')} subtitle={port} onClick={() => navigate('/settings/port')} />
       <SettingRowWithIcon

@@ -19,6 +19,7 @@ import KillSwitchScreen from './screens/settings/KillSwitchScreen';
 import ApiBypassScreen from './screens/settings/ApiBypassScreen';
 import NetShieldScreen from './screens/settings/NetShieldScreen';
 import ObfuscationSettingsScreen from './screens/settings/ObfuscationSettingsScreen';
+import ServerScanScreen from './screens/settings/ServerScanScreen';
 import StatusScreen from './screens/settings/StatusScreen';
 import ConnectionVerificationSettingsScreen from './screens/settings/ConnectionVerificationSettingsScreen';
 import IpLookupSettingsScreen from './screens/settings/IpLookupSettingsScreen';
@@ -72,6 +73,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/dns" element={loggedIn ? <DnsSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/protocol" element={loggedIn ? <SettingsProtocolScreen /> : <Navigate to="/" />} />
               <Route path="/settings/obfuscation" element={loggedIn ? <ObfuscationSettingsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/server-scan" element={loggedIn ? <ServerScanScreen /> : <Navigate to="/" />} />
               <Route path="/settings/status" element={loggedIn ? <StatusScreen /> : <Navigate to="/" />} />
               <Route path="/settings/port" element={loggedIn ? <SettingsPortScreen /> : <Navigate to="/" />} />
               <Route path="/settings/theme" element={loggedIn ? <ThemeSelectionScreen /> : <Navigate to="/" />} />
