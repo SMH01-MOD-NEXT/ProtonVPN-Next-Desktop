@@ -9,6 +9,7 @@ import { useIsTablet } from '../context/deviceTypeContext';
 import { t } from '../i18n.js';
 import { Api } from '../utils/Api';
 import { showToast } from '../utils/toast';
+import { notifyConnectionConfigChanged } from '../utils/reconnectPrompt';
 import { themeName } from '../utils/themeNames';
 import splitTunnelingOn from '../assets/images/feature_splittunneling_on.png';
 import splitTunnelingOff from '../assets/images/feature_splittunneling_off.png';
@@ -41,6 +42,8 @@ const DEFAULT_SETTINGS = {
 
 // AmneziaWG is the protocol shown by Android as a fixed product name.
 const PROTOCOL_NAME = 'AmneziaWG';
+// Keys saved here that change the tunnel configuration (SettingsManager.editConnectionSetting).
+const CONNECTION_SETTING_KEYS = new Set(['allow_lan']);
 const LOAD_MODES = ['all', 'line', 'percent', 'hidden'];
 const OTA_FREQUENCIES = ['hourly', 'daily', 'weekly', 'monthly', 'disabled'];
 
@@ -81,6 +84,7 @@ export default function SettingsScreen() {
       return;
     }
     patchSettings({ [key]: value });
+    if (CONNECTION_SETTING_KEYS.has(key) && previous !== value) notifyConnectionConfigChanged();
   };
 
   const setFlag = (key) => (checked) => updateSetting(key, checked ? 'true' : 'false');

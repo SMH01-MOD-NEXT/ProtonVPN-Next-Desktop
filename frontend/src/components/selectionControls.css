@@ -119,3 +119,56 @@
   width: 24px;
   height: 24px;
 }
+
+/* M3 Checkbox (static variant): CheckboxDefaultPadding 2dp around the 20dp checkbox area. */
+.pn-checkbox {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+}
+
+.pn-checkbox__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--pn-checkbox-color);
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 100ms linear, border-color 100ms linear;
+}
+
+.pn-checkbox--checked .pn-checkbox__box {
+  background: var(--pn-checkbox-color);
+}
+
+.pn-checkbox__mark {
+  width: 18px;
+  height: 18px;
+  margin: -2px;
+  fill: none;
+  stroke: var(--pn-checkbox-mark);
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  transition: stroke-dashoffset 100ms linear;
+}
+
+.pn-checkbox--checked .pn-checkbox__mark {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-checkbox__box,
+  .pn-checkbox__mark {
+    transition: none;
+  }
+}

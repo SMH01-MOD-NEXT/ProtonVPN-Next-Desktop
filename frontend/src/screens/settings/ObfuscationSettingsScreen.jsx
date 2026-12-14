@@ -16,6 +16,7 @@ import { Api } from '../../utils/Api';
 import { builtInAwgParams } from '../../utils/awgPresets';
 import { STANDARD_AWG_CONFIG, isBuiltInAwgConfig, parseAwg, serializeAwg } from '../../utils/profileEditor';
 import { showToast } from '../../utils/toast';
+import { notifyConnectionConfigChanged } from '../../utils/reconnectPrompt';
 import ProxyChainEditor from './ProxyChainEditor';
 import { AlertDialog } from './SettingsDialogs';
 import './ObfuscationSettingsScreen.css';
@@ -257,12 +258,15 @@ export default function ObfuscationSettingsScreen() {
     if (!result?.success) {
       if (result?.error) showToast(result.error);
       load();
+      return;
     }
+    notifyConnectionConfigChanged();
   };
 
   const writeConfig = async (name, nextParams, nextJunkLevel) => {
     const result = await Api.post('/api/awg', { name, params: serializeAwg(nextParams), junk_level: nextJunkLevel }).catch(() => null);
     if (!result?.success && result?.error) showToast(result.error);
+    if (result?.success) notifyConnectionConfigChanged();
     return Boolean(result?.success);
   };
 
@@ -288,6 +292,7 @@ export default function ObfuscationSettingsScreen() {
     const result = await Api.post(CHAIN_ENDPOINT, patch).catch(() => null);
     if (result?.success) {
       applyChain(result.proxy_chain);
+      notifyConnectionConfigChanged();
       return;
     }
     showToast(result?.error || t('proxy_chain_save_failed'));

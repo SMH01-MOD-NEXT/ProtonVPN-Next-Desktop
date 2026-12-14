@@ -9,6 +9,7 @@ import { LIQUID_GLASS_CLASS, liquidGlass } from '../../theme/liquidGlass';
 import { Spring, springCss } from '../../theme/motion';
 import { Api } from '../../utils/Api';
 import { showToast } from '../../utils/toast';
+import { notifyConnectionConfigChanged } from '../../utils/reconnectPrompt';
 import { SelectionScaffold } from './SelectionScreens';
 import './DnsSettingsScreen.css';
 
@@ -73,6 +74,7 @@ export default function DnsSettingsScreen() {
   const saveDns = async (value) => {
     const result = await Api.post('/api/settings', { custom_dns: value }).catch(() => null);
     if (result?.success) {
+      notifyConnectionConfigChanged();
       onBack();
     } else if (result?.error) {
       showToast(result.error);

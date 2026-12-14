@@ -8,6 +8,7 @@ import { LIQUID_GLASS_CLASS, liquidGlass } from '../../theme/liquidGlass';
 import { t } from '../../i18n.js';
 import { Api } from '../../utils/Api';
 import { showToast } from '../../utils/toast';
+import { notifyConnectionConfigChanged } from '../../utils/reconnectPrompt';
 import { PortSelectionScreen, SelectionScaffold } from './SelectionScreens';
 import './GlobalSettingsScreens.css';
 
@@ -93,6 +94,7 @@ export function SettingsPortScreen() {
       if (result?.error) showToast(result.error);
       return;
     }
+    if (String(value) !== String(port)) notifyConnectionConfigChanged();
     back();
   };
 

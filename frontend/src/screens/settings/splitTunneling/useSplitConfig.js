@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Api } from '../../../utils/Api';
+import { notifyConnectionConfigChanged } from '../../../utils/reconnectPrompt';
 
 // Shared state of the split tunneling screens, bound to /api/settings/split. Only the changed field is sent:
 // the backend merges and validates it, so a stale list in one window cannot overwrite the stored one.
@@ -32,8 +33,12 @@ export function useSplitConfig() {
 
   const post = async (patch) => {
     const result = await Api.post('/api/settings/split', patch).catch(() => null);
-    if (result?.success) setConfig(fromPayload(result));
-    else await load();
+    if (result?.success) {
+      setConfig(fromPayload(result));
+      notifyConnectionConfigChanged();
+    } else {
+      await load();
+    }
     return result;
   };
 
@@ -50,7 +55,8 @@ export function useSplitConfig() {
   // The master switch lives in the settings store, which mirrors it onto the split configuration.
   const setEnabled = async (enabled) => {
     setConfig((prev) => ({ ...prev, enabled }));
-    await Api.post('/api/settings', { split_tunneling: enabled ? 'true' : 'false' }).catch(() => null);
+    const result = await Api.post('/api/settings', { split_tunneling: enabled ? 'true' : 'false' }).catch(() => null);
+    if (result?.success) notifyConnectionConfigChanged();
     await load();
   };
 

@@ -8,6 +8,7 @@ import { t } from '../../i18n.js';
 import { LIQUID_GLASS_CLASS, liquidGlass } from '../../theme/liquidGlass';
 import { Api } from '../../utils/Api';
 import { showToast } from '../../utils/toast';
+import { notifyConnectionConfigChanged } from '../../utils/reconnectPrompt';
 import { CustomFiltersSection, LevelRow, ListsCard, SourcesSection } from './NetShieldComponents';
 import './SelectionScreens.css';
 import './NetShieldScreen.css';
@@ -66,10 +67,14 @@ export default function NetShieldScreen() {
       return null;
     }
     if (result.netshield) setNetshield(result.netshield);
-    const messages = [];
-    if (successMessage) messages.push(successMessage(result));
-    if (result.reconnect_required) messages.push(t('netshield_reconnect_required'));
-    if (messages.length) showToast(messages.join(' · '));
+    if (successMessage) showToast(successMessage(result));
+    if (result.reconnect_required) notifyConnectionConfigChanged();
+    // Snippet: the former reconnect toast, replaced by ReconnectRequiredDialog. The toast style is kept
+    // for possible future use; restoring it means joining the messages again:
+    //   const messages = [];
+    //   if (successMessage) messages.push(successMessage(result));
+    //   if (result.reconnect_required) messages.push(t('netshield_reconnect_required'));
+    //   if (messages.length) showToast(messages.join(' · '));
     refreshStatus();
     return result;
   }, [refreshStatus]);

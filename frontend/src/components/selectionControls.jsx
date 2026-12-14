@@ -123,3 +123,37 @@ export function RadioButton({
     </button>
   );
 }
+
+/**
+ * M3 Checkbox with onCheckedChange = null: the parent row handles input, so there is no minimum
+ * touch target and no ripple. 18dp box with a 2dp stroke and 2dp corners inside the 2dp default
+ * padding; the checked box is filled with checkedColor and carries a checkmark in checkmarkColor.
+ * Colour changes animate over 100ms like CheckboxColors.
+ */
+export function Checkbox({
+  checked,
+  label,
+  checkedColor = 'var(--pn-brand-norm)',
+  uncheckedColor = 'var(--pn-text-weak)',
+  checkmarkColor = 'var(--pn-text-inverted)',
+  className = '',
+}) {
+  return (
+    <span
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      className={'pn-checkbox' + (checked ? ' pn-checkbox--checked' : '') + (className ? ' ' + className : '')}
+      style={{
+        '--pn-checkbox-color': checked ? checkedColor : uncheckedColor,
+        '--pn-checkbox-mark': checkmarkColor,
+      }}
+    >
+      <span className="pn-checkbox__box">
+        <svg className="pn-checkbox__mark" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M3.6 9.4 7.2 13 14.4 5.8" />
+        </svg>
+      </span>
+    </span>
+  );
+}

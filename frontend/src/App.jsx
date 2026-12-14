@@ -34,6 +34,7 @@ import { DataProvider } from './context/DataContext';
 import { useData } from './context/dataContext';
 import { Api } from './utils/Api';
 import SudoModal from './components/SudoModal';
+import ReconnectPromptHost from './components/ReconnectPromptHost';
 import { useEffect } from 'react';
 
 // MainActivity.kt NavHost: fadeIn(tween(220)) / fadeOut(tween(180)), running simultaneously.
@@ -151,6 +152,7 @@ function AppContent() {
         onCancel={handleSudoCancel}
         incorrect={sudoIncorrect}
       />
+      <ReconnectPromptHost />
     </div>
   );
 }
