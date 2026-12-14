@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { motion, useAnimation } from 'framer-motion';
 import { MapCoordinates } from '../utils/MapCoordinates';
-import pinProtected from '../assets/images/map_pin_outer_protected.webp';
-import pinDisconnected from '../assets/images/map_pin_outer_disconnected.webp';
+import MapPin from './MapPin';
 
 export default function WorldMap({ connectedServer, isConnected, isConnecting, userCountryCode }) {
     const controls = useAnimation();
@@ -132,42 +131,19 @@ export default function WorldMap({ connectedServer, isConnected, isConnecting, u
                     if (!oldPos) return null;
 
                     const newPos = MapCoordinates.translateOldToNew(oldPos.x, oldPos.y);
-                    const pinType = isConnected ? 'protected' : 'disconnected';
-
+                    // HomeMap(): CONNECTED / CONNECTING / SELECTED pin stages.
+                    const highlight = isConnected ? 'CONNECTED' : isConnecting ? 'CONNECTING' : 'SELECTED';
                     // Scale pin to fixed screen size regardless of zoom level (like Android)
                     const svgPerPx = viewBoxWidth / containerWidth;
-                    const pinSvg = 40 * svgPerPx;
-                    const halfPin = pinSvg / 2;
-                    const dotR = 4 * svgPerPx;
-                    const pulseR = 7 * svgPerPx;
-                    const strokeW = Math.max(0.5, 1 * svgPerPx);
 
                     return (
-                        <motion.g
-                            initial={{ scale: 0, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            transition={{ delay: 0.5 }}
-                            style={{ transformOrigin: `${newPos.x}px ${newPos.y}px` }}
-                        >
-                            <image
-                                href={pinType === 'protected' ? pinProtected : pinDisconnected}
-                                x={newPos.x - halfPin}
-                                y={newPos.y - halfPin}
-                                width={pinSvg}
-                                height={pinSvg}
-                            />
-                            <circle cx={newPos.x} cy={newPos.y} r={dotR} fill="white" />
-                            <motion.circle
-                                cx={newPos.x}
-                                cy={newPos.y}
-                                r={pulseR}
-                                fill="none"
-                                stroke="white"
-                                strokeWidth={strokeW}
-                                animate={{ scale: [1, 2], opacity: [0.6, 0] }}
-                                transition={{ duration: 2.5, repeat: Infinity, ease: "easeOut" }}
-                            />
-                        </motion.g>
+                        <MapPin
+                            key={`${code}-${highlight}`}
+                            x={newPos.x}
+                            y={newPos.y}
+                            svgPerPx={svgPerPx}
+                            highlight={highlight}
+                        />
                     );
                 })()}
             </motion.svg>
