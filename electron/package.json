@@ -110,5 +110,8 @@
     "electron": "^43.1.0",
     "electron-builder": "^26.15.3"
   },
-  "desktopName": "ru.protonmod.next.desktop"
+  "desktopName": "ru.protonmod.next.desktop",
+  "overrides": {
+    "tar": "^8.1.8"
+  }
 }
