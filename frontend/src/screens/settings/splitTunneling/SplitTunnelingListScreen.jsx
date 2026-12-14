@@ -119,7 +119,12 @@ export default function SplitTunnelingListScreen({ type }) {
             {t(isExcludeMode ? kind.excludedHeader : kind.includedHeader, entries.length).toUpperCase()}
           </h2>
           {entries.map((entry) => (
-            <ListItem key={entry.id || entry.value} kind={kind} value={entry.value} onRemove={() => remove(entry)} />
+            <ListItem
+              key={entry.id || entry.value}
+              kind={kind}
+              value={entry.display || entry.value}
+              onRemove={() => remove(entry)}
+            />
           ))}
         </>
       ) : (
