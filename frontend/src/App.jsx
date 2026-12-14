@@ -76,7 +76,8 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/theme" element={loggedIn ? <ThemeSelectionScreen /> : <Navigate to="/" />} />
               <Route path="/settings/load-mode" element={loggedIn ? <ServerLoadDisplayModeScreen /> : <Navigate to="/" />} />
               <Route path="/settings/kill-switch" element={loggedIn ? <KillSwitchScreen /> : <Navigate to="/" />} />
-              <Route path="/settings/api-bypass" element={loggedIn ? <ApiBypassScreen /> : <Navigate to="/" />} />
+              {/* Reachable before login: the welcome wizard's API bypass pill opens it, like WelcomeScreen.kt. */}
+              <Route path="/settings/api-bypass" element={<ApiBypassScreen />} />
               <Route path="/settings/netshield" element={loggedIn ? <NetShieldScreen /> : <Navigate to="/" />} />
               <Route path="/settings/verification" element={loggedIn ? <ConnectionVerificationSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/ip-lookup" element={loggedIn ? <IpLookupSettingsScreen /> : <Navigate to="/" />} />

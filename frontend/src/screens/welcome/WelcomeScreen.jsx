@@ -19,21 +19,39 @@ import { THEME_ORDER } from '../../utils/themeNames';
 import { showToast } from '../../utils/toast';
 import globeImage from '../../assets/images/vpn_welcome_globe.webp';
 import { ThemePreviewCard } from '../settings/ThemeSelectionScreen';
-import { RadioSelectionDialog } from '../settings/SettingsDialogs';
 import './Welcome.css';
 
 // Port of the WelcomeScreen.kt setup wizard (WELCOME -> LOGIN_EMAIL -> LOGIN_PASSWORD -> LOGIN_2FA -> LOADING ->
 // CONFIG_PORT -> CONFIG_OBFUSCATION -> CONFIG_THEME -> COMPLETE) with ExpressiveBackground, the API bypass pill and
 // the Skip button of the configuration steps. Desktop differences:
 // - the backend runs the SRP login itself and reports 2FA through /api/login/status, so there is no CAPTCHA step
-//   and no ByeDPI auto test; the API bypass pill opens a quick strategy dialog (Event details and the custom
-//   proxy live on the settings API bypass screen, which needs a session);
+//   and no ByeDPI auto test;
+// - the API bypass pill opens the full ApiBypassScreen like onNavigateToApiBypass (the CLI bypass endpoints do not
+//   need a session). The wizard unmounts on desktop navigation, so the step and e-mail are kept in sessionStorage
+//   and restored on return, like the Compose back stack keeps WelcomeScreen alive;
 // - CONFIG_SERVER_LOAD and CONFIG_TELEMETRY are skipped: the desktop has no load display mode or telemetry settings;
 // - the step is kept for the session only (sessionStorage). A login that finishes keeps the wizard on screen until
 //   COMPLETE or Skip, after which the dashboard opens like onNavigateToHome.
 // - on tablets the step content is capped at 600dp, like the other adaptive screens.
 
 export const SETUP_ACTIVE_KEY = 'pn-setup-active';
+const SETUP_RESUME_KEY = 'pn-setup-resume';
+// WelcomeScreen.kt shows the API bypass pill only before the login is sent.
+const BYPASS_PILL_STEPS = ['WELCOME', 'LOGIN_EMAIL', 'LOGIN_PASSWORD', 'LOGIN_2FA'];
+
+// Reads (once) the wizard position saved before opening the API bypass screen.
+function takeResumeState() {
+  const raw = sessionStorage.getItem(SETUP_RESUME_KEY);
+  sessionStorage.removeItem(SETUP_RESUME_KEY);
+  if (!raw) return null;
+  try {
+    const saved = JSON.parse(raw);
+    if (!BYPASS_PILL_STEPS.includes(saved?.step)) return null;
+    return { step: saved.step, username: typeof saved.username === 'string' ? saved.username : '' };
+  } catch {
+    return null;
+  }
+}
 const STEP_ORDER = ['WELCOME', 'LOGIN_EMAIL', 'LOGIN_PASSWORD', 'LOGIN_2FA', 'LOADING', 'CONFIG_PORT', 'CONFIG_OBFUSCATION', 'CONFIG_THEME', 'COMPLETE'];
 const PORT_OPTIONS = [0, 443, 123, 1194, 51820];
 const LOGIN_POLL_MS = 500;
@@ -349,15 +367,14 @@ function StepComplete({ onFinish }) {
 export default function WelcomeScreen() {
   const navigate = useNavigate();
   const isTablet = useIsTablet();
-  const { status, refreshStatus } = useData();
+  const { refreshStatus } = useData();
   const { setTheme } = useTheme();
-  const [step, setStep] = useState('WELCOME');
+  const [resume] = useState(takeResumeState);
+  const [step, setStep] = useState(resume?.step ?? 'WELCOME');
   const [direction, setDirection] = useState(1);
-  const [username, setUsername] = useState('');
+  const [username, setUsername] = useState(resume?.username ?? '');
   const [error, setError] = useState(null);
-  const [showBypass, setShowBypass] = useState(false);
   const pollTimer = useRef(null);
-  const bypassStrategy = status?.bypass && status.bypass !== '0' ? status.bypass : 'off';
 
   useEffect(() => () => clearTimeout(pollTimer.current), []);
 
@@ -424,12 +441,10 @@ export default function WelcomeScreen() {
 
   const saveSetting = (patch) => Api.post('/api/settings', patch).catch(() => null);
 
-  const selectBypass = async (strategy) => {
-    setShowBypass(false);
-    if (strategy === bypassStrategy) return;
-    const result = await Api.post('/api/settings/bypass', { strategy }).catch(() => null);
-    if (result?.success === false && result.error) showToast(result.error);
-    await refreshStatus?.();
+  // onNavigateToApiBypass: the full settings screen; Back returns to the same wizard step.
+  const openBypass = () => {
+    sessionStorage.setItem(SETUP_RESUME_KEY, JSON.stringify({ step, username }));
+    navigate('/settings/api-bypass', { state: { from: '/' } });
   };
 
   const back = (target) => () => {
@@ -506,21 +521,8 @@ export default function WelcomeScreen() {
       );
   }
 
-  const showBypassPill = ['WELCOME', 'LOGIN_EMAIL', 'LOGIN_PASSWORD', 'LOGIN_2FA'].includes(step);
+  const showBypassPill = BYPASS_PILL_STEPS.includes(step);
   const showSkip = STEP_ORDER.indexOf(step) >= STEP_ORDER.indexOf('CONFIG_PORT') && step !== 'COMPLETE';
-  const bypassOptions = [
-    { id: 'off', title: t('api_bypass_strategy_direct'), desc: t('api_bypass_strategy_direct_desc') },
-    { id: 'cloudflare', title: t('api_bypass_strategy_cloudflare'), desc: t('api_bypass_strategy_cloudflare_desc') },
-    { id: 'event', title: t('api_bypass_strategy_event'), desc: t('api_bypass_strategy_event_desc') },
-    { id: 'proton_mirrors', title: t('api_bypass_strategy_mirrors'), desc: t('api_bypass_strategy_mirrors_desc') },
-  ];
-  // Legacy Deno and a configured custom proxy stay listed so the current choice is never hidden.
-  if (bypassStrategy === 'deno') {
-    bypassOptions.splice(2, 0, { id: 'deno', title: t('api_bypass_strategy_deno'), desc: t('api_bypass_strategy_deno_desc') });
-  }
-  if (bypassStrategy === 'custom_proxy') {
-    bypassOptions.push({ id: 'custom_proxy', title: t('api_bypass_strategy_custom'), desc: t('api_bypass_strategy_custom_desc') });
-  }
 
   return (
     <div className={'pn-welcome' + (isTablet ? ' pn-welcome--tablet' : '')}>
@@ -543,7 +545,7 @@ export default function WelcomeScreen() {
         <button
           type="button"
           className="pn-button-reset pn-clickable pn-label-large pn-welcome__bypass"
-          onClick={() => setShowBypass(true)}
+          onClick={openBypass}
         >
           <ProtonIcon name="Shield" size={20} />
           <span>{t('settings_api_bypass')}</span>
@@ -553,14 +555,6 @@ export default function WelcomeScreen() {
       {showSkip && (
         <TextButton onClick={finish} className="pn-welcome__skip">{t('btn_skip')}</TextButton>
       )}
-      <RadioSelectionDialog
-        isOpen={showBypass}
-        title={t('api_bypass_strategy_title')}
-        options={bypassOptions}
-        selectedId={bypassStrategy}
-        onDismiss={() => setShowBypass(false)}
-        onSelect={selectBypass}
-      />
     </div>
   );
 }

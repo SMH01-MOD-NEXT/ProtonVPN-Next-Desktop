@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { NavigationHeader } from '../../components/CommonHeader';
 import ProtonIcon from '../../components/icons/ProtonIcon';
 import { useData } from '../../context/dataContext';
@@ -35,6 +35,8 @@ function toDraft(proxy) {
  */
 export default function ApiBypassScreen() {
   const navigate = useNavigate();
+  // Opened from Settings, or from the welcome wizard's API bypass pill before login (popBackStack on Android).
+  const backTarget = useLocation().state?.from || '/settings';
   const isTablet = useIsTablet();
   const { refreshStatus } = useData();
   const [bypass, setBypass] = useState(null);
@@ -155,7 +157,7 @@ export default function ApiBypassScreen() {
     <div className={'pn-selection-screen' + (isTablet ? ' pn-selection-screen--tablet' : '')}>
       <div className="pn-selection-screen__scroll">
         <div className="pn-api-bypass__top">
-          <NavigationHeader title={t('settings_api_bypass')} onBack={() => navigate('/settings')} />
+          <NavigationHeader title={t('settings_api_bypass')} onBack={() => navigate(backTarget)} />
           <div className="pn-api-bypass__hero">
             <div className="pn-api-bypass__hero-icon">
               <ProtonIcon name="Cloud" size={64} color="var(--pn-brand-norm)" />
