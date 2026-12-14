@@ -91,41 +91,42 @@ export default function CertSettingsScreen() {
       icon="Shield"
       description={t('settings_cert_management_desc')}
       onBack={() => navigate('/settings')}
-      adaptive={false}
     >
-      <div className={LIQUID_GLASS_CLASS + ' pn-cert-settings__card'} style={liquidGlass({ radius: 16, alpha: 0.4, shadowElevation: 0 })}>
-        <SettingToggleRow
-          title={t('settings_extended_cert')}
-          subtitle={extendedCert ? t('settings_extended_cert_enabled') : t('settings_extended_cert_disabled')}
-          icon="Shield"
-          checked={extendedCert}
-          onCheckedChange={setExtendedCertEnabled}
-        />
-        <div className="pn-cert-settings__divider" />
-        <div className="pn-cert-settings__info">
-          <span className="pn-label-medium pn-cert-settings__info-header">{t('settings_cert_current_header')}</span>
-          <CertInfoRow label={t('settings_cert_id')} value={cert.id} />
-          {cert.issued && <CertInfoRow label={t('settings_cert_issued')} value={cert.issued} />}
-          {cert.expires && <CertInfoRow label={t('settings_cert_expires')} value={cert.expires} />}
+      <div className="pn-selection-screen__content pn-selection-screen__body">
+        <div className={LIQUID_GLASS_CLASS + ' pn-cert-settings__card'} style={liquidGlass({ radius: 16, alpha: 0.4, shadowElevation: 0 })}>
+          <SettingToggleRow
+            title={t('settings_extended_cert')}
+            subtitle={extendedCert ? t('settings_extended_cert_enabled') : t('settings_extended_cert_disabled')}
+            icon="Shield"
+            checked={extendedCert}
+            onCheckedChange={setExtendedCertEnabled}
+          />
+          <div className="pn-cert-settings__divider" />
+          <div className="pn-cert-settings__info">
+            <span className="pn-label-medium pn-cert-settings__info-header">{t('settings_cert_current_header')}</span>
+            <CertInfoRow label={t('settings_cert_id')} value={cert.id} />
+            {cert.issued && <CertInfoRow label={t('settings_cert_issued')} value={cert.issued} />}
+            {cert.expires && <CertInfoRow label={t('settings_cert_expires')} value={cert.expires} />}
+          </div>
+          <div className="pn-cert-settings__divider" />
+          <SettingRowWithIcon
+            icon="ArrowsRotate"
+            title={t('debug_btn_refresh_cert')}
+            subtitle={isLoading ? t('settings_cert_loading') : t('settings_cert_refresh_desc')}
+            onClick={forceRefreshCertificate}
+          />
         </div>
-        <div className="pn-cert-settings__divider" />
-        <SettingRowWithIcon
-          icon="ArrowsRotate"
-          title={t('debug_btn_refresh_cert')}
-          subtitle={isLoading ? t('settings_cert_loading') : t('settings_cert_refresh_desc')}
-          onClick={forceRefreshCertificate}
-        />
-      </div>
-      <div
-        className={'pn-cert-settings__error-visibility' + (errorLog ? ' pn-cert-settings__error-visibility--visible' : '')}
-        style={{ transition: VISIBILITY_TRANSITION }}
-        aria-live="polite"
-      >
-        <div className="pn-cert-settings__error-clip">
-          <div className="pn-body-small pn-cert-settings__error">{errorLog ?? ''}</div>
+        <div
+          className={'pn-cert-settings__error-visibility' + (errorLog ? ' pn-cert-settings__error-visibility--visible' : '')}
+          style={{ transition: VISIBILITY_TRANSITION }}
+          aria-live="polite"
+        >
+          <div className="pn-cert-settings__error-clip">
+            <div className="pn-body-small pn-cert-settings__error">{errorLog ?? ''}</div>
+          </div>
         </div>
+        <div className="pn-cert-settings__end-spacer" />
       </div>
-      <div className="pn-cert-settings__end-spacer" />
     </SelectionScaffold>
   );
 }

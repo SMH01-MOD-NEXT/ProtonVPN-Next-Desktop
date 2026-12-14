@@ -17,6 +17,11 @@
   display: none;
 }
 
+/* Tablets: the grid content is capped at 600dp and centred; the padding keeps the whole window scrollable. */
+.pn-theme-screen--tablet .pn-theme-screen__grid {
+  padding-inline: max(0px, calc((100% - 600px) / 2));
+}
+
 .pn-theme-screen__span {
   grid-column: 1 / -1;
 }

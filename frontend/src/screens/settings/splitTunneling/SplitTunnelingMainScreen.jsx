@@ -59,74 +59,75 @@ export default function SplitTunnelingMainScreen() {
       icon="ArrowsSwitch"
       description={t('settings_split_tunneling_desc')}
       onBack={() => navigate('/settings')}
-      adaptive={false}
     >
-      <div className={LIQUID_GLASS_CLASS + ' pn-split-main__card'} style={liquidGlass({ radius: 16, alpha: 0.4, shadowElevation: 0 })}>
-        <SettingToggleRow
-          title={t('settings_split_tunneling')}
-          subtitle={enabled ? t('st_enabled_subtitle') : t('st_disabled_subtitle')}
-          iconNode={<img className="pn-split-main__toggle-icon" src={enabled ? splitTunnelingOn : splitTunnelingOff} alt="" draggable={false} />}
-          checked={enabled}
-          onCheckedChange={setEnabled}
-        />
-        <ExpandVisibility visible={enabled}>
-          <div className="pn-split-divider" />
-          {degraded && (
-            <SplitNotice
-              icon="Wrench"
-              text={t('st_degraded_notice')}
-              action={<TextButton onClick={reconcile}>{t('st_repair_now')}</TextButton>}
+      <div className="pn-selection-screen__content pn-selection-screen__body">
+        <div className={LIQUID_GLASS_CLASS + ' pn-split-main__card'} style={liquidGlass({ radius: 16, alpha: 0.4, shadowElevation: 0 })}>
+          <SettingToggleRow
+            title={t('settings_split_tunneling')}
+            subtitle={enabled ? t('st_enabled_subtitle') : t('st_disabled_subtitle')}
+            iconNode={<img className="pn-split-main__toggle-icon" src={enabled ? splitTunnelingOn : splitTunnelingOff} alt="" draggable={false} />}
+            checked={enabled}
+            onCheckedChange={setEnabled}
+          />
+          <ExpandVisibility visible={enabled}>
+            <div className="pn-split-divider" />
+            {degraded && (
+              <SplitNotice
+                icon="Wrench"
+                text={t('st_degraded_notice')}
+                action={<TextButton onClick={reconcile}>{t('st_repair_now')}</TextButton>}
+              />
+            )}
+            <div className="pn-label-medium pn-split-main__mode-label">{t('settings_st_mode').toUpperCase()}</div>
+            <SplitTunnelingModeRow
+              title={t('st_mode_exclude')}
+              description={t('st_mode_exclude_desc')}
+              isSelected={isExcludeMode}
+              onClick={() => setMode('exclude')}
             />
-          )}
-          <div className="pn-label-medium pn-split-main__mode-label">{t('settings_st_mode').toUpperCase()}</div>
-          <SplitTunnelingModeRow
-            title={t('st_mode_exclude')}
-            description={t('st_mode_exclude_desc')}
-            isSelected={isExcludeMode}
-            onClick={() => setMode('exclude')}
-          />
-          <SplitTunnelingModeRow
-            title={t('st_mode_include')}
-            description={t('st_mode_include_desc')}
-            isSelected={!isExcludeMode}
-            onClick={() => setMode('include')}
-          />
-          <div className="pn-split-divider pn-split-divider--spaced" />
-          <SettingRowWithIcon
-            icon="Mobile"
-            title={isExcludeMode ? t('settings_excluded_apps') : t('settings_included_apps')}
-            subtitle={t('st_apps_selected', count('app'))}
-            enabled={appsSupported}
-            onClick={() => navigate('/settings/split/apps')}
-          />
-          {!appsSupported && (
-            <SplitNotice
-              icon="ExclamationTriangleFilled"
-              text={capabilities?.platform === 'windows' ? t('st_apps_unavailable_windows') : t('st_apps_unavailable_linux')}
+            <SplitTunnelingModeRow
+              title={t('st_mode_include')}
+              description={t('st_mode_include_desc')}
+              isSelected={!isExcludeMode}
+              onClick={() => setMode('include')}
             />
-          )}
-          <div className="pn-split-divider" />
-          <SettingRowWithIcon
-            icon="WindowTerminal"
-            title={isExcludeMode ? t('settings_excluded_ips') : t('settings_included_ips')}
-            subtitle={t('st_ips_selected', count('ip'))}
-            onClick={() => navigate('/settings/split/ips')}
-          />
-          <div className="pn-split-divider" />
-          <SettingRowWithIcon
-            icon="Globe"
-            title={isExcludeMode ? t('settings_excluded_domains') : t('settings_included_domains')}
-            subtitle={t('st_domains_selected', count('domain'))}
-            onClick={() => navigate('/settings/split/domains')}
-          />
-        </ExpandVisibility>
+            <div className="pn-split-divider pn-split-divider--spaced" />
+            <SettingRowWithIcon
+              icon="Mobile"
+              title={isExcludeMode ? t('settings_excluded_apps') : t('settings_included_apps')}
+              subtitle={t('st_apps_selected', count('app'))}
+              enabled={appsSupported}
+              onClick={() => navigate('/settings/split/apps')}
+            />
+            {!appsSupported && (
+              <SplitNotice
+                icon="ExclamationTriangleFilled"
+                text={capabilities?.platform === 'windows' ? t('st_apps_unavailable_windows') : t('st_apps_unavailable_linux')}
+              />
+            )}
+            <div className="pn-split-divider" />
+            <SettingRowWithIcon
+              icon="WindowTerminal"
+              title={isExcludeMode ? t('settings_excluded_ips') : t('settings_included_ips')}
+              subtitle={t('st_ips_selected', count('ip'))}
+              onClick={() => navigate('/settings/split/ips')}
+            />
+            <div className="pn-split-divider" />
+            <SettingRowWithIcon
+              icon="Globe"
+              title={isExcludeMode ? t('settings_excluded_domains') : t('settings_included_domains')}
+              subtitle={t('st_domains_selected', count('domain'))}
+              onClick={() => navigate('/settings/split/domains')}
+            />
+          </ExpandVisibility>
+        </div>
+        {enabled && config.status && (
+          <p className="pn-body-small pn-split-main__status">
+            {config.status.active ? t('st_status_active') : t('st_status_inactive')}
+          </p>
+        )}
+        <div className="pn-split-main__end" />
       </div>
-      {enabled && config.status && (
-        <p className="pn-body-small pn-split-main__status">
-          {config.status.active ? t('st_status_active') : t('st_status_inactive')}
-        </p>
-      )}
-      <div className="pn-split-main__end" />
     </SelectionScaffold>
   );
 }

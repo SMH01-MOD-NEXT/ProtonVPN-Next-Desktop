@@ -4,6 +4,7 @@ import ProtonIcon from '../../components/icons/ProtonIcon';
 import ProtonLockOpenFilled from '../../components/icons/ProtonLockOpenFilled';
 import Ripple from '../../components/Ripple';
 import { useTheme } from '../../components/themeContext';
+import { useIsTablet } from '../../context/deviceTypeContext';
 import { t } from '../../i18n.js';
 import { COMPOSE_TRANSPARENT, composeLinearGradient } from '../../theme/composeGradient';
 import { LIQUID_GLASS_CLASS, liquidGlass } from '../../theme/liquidGlass';
@@ -123,8 +124,9 @@ export default function ThemeSelectionScreen() {
   const navigate = useNavigate();
   const { currentTheme, setTheme, systemTheme } = useTheme();
   const selectedTheme = themes[currentTheme] ? currentTheme : 'system';
+  const isTablet = useIsTablet();
   return (
-    <div className="pn-selection-screen pn-theme-screen">
+    <div className={'pn-selection-screen pn-theme-screen' + (isTablet ? ' pn-theme-screen--tablet' : '')}>
       <div className="pn-theme-screen__grid">
         <NavigationHeader className="pn-theme-screen__span" title={t('settings_app_theme')} onBack={() => navigate('/settings')} />
         <div className="pn-theme-screen__span pn-theme-screen__hero">

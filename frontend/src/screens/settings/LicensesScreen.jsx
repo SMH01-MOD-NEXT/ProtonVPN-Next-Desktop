@@ -49,11 +49,12 @@ export default function LicensesScreen() {
       icon="FileLines"
       description={t('settings_licenses_desc')}
       onBack={() => navigate('/settings/about')}
-      adaptive={false}
       className="pn-licenses-screen"
     >
-      <div className="pn-licenses-screen__list">
-        {LICENSES.map((item) => <LicenseCard key={item.title} item={item} />)}
+      <div className="pn-selection-screen__content pn-selection-screen__body">
+        <div className="pn-licenses-screen__list">
+          {LICENSES.map((item) => <LicenseCard key={item.title} item={item} />)}
+        </div>
       </div>
     </SelectionScaffold>
   );

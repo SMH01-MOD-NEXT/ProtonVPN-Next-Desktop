@@ -39,6 +39,12 @@
   max-width: 600px;
 }
 
+/* Wrapper for custom screen content: keeps the children stacked inside the capped column. */
+.pn-selection-screen__body {
+  display: flex;
+  flex-direction: column;
+}
+
 .pn-selection-screen__hero {
   display: flex;
   justify-content: center;

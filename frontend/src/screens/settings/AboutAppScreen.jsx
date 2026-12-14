@@ -64,41 +64,42 @@ export default function AboutAppScreen() {
       heroNode={<img className="pn-about-screen__logo" src={APP_ICON} alt="" width={64} height={64} draggable={false} />}
       description={t('settings_version_short', __APP_VERSION__)}
       onBack={() => navigate('/settings')}
-      adaptive={false}
     >
-      <section className="pn-about-screen__section pn-about-screen__section--community">
-        <h2 className="pn-title-medium pn-about-screen__section-title">{t('about_community')}</h2>
-        <div className="pn-about-screen__links">
-          <AboutLinkCard title={t('about_github')} icon="Github" url={LINKS.github} />
-          <AboutLinkCard title={t('about_gitlab')} icon="Gitlab" url={LINKS.gitlab} />
-        </div>
-        <div className="pn-about-screen__links pn-about-screen__links--second">
-          <AboutLinkCard title={t('about_telegram')} icon="Telegram" url={LINKS.telegram} />
-          <AboutLinkCard title={t('about_crowdin')} icon="Crowdin" url={LINKS.crowdin} />
-        </div>
-      </section>
-      <section className="pn-about-screen__section">
-        <h2 className="pn-title-medium pn-about-screen__section-title">{t('settings_legal')}</h2>
-        <div
-          className={LIQUID_GLASS_CLASS + ' pn-about-screen__legal'}
-          style={liquidGlass({ radius: 20, alpha: 0.4, shadowElevation: 0 })}
-        >
-          <SettingRowWithIcon
-            icon="FileLines"
-            title={t('settings_licenses')}
-            subtitle={t('settings_licenses_desc')}
-            onClick={() => navigate('/settings/licenses')}
-          />
-          <div className="pn-about-screen__divider" />
-          <SettingRowWithIcon
-            icon="ShieldHalfFilled"
-            title={t('settings_privacy_policy')}
-            subtitle={t('settings_disclaimer')}
-            onClick={() => navigate('/settings/privacy')}
-          />
-        </div>
-      </section>
-      <SentryPoweredBy />
+      <div className="pn-selection-screen__content pn-selection-screen__body">
+        <section className="pn-about-screen__section pn-about-screen__section--community">
+          <h2 className="pn-title-medium pn-about-screen__section-title">{t('about_community')}</h2>
+          <div className="pn-about-screen__links">
+            <AboutLinkCard title={t('about_github')} icon="Github" url={LINKS.github} />
+            <AboutLinkCard title={t('about_gitlab')} icon="Gitlab" url={LINKS.gitlab} />
+          </div>
+          <div className="pn-about-screen__links pn-about-screen__links--second">
+            <AboutLinkCard title={t('about_telegram')} icon="Telegram" url={LINKS.telegram} />
+            <AboutLinkCard title={t('about_crowdin')} icon="Crowdin" url={LINKS.crowdin} />
+          </div>
+        </section>
+        <section className="pn-about-screen__section">
+          <h2 className="pn-title-medium pn-about-screen__section-title">{t('settings_legal')}</h2>
+          <div
+            className={LIQUID_GLASS_CLASS + ' pn-about-screen__legal'}
+            style={liquidGlass({ radius: 20, alpha: 0.4, shadowElevation: 0 })}
+          >
+            <SettingRowWithIcon
+              icon="FileLines"
+              title={t('settings_licenses')}
+              subtitle={t('settings_licenses_desc')}
+              onClick={() => navigate('/settings/licenses')}
+            />
+            <div className="pn-about-screen__divider" />
+            <SettingRowWithIcon
+              icon="ShieldHalfFilled"
+              title={t('settings_privacy_policy')}
+              subtitle={t('settings_disclaimer')}
+              onClick={() => navigate('/settings/privacy')}
+            />
+          </div>
+        </section>
+        <SentryPoweredBy />
+      </div>
     </SelectionScaffold>
   );
 }

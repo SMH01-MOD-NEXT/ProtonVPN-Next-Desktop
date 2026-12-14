@@ -18,7 +18,8 @@ const PROTOCOLS = ['AmneziaWG'];
 
 // Scaffold(backgroundNorm) + verticalGradient(brandNorm 25%, backgroundNorm 10%, backgroundNorm),
 // scrolling Column (statusBarsPadding, bottom 16) centred on tablets with widthIn(max = 600).
-// adaptive: Android screens built on contentModifier cap the content at 600dp on tablets; screens without it pass false.
+// Every screen caps its content at 600dp on tablets; custom content goes inside a
+// pn-selection-screen__content pn-selection-screen__body wrapper so its own horizontal margins stay inside the cap.
 // headline: AboutAppScreen shows the app name under a "About" header. heroNode: replaces the hero icon (launcher
 // icon on AboutAppScreen). description: omitted on PrivacyPolicyScreen, which has no subtitle.
 export function SelectionScaffold({
@@ -29,11 +30,10 @@ export function SelectionScaffold({
   description,
   onBack,
   actions,
-  adaptive = true,
   className,
   children
 }) {
-  const isTablet = useIsTablet() && adaptive;
+  const isTablet = useIsTablet();
   const rootClassName = 'pn-selection-screen'
     + (isTablet ? ' pn-selection-screen--tablet' : '')
     + (className ? ' ' + className : '');
