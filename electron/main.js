@@ -22,9 +22,15 @@ const API_TOKEN = crypto.randomUUID();
 const API_PORT = Number(process.env.PVPN_API_PORT) || (app.isPackaged ? 34115 : 34125)
 const Sentry = require("@sentry/electron/main");
 
+// Release shared by the main process, the renderer and the bundled CLI, so a
+// report can be tied to the exact build the user runs.
+const SENTRY_RELEASE = `pvpn-next-desktop@${app.getVersion()}`;
+// Time given to Sentry to deliver a fatal main-process error before exiting.
+const SENTRY_FLUSH_MS = 2000;
+
 Sentry.init({
   dsn: "https://0646aa17da012266be0906b7de849477@o4511097624199168.ingest.de.sentry.io/4511723927044176",
-  release: "1.0.0",
+  release: SENTRY_RELEASE,
   beforeSend(event) {
     // Redact sensitive data from backend logs if captured in breadcrumbs
     if (event.breadcrumbs) {
@@ -61,10 +67,14 @@ logMain('--- App Starting ---');
 
 process.on('uncaughtException', (err) => {
   logMain(`CRITICAL UNCAUGHT EXCEPTION: ${err.message}\n${err.stack}`);
+  // Registering this handler replaces Node's default crash, and the old code
+  // exited synchronously, so main-process crashes never reached Sentry.
+  // Capture first, then wait for delivery before exiting.
+  Sentry.captureException(err);
   if (app.isReady()) {
     dialog.showErrorBox(t(app.getLocale(), 'critical_error_title'), err.message);
   }
-  process.exit(1);
+  Sentry.flush(SENTRY_FLUSH_MS).finally(() => process.exit(1));
 });
 
 let backendProcess = null;
@@ -319,7 +329,7 @@ function startBackend(cliPath) {
       stdio: 'pipe', // Use pipe instead of inherit to capture logs and avoid console window issues
       detached: false,
       windowsHide: true,
-      env: { ...process.env, PYTHONUNBUFFERED: '1' }
+      env: { ...process.env, PYTHONUNBUFFERED: '1', PVPN_SENTRY_RELEASE: SENTRY_RELEASE }
     });
 
     backendProcess.stdout.on('data', (data) => logMain(`[BACKEND STDOUT] ${data.toString().trim()}`));

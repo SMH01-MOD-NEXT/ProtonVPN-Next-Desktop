@@ -14,7 +14,8 @@ import * as Sentry from "@sentry/electron/renderer";
 
 Sentry.init({
   dsn: "https://0646aa17da012266be0906b7de849477@o4511097624199168.ingest.de.sentry.io/4511723927044176",
-  release: "1.0.0",
+  // Same release name as the main process (electron/main.js).
+  release: `pvpn-next-desktop@${__APP_VERSION__}`,
   beforeSend(event) {
     // Scrub PII from renderer events (fetch headers, console logs)
     if (event.request && event.request.headers) {
