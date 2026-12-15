@@ -98,13 +98,14 @@ export function FloatingActionButton({
 }
 
 /** M3 TextButton: labelLarge text, 12x8dp content padding, 40dp min height, fully rounded. */
-export function TextButton({ onClick, color = 'var(--pn-brand-norm)', className = '', style, children }) {
+export function TextButton({ onClick, color = 'var(--pn-brand-norm)', className = '', style, disabled = false, children }) {
   return (
     <button
       type="button"
       className={'pn-text-button pn-label-large pn-clickable pn-button-reset ' + className}
-      style={{ color, ...style }}
+      style={{ color, ...(disabled ? { opacity: 0.38, pointerEvents: 'none' } : null), ...style }}
       onClick={onClick}
+      disabled={disabled}
     >
       {children}
       <Ripple />

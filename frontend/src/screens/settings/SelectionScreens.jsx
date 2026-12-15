@@ -127,6 +127,29 @@ export function ProtocolSelectionScreen({ currentProtocol, onBack, onProtocolSel
   );
 }
 
+// Desktop-only (no Android counterpart): what the window close button does. "tray" is offered only
+// when the desktop environment has a system tray.
+export function CloseActionScreen({ currentAction, trayAvailable, onBack, onSelect }) {
+  const actions = ['ask', 'tray', 'quit'].filter((action) => action !== 'tray' || trayAvailable);
+  return (
+    <SelectionScaffold
+      title={t('settings_close_action')}
+      icon="ArrowOutFromRectangle"
+      description={t('settings_close_action_desc')}
+      onBack={onBack}
+    >
+      {actions.map((action) => (
+        <OptionCard
+          key={action}
+          selected={action === currentAction}
+          title={t('close_action_' + action)}
+          onSelect={() => onSelect(action)}
+        />
+      ))}
+    </SelectionScaffold>
+  );
+}
+
 export function AutoOpenUrlScreen({ currentUrl, onBack, onUrlSave }) {
   const [url, setUrl] = useState(currentUrl || '');
   const save = () => {

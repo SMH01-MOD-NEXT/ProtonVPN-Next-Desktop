@@ -36,6 +36,10 @@ import { useData } from './context/dataContext';
 import { Api } from './utils/Api';
 import SudoModal from './components/SudoModal';
 import ReconnectPromptHost from './components/ReconnectPromptHost';
+import DesktopBridgeHost from './components/DesktopBridgeHost';
+import CloseActionSettingsScreen from './screens/settings/CloseActionSettingsScreen';
+import useEscapeBack from './hooks/useEscapeBack';
+import { showDesktopWindow } from './utils/desktopBridge';
 import { useEffect } from 'react';
 
 // MainActivity.kt NavHost: fadeIn(tween(220)) / fadeOut(tween(180)), running simultaneously.
@@ -48,6 +52,7 @@ function AnimatedContent({ isNavVisible }) {
   const loggedIn = !!(status && status.logged_in);
   // A login finished inside the setup wizard keeps it on screen until COMPLETE or Skip.
   const setupActive = sessionStorage.getItem(SETUP_ACTIVE_KEY) === 'true';
+  useEscapeBack();
 
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
@@ -92,6 +97,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/settings/split/apps" element={loggedIn ? <SplitTunnelingAppsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/split/ips" element={loggedIn ? <SplitTunnelingListScreen key="ip" type="ip" /> : <Navigate to="/" />} />
               <Route path="/settings/split/domains" element={loggedIn ? <SplitTunnelingListScreen key="domain" type="domain" /> : <Navigate to="/" />} />
+              <Route path="/settings/close-action" element={loggedIn ? <CloseActionSettingsScreen /> : <Navigate to="/" />} />
             </Routes>
           </motion.div>
         </AnimatePresence>
@@ -109,6 +115,8 @@ function AppContent() {
 
   useEffect(() => {
     Api.onSudoRequired = ({ incorrect = false } = {}) => {
+      // The prompt may come from a tray action while the window is hidden.
+      showDesktopWindow();
       return new Promise((resolve) => {
         setSudoIncorrect(incorrect);
         setSudoResolver(() => resolve);
@@ -165,6 +173,7 @@ function App() {
       <DeviceTypeProvider>
         <DataProvider>
           <AppContent />
+          <DesktopBridgeHost />
         </DataProvider>
       </DeviceTypeProvider>
     </ThemeProvider>

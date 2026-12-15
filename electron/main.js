@@ -5,6 +5,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const net = require('net');
 const { t } = require('./strings');
+const { createDesktopIntegration } = require('./desktop');
 
 const API_TOKEN = crypto.randomUUID();
 
@@ -61,13 +62,15 @@ logMain('--- App Starting ---');
 process.on('uncaughtException', (err) => {
   logMain(`CRITICAL UNCAUGHT EXCEPTION: ${err.message}\n${err.stack}`);
   if (app.isReady()) {
-    dialog.showErrorBox('Critical App Error', err.message);
+    dialog.showErrorBox(t(app.getLocale(), 'critical_error_title'), err.message);
   }
   process.exit(1);
 });
 
 let backendProcess = null;
 let mainWindow = null;
+// Tray and window close handling, created once the app is ready (see desktop.js).
+let desktop = null;
 let splashTimer = null;
 let backendFailureReported = false;
 
@@ -249,14 +252,16 @@ function autoResolveCLI() {
  * Saves the result and returns the chosen path, or null if cancelled.
  */
 async function promptForCLIPath() {
+  const locale = app.getLocale();
   const result = await dialog.showMessageBox({
     type: 'warning',
-    title: 'ProtonVPN-Next CLI Not Found',
-    message: 'Could not locate the pvpn-next CLI binary.',
-    detail: `The GUI requires the ProtonVPN-Next CLI to function.\n\nPlease locate the binary (${CLI_NAME}) manually, or install it on your system PATH.`,
-    buttons: ['Browse...', 'Quit'],
+    title: t(locale, 'cli_not_found_title'),
+    message: t(locale, 'cli_not_found_message'),
+    detail: t(locale, 'cli_not_found_detail', CLI_NAME),
+    buttons: [t(locale, 'cli_browse'), t(locale, 'cli_quit')],
     defaultId: 0,
-    cancelId: 1
+    cancelId: 1,
+    noLink: true
   });
 
   if (result.response === 1) {
@@ -265,8 +270,8 @@ async function promptForCLIPath() {
   }
 
   const chosen = await dialog.showOpenDialog({
-    title: `Select ${CLI_NAME}`,
-    filters: IS_WIN ? [{ name: 'Executables', extensions: ['exe'] }] : [],
+    title: t(locale, 'cli_select_title', CLI_NAME),
+    filters: IS_WIN ? [{ name: t(locale, 'cli_executables'), extensions: ['exe'] }] : [],
     properties: ['openFile']
   });
 
@@ -397,7 +402,12 @@ function createWindow() {
     minHeight: Math.min(PHONE_WINDOW.minHeight, windowHeight),
     webPreferences: {
       nodeIntegration: false,
-      contextIsolation: true
+      contextIsolation: true,
+      sandbox: true,
+      // Narrow tray/close bridge, see preload.js.
+      preload: path.join(__dirname, 'preload.js'),
+      // Keep VPN state updates (and the tray menu) live while the window is hidden in the tray.
+      backgroundThrottling: false
     },
     autoHideMenuBar: true,
     icon: windowIcon(),
@@ -441,7 +451,7 @@ function createWindow() {
 
   if (!fs.existsSync(indexPath)) {
       logMain(`CRITICAL ERROR: index.html not found at ${indexPath}`);
-      dialog.showErrorBox('Initialization Error', `Could not find the UI files at:\n${indexPath}`);
+      dialog.showErrorBox(t(app.getLocale(), 'init_error_title'), t(app.getLocale(), 'init_error_detail', indexPath));
       return;
   }
 
@@ -453,6 +463,8 @@ function createWindow() {
         });
     }
   }, 1000);
+
+  if (desktop) desktop.attachWindow(mainWindow);
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -484,10 +496,8 @@ app.whenReady().then(async () => {
     logMain(`Port ${API_PORT} is already in use. Refusing to start a second backend.`);
     if (splashWindow) splashWindow.close();
     dialog.showErrorBox(
-      'ProtonVPN-Next is already running',
-      `Something is already listening on port ${API_PORT}.\n\n` +
-      'This is normally another copy of ProtonVPN-Next. Close it and try again, ' +
-      'or set PVPN_API_PORT to a free port to run both side by side.'
+      t(app.getLocale(), 'already_running_title'),
+      t(app.getLocale(), 'already_running_detail', API_PORT)
     );
     app.quit();
     return;
@@ -495,6 +505,7 @@ app.whenReady().then(async () => {
 
   try {
     startBackend(cliPath);
+    desktop = createDesktopIntegration({ getWindow: () => mainWindow, log: logMain });
     createWindow();
 
     // Schedule transition to main window after the splash animation settles (4.2 seconds)
@@ -512,7 +523,7 @@ app.whenReady().then(async () => {
   } catch (err) {
     logMain(`Startup error: ${err.message}`);
     if (splashWindow) splashWindow.close();
-    dialog.showErrorBox('Startup Error', err.message);
+    dialog.showErrorBox(t(app.getLocale(), 'startup_error_title'), err.message);
   }
 
   app.on('activate', () => {
@@ -530,6 +541,7 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   app.isQuitting = true;
+  if (desktop) desktop.destroy();
   if (backendProcess) {
     // On Windows, kill the entire process tree (including grandchildren spawned via UAC)
     if (IS_WIN) {

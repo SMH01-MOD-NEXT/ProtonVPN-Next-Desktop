@@ -11,6 +11,7 @@ import { Api } from '../utils/Api';
 import { showToast } from '../utils/toast';
 import { notifyConnectionConfigChanged } from '../utils/reconnectPrompt';
 import { themeName } from '../utils/themeNames';
+import { getDesktopInfo, isDesktopShell } from '../utils/desktopBridge';
 import splitTunnelingOn from '../assets/images/feature_splittunneling_on.png';
 import splitTunnelingOff from '../assets/images/feature_splittunneling_off.png';
 import netShieldOn from '../assets/images/feature_netshield_on.png';
@@ -58,6 +59,17 @@ export default function SettingsScreen() {
   const { status, refreshStatus, patchSettings } = useData();
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [dialog, setDialog] = useState(null);
+  const [closeAction, setCloseAction] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getDesktopInfo().then((info) => {
+      if (active && info) setCloseAction(info.closeAction);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const bypassOn = Boolean(status?.bypass_enabled);
 
   useEffect(() => {
@@ -183,6 +195,14 @@ export default function SettingsScreen() {
         subtitle={t('load_mode_' + loadMode)}
         onClick={() => navigate('/settings/load-mode')}
       />
+      {isDesktopShell() && (
+        <SettingRowWithIcon
+          icon="ArrowOutFromRectangle"
+          title={t('settings_close_action')}
+          subtitle={t('close_action_' + (closeAction || 'ask'))}
+          onClick={() => navigate('/settings/close-action')}
+        />
+      )}
     </SettingsCategory>
   );
 
