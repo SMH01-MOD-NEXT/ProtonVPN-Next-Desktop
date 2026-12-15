@@ -184,14 +184,14 @@ export function ProxyPanel({ proxy, onChange }) {
         value={proxy.username}
         onValueChange={(username) => onChange({ username })}
         label={t('api_proxy_username')}
-        placeholder="user123"
+        placeholder={t('api_proxy_username_hint')}
         radius={12}
       />
       <OutlinedTextField
         value={proxy.password}
         onValueChange={(password) => onChange({ password })}
         label={t('api_proxy_password')}
-        placeholder="password"
+        placeholder={t('api_proxy_password_hint')}
         type="password"
         radius={12}
       />

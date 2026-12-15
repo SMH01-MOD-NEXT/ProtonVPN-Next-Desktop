@@ -2,6 +2,8 @@
  * Shared API utility for fetching and logging CLI responses.
  */
 
+import { t } from '../i18n.js';
+
 const query = new URLSearchParams(window.location.search);
 
 export const API_TOKEN = query.get('token') || sessionStorage.getItem('api-token') || '';
@@ -51,14 +53,14 @@ export const Api = {
             while (res.status === 401 && result.requires_password && Api.onSudoRequired && sudoAttempts < 3) {
                 const password = await Api.onSudoRequired({ incorrect: Boolean(result.incorrect_password) });
                 if (password === null) {
-                    return { success: false, cancelled: true, error: "Authentication cancelled." };
+                    return { success: false, cancelled: true, error: t('error_auth_cancelled') };
                 }
                 sudoAttempts += 1;
                 res = await doFetch({ ...data, sudo_password: password });
                 result = await res.json();
             }
             if (res.status === 401 && result.requires_password && !result.error) {
-                result = { ...result, error: "Incorrect password." };
+                result = { ...result, error: t('error_incorrect_password') };
             }
 
             // A 401 that is not a password prompt means the token itself was

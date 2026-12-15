@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { t } from '../i18n.js';
 import { Api, API_TOKEN, API_BASE } from '../utils/Api';
 import { DataContext } from './dataContext';
 import { toLoadDisplayMode } from '../utils/serverLoad';
@@ -105,7 +106,7 @@ export const DataProvider = ({ children }) => {
             // render as placeholders, so a slow or hostile network can never
             // leave the window stuck on the loader.
             const timeout = setTimeout(() => {
-                setError("Backend connection timed out. The API server might be stuck or failed to start.");
+                setError(t('error_backend_timeout'));
                 setIsLoading(false);
             }, 8000);
 
@@ -113,7 +114,7 @@ export const DataProvider = ({ children }) => {
                 const initialStatus = await refreshStatus();
 
                 if (!initialStatus || initialStatus.error) {
-                    setError("Could not communicate with the VPN backend.");
+                    setError(t('error_backend_unreachable'));
                 } else if (initialStatus.logged_in) {
                     // Deliberately not awaited: the dashboard is usable while
                     // these are still in flight.
@@ -122,7 +123,7 @@ export const DataProvider = ({ children }) => {
                 }
             } catch (err) {
                 console.error("Critical backend initialization error:", err);
-                setError("A critical error occurred while connecting to the backend.");
+                setError(t('error_backend_critical'));
             } finally {
                 clearTimeout(timeout);
                 setIsLoading(false);
@@ -199,8 +200,7 @@ export const DataProvider = ({ children }) => {
     useEffect(() => {
         Api.onUnauthorized = () => {
             setError(
-                "The backend rejected this window's access token. " +
-                "Another copy of ProtonVPN-Next is probably running: close it and start this one again."
+                t('error_backend_token')
             );
         };
         return () => { Api.onUnauthorized = null; };
