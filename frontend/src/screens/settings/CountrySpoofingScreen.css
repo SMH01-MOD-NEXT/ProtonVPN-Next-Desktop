@@ -1,0 +1,67 @@
+/* Column(verticalScroll().padding(bottom = 16)) with Spacer(24) after the card. */
+.pn-country-spoofing .pn-selection-screen__scroll {
+  padding-bottom: 40px;
+}
+
+/* Box(contentModifier.padding(horizontal = 16).liquidGlass(20, alpha 0.4)) { Column(padding(vertical = 4)) }. */
+.pn-country-spoofing__section {
+  flex-shrink: 0;
+  margin-top: 24px;
+  padding: 0 16px;
+}
+
+.pn-country-spoofing__card {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  overflow: hidden;
+}
+
+/* HorizontalDivider(padding(horizontal = 16), separatorNorm.copy(alpha = 0.5f)). */
+.pn-country-spoofing__divider {
+  height: 1px;
+  margin: 0 16px;
+  background: rgb(from var(--pn-separator-norm) r g b / 0.5);
+}
+
+.pn-country-spoofing__visibility {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.pn-country-spoofing__visibility--visible {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.pn-country-spoofing__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* padding(horizontal = 24, vertical = 8).background(backgroundSecondary 30%, RoundedCornerShape(12)).padding(12). */
+.pn-country-spoofing__input {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 24px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(var(--pn-background-secondary-rgb), 0.3);
+}
+
+/* labelMedium textWeak, padding(bottom = 4). */
+.pn-country-spoofing__input-label {
+  padding-bottom: 4px;
+  color: var(--pn-text-weak);
+}
+
+/* Spacer(16) then Button(fillMaxWidth(), RoundedCornerShape(8)). */
+.pn-country-spoofing__apply {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.pn-country-spoofing__apply:disabled {
+  background-color: rgba(var(--pn-brand-norm-rgb), 0.5) !important;
+}

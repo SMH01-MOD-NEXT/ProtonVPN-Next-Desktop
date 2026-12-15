@@ -12,6 +12,7 @@ import { DeviceTypeProvider } from './components/DeviceTypeProvider';
 import { tween } from './theme/motion';
 import SettingsScreen from './screens/SettingsScreen';
 import DnsSettingsScreen from './screens/settings/DnsSettingsScreen';
+import CountrySpoofingScreen from './screens/settings/CountrySpoofingScreen';
 import { SettingsPortScreen, SettingsProtocolScreen } from './screens/settings/GlobalSettingsScreens';
 import ThemeSelectionScreen from './screens/settings/ThemeSelectionScreen';
 import ServerLoadDisplayModeScreen from './screens/settings/ServerLoadDisplayModeScreen';
@@ -76,6 +77,7 @@ function AnimatedContent({ isNavVisible }) {
               <Route path="/profiles" element={loggedIn ? <ProfilesScreen /> : <Navigate to="/" />} />
               <Route path="/settings" element={loggedIn ? <SettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/dns" element={loggedIn ? <DnsSettingsScreen /> : <Navigate to="/" />} />
+              <Route path="/settings/country-spoofing" element={loggedIn ? <CountrySpoofingScreen /> : <Navigate to="/" />} />
               <Route path="/settings/protocol" element={loggedIn ? <SettingsProtocolScreen /> : <Navigate to="/" />} />
               <Route path="/settings/obfuscation" element={loggedIn ? <ObfuscationSettingsScreen /> : <Navigate to="/" />} />
               <Route path="/settings/server-scan" element={loggedIn ? <ServerScanScreen /> : <Navigate to="/" />} />

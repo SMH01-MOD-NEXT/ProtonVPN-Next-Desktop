@@ -221,8 +221,7 @@ export default function SettingsScreen() {
         icon="Earth"
         title={t('settings_country_spoofing_title')}
         subtitle={onOff(isOn('spoof_country'))}
-        enabled={false}
-        onClick={() => {}}
+        onClick={() => navigate('/settings/country-spoofing')}
       />
       <SettingRowWithIcon
         iconNode={<KillSwitchIcon size={20} color="var(--pn-brand-norm)" />}
