@@ -10,13 +10,44 @@ import './SudoModal.css';
 
 // Desktop-only elevation prompt (no Android counterpart), drawn as the ported M3 AlertDialog: shape 28,
 // backgroundSecondary, 24dp padding, headlineSmall title, OutlinedTextField and end-aligned actions.
-// The NixOS hint stays collapsible below the form.
-const NIXOS_SNIPPET = `inputs.pvpn-next.url = "gitlab:SMH01/pvpn-next-cli";
-
-services.pvpn-next = {
+// The NixOS hint stays collapsible below the form: a numbered flake setup with copyable snippets.
+// The input must use git+https with submodules=1: the engine is built from the third_party/Throne
+// submodule and the "gitlab:" tarball scheme cannot fetch submodules.
+const NIXOS_STEPS = [
+  {
+    text: 'sudo_modal_nixos_step_input',
+    snippet: `pvpn-next = {
+  url = "git+https://gitlab.com/SMH01/pvpn-next-cli.git?submodules=1";
+  inputs.nixpkgs.follows = "nixpkgs";
+};`,
+  },
+  {
+    text: 'sudo_modal_nixos_step_module',
+    snippet: `outputs = { self, nixpkgs, pvpn-next, ... }@inputs: {
+  nixosConfigurations.your-host = nixpkgs.lib.nixosSystem {
+    modules = [
+      pvpn-next.nixosModules.default
+      ./configuration.nix
+    ];
+  };
+};`,
+  },
+  {
+    text: 'sudo_modal_nixos_step_service',
+    snippet: `services.pvpn-next = {
   enable = true;
   users = [ "your-user" ];
-};`;
+};`,
+  },
+  {
+    text: 'sudo_modal_nixos_step_apply',
+    snippet: 'sudo nixos-rebuild switch --flake /etc/nixos#your-host',
+  },
+  {
+    text: 'sudo_modal_nixos_update',
+    snippet: 'nix flake update pvpn-next --flake /etc/nixos',
+  },
+];
 
 export default function SudoModal({ isOpen, onResolve, onCancel, incorrect = false }) {
   const [password, setPassword] = useState('');
@@ -77,8 +108,12 @@ export default function SudoModal({ isOpen, onResolve, onCancel, incorrect = fal
           <ExpandVisibility visible={showNixos}>
             <div className="pn-sudo__nixos-body">
               <span className="pn-body-small pn-sudo__nixos-text">{t('sudo_modal_nixos_desc')}</span>
-              <pre className="selectable pn-sudo__snippet">{NIXOS_SNIPPET}</pre>
-              <span className="pn-body-small pn-sudo__nixos-text">{t('sudo_modal_nixos_apply')}</span>
+              {NIXOS_STEPS.map((step) => (
+                <div key={step.text} className="pn-sudo__nixos-step">
+                  <span className="pn-body-small pn-sudo__nixos-text">{t(step.text)}</span>
+                  <pre className="selectable pn-sudo__snippet">{step.snippet}</pre>
+                </div>
+              ))}
             </div>
           </ExpandVisibility>
         </div>

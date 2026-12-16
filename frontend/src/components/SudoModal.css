@@ -68,7 +68,15 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  max-height: 50vh;
+  overflow-y: auto;
   padding: 0 16px 16px;
+}
+
+.pn-sudo__nixos-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .pn-sudo__nixos-text {
